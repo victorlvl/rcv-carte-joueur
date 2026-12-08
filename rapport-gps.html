@@ -1487,25 +1487,97 @@ function motsEtendus(mots){
   return set;
 }
 
-/* Cherche la photo d'un joueur :
+/* Étapes 1 et 2 de la recherche de photo :
    1) correspondance exacte de la clé (tous les mots identiques) ;
-   2) sinon correspondance tolérante : tous les mots du nom le plus court se retrouvent
+   2) correspondance tolérante : tous les mots du nom le plus court se retrouvent
       dans l'autre (ex : photo "DUPONT Antoine" pour le joueur "DUPONT Antoine Jean",
       ou "DALMEIDA Hugo" pour "D'ALMEIDA Hugo"), avec au moins 2 mots en commun (nom + prénom)
-      et UNE SEULE photo candidate — en cas de doute (2 photos possibles), pas de photo
-      plutôt qu'une mauvaise photo. */
+      et UNE SEULE photo candidate — en cas de doute, pas de photo plutôt qu'une mauvaise. */
+function photoSansFaute(name){
+  const exacte = PHOTO_LIBRARY[photoKey(name)];
+  if(exacte) return exacte;
+  const mj = motsNom(name), ej = motsEtendus(mj);
+  const candidates = PHOTO_FICHIERS.filter(f=>{
+    const ef = motsEtendus(f.mots);
+    const [petit, grandEtendu] = f.mots.length <= mj.length ? [f.mots, ej] : [mj, ef];
+    return petit.length >= 2 && petit.every(w=> grandEtendu.has(w));
+  });
+  const uniques = [...new Set(candidates.map(c=>c.dataUrl))];
+  return uniques.length===1 ? uniques[0] : null;
+}
+
+/* Distance de Levenshtein : nombre minimal de lettres à ajouter, retirer ou remplacer
+   pour passer d'un mot à l'autre ("ndaye" → "ndiaye" = 1). */
+function distanceMots(a, b){
+  if(a===b) return 0;
+  const prev = Array.from({length:b.length+1}, (_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    let diag = prev[0]; prev[0] = i;
+    for(let j=1;j<=b.length;j++){
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j]+1, prev[j-1]+1, diag + (a[i-1]===b[j-1]?0:1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+/* Nombre de fautes tolérées par mot selon sa longueur : aucune sur les mots de 1-2 lettres
+   ("le", "de"…), 1 jusqu'à 6 lettres, 2 au-delà. */
+function fautesTolerees(mot){ return mot.length<=2 ? 0 : (mot.length<=6 ? 1 : 2); }
+
+/* Coût pour relier les mots du joueur aux mots d'une photo (Infinity si trop différents) :
+   chaque mot du nom le plus court doit correspondre à un mot distinct de l'autre nom,
+   avec au plus fautesTolerees() lettres de différence. */
+function coutFautes(motsA, motsB){
+  const [petit, grand] = motsA.length <= motsB.length ? [motsA, motsB] : [motsB, motsA];
+  if(petit.length < 2) return Infinity;
+  // Plafond sur le nom ENTIER : 1 faute pour un nom court (< 12 lettres), 2 au maximum sinon.
+  const lettres = petit.reduce((n,w)=>n+w.length, 0);
+  const maxTotal = lettres < 12 ? 1 : 2;
+  const pris = new Set(); let total = 0;
+  for(const w of petit){
+    let meilleur = Infinity, idx = -1;
+    grand.forEach((g,k)=>{ if(pris.has(k)) return; const d = distanceMots(w, g); if(d<meilleur){ meilleur=d; idx=k; } });
+    if(idx<0 || meilleur > fautesTolerees(w.length<=grand[idx].length ? w : grand[idx])) return Infinity; // tolérance fixée par le mot le plus COURT
+    pris.add(idx); total += meilleur;
+  }
+  return total <= maxTotal ? total : Infinity;
+}
+
+/* Photos déjà attribuées sans faute à un joueur présent dans les données : elles ne peuvent
+   pas servir à un AUTRE joueur via la tolérance aux fautes (évite par ex. de donner la photo
+   de "MARTIN Léon" à "MARTIN Léo"). Recalculé quand les données ou les photos changent. */
+let _photosPrises = null, _photosPrisesCle = '';
+function photosPrises(){
+  const cle = STATE.aggRows.length + '|' + PHOTO_FICHIERS.length;
+  if(_photosPrises && _photosPrisesCle===cle) return _photosPrises;
+  const noms = new Set(STATE.aggRows.map(r=>r.player).filter(Boolean));
+  _photosPrises = new Set([...noms].map(photoSansFaute).filter(Boolean));
+  _photosPrisesCle = cle;
+  return _photosPrises;
+}
+
+/* Cherche la photo d'un joueur : d'abord sans faute (étapes 1-2), puis
+   3) tolérance aux fautes de frappe (lettre oubliée, inversée ou en trop, ex : CSV "NDAYE Jibril"
+      ↔ photo "NDIAYE JIBRIL.png"), uniquement parmi les photos qui ne sont à personne d'autre,
+      et seulement si UNE photo est clairement la plus proche (égalité = pas de photo).
+      Chaque photo attribuée ainsi est signalée dans la console (F12) pour vérification. */
 function photoPour(name){
   if(_photoMemo.has(name)) return _photoMemo.get(name);
-  let photo = PHOTO_LIBRARY[photoKey(name)] || null;
-  if(!photo){
-    const mj = motsNom(name), ej = motsEtendus(mj);
-    const candidates = PHOTO_FICHIERS.filter(f=>{
-      const ef = motsEtendus(f.mots);
-      const [petit, grandEtendu] = f.mots.length <= mj.length ? [f.mots, ej] : [mj, ef];
-      return petit.length >= 2 && petit.every(w=> grandEtendu.has(w));
+  let photo = photoSansFaute(name);
+  if(!photo && PHOTO_FICHIERS.length){
+    const mj = motsNom(name), prises = photosPrises();
+    let meilleur = Infinity, gagnants = [];
+    PHOTO_FICHIERS.forEach(f=>{
+      if(prises.has(f.dataUrl)) return;
+      const c = coutFautes(mj, f.mots);
+      if(c < meilleur){ meilleur = c; gagnants = [f]; }
+      else if(c === meilleur && c !== Infinity && !gagnants.some(g=>g.dataUrl===f.dataUrl)) gagnants.push(f);
     });
-    const uniques = [...new Set(candidates.map(c=>c.dataUrl))];
-    if(uniques.length===1) photo = uniques[0];
+    if(meilleur !== Infinity && gagnants.length===1){
+      photo = gagnants[0].dataUrl;
+      console.log(`[GitHub] Photo attribuée malgré une différence d'orthographe : "${name}" ← ${gagnants[0].fichier}`);
+    }
   }
   _photoMemo.set(name, photo);
   return photo;
@@ -1541,6 +1613,7 @@ function showToast(msg){
    REBUILD / VIEW SWITCHING
    ============================================================ */
 function rebuildAll(){
+  _photoMemo = new Map(); // les joueurs ont pu changer : on refait les correspondances photo
   computePlayers();
   const hasData = STATE.aggRows.length>0 || STATE.rawRows.length>0;
   document.getElementById('emptyState').style.display = hasData? 'none':'block';
