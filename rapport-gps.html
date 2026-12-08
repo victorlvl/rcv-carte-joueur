@@ -163,6 +163,17 @@
   }
   
   .session-panel label:hover{background:var(--color-background-secondary);}
+  /* Menus de séances : recherche + liste qui défile à l'intérieur du menu */
+  .session-panel .sp-search{width:100%;box-sizing:border-box;background:var(--color-background-secondary);border:.5px solid var(--color-border-primary);color:var(--color-text-primary);border-radius:7px;padding:6px 9px;font-size:12px;font-family:var(--font-sans);margin-bottom:6px;}
+  .session-panel .sp-search:focus{outline:none;border-color:var(--gold);}
+  .session-panel .sp-actions{flex-wrap:wrap;}
+  .session-panel .sp-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;}
+  .session-panel .sp-list::-webkit-scrollbar{width:6px;}
+  .session-panel .sp-list::-webkit-scrollbar-thumb{background:var(--color-border-primary);border-radius:3px;}
+  .session-panel .sp-vide{font-size:11.5px;color:var(--color-text-tertiary);padding:8px 4px;}
+  #displayPanel,#baselinePanel{min-width:280px;}
+  #baselinePanel{min-width:360px;}
+  .session-panel .sp-actions button{white-space:nowrap;}
   .session-panel input[type=checkbox], .session-panel input[type=radio]{accent-color:var(--gold);width:14px;height:14px;flex-shrink:0;}
   .session-panel #exportPlayerSelect{width:100%;}
 
@@ -945,10 +956,10 @@ function getSessions(){
     const iso = d ? toIsoDate(d) : null;
     // Sessions without a recognizable date sort last, after all dated ones.
     const sortKey = (iso || '9999-99-99') + 'T' + ((f.meta && f.meta.startTime) || '00:00:00');
-    return {id:f.name, label, sortKey};
+    return {id:f.name, label, sortKey, datee:!!iso};
   });
   sessions.sort((a,b)=> a.sortKey.localeCompare(b.sortKey));
-  return sessions.map(({id,label})=>({id,label}));
+  return sessions.map(({id,label,datee})=>({id,label,datee}));
 }
 
 /* ============================================================
@@ -1561,6 +1572,54 @@ document.getElementById('metaDateEnd').addEventListener('change', applyDateFilte
    SESSION FILTERS — one button picks what's DISPLAYED, the other
    picks the Z-score reference (baseline) — fully independent
    ============================================================ */
+/* Texte tapé dans la barre de recherche de chaque menu — gardé ici pour qu'il ne soit pas
+   effacé quand le menu est redessiné (ex : clic sur "Tout sélectionner"). */
+const SP_RECHERCHE = { display:'', baseline:'' };
+
+/* Construit un menu de séances (cases à cocher) :
+   • séances triées de la PLUS RÉCENTE à la plus ancienne (séances sans date à la fin),
+   • barre de recherche (date ou nom de fichier, sans tenir compte des accents/majuscules),
+   • liste de hauteur limitée qui défile à l'intérieur du menu (plus besoin de descendre la page),
+   • "Tout sélectionner / Tout désélectionner" : s'appliquent aux séances affichées par la
+     recherche (sans recherche = toutes les séances). */
+function construireMenuSeances(cfg){
+  const {panel, cle, titre, selection, sessions, refresh, boutonsHTML, brancherBoutons} = cfg;
+  const ordre = [...sessions.filter(s=>s.datee).reverse(), ...sessions.filter(s=>!s.datee)];
+  panel.innerHTML = `
+    <div class="sp-title">${titre}</div>
+    <input type="search" class="sp-search" placeholder="🔍 Rechercher une séance (ex. 12/10)…" value="${SP_RECHERCHE[cle].replace(/"/g,'&quot;')}">
+    <div class="sp-list">
+      ${ordre.map(s=>`
+        <label data-cherche="${norm(s.label+' '+s.id).replace(/"/g,'&quot;')}"><input type="checkbox" data-session="${s.id.replace(/"/g,'&quot;')}" ${selection.has(s.id)?'checked':''}> ${s.label}</label>
+      `).join('')}
+      <div class="sp-vide" style="display:none;">Aucune séance trouvée</div>
+    </div>
+    <div class="sp-actions">${boutonsHTML}</div>
+  `;
+  const champ = panel.querySelector('.sp-search');
+  const labels = [...panel.querySelectorAll('.sp-list label')];
+  const filtrer = ()=>{
+    const q = norm(champ.value);
+    SP_RECHERCHE[cle] = champ.value;
+    let n = 0;
+    labels.forEach(l=>{ const ok = !q || l.dataset.cherche.includes(q); l.style.display = ok ? '' : 'none'; if(ok) n++; });
+    panel.querySelector('.sp-vide').style.display = n ? 'none' : 'block';
+  };
+  champ.addEventListener('input', filtrer);
+  filtrer();
+  // Séances actuellement visibles (selon la recherche) — utilisé par les boutons
+  const visibles = ()=> labels.filter(l=>l.style.display!=='none').map(l=>l.querySelector('input').dataset.session);
+  labels.forEach(l=>{
+    const cb = l.querySelector('input');
+    cb.addEventListener('change', ()=>{
+      const id = cb.dataset.session;
+      if(cb.checked) selection.add(id); else selection.delete(id);
+      refresh();
+    });
+  });
+  brancherBoutons(visibles);
+}
+
 function renderSessionFilter(){
   const sessions = getSessions();
   const showWraps = sessions.length>1;
@@ -1577,68 +1636,48 @@ function renderSessionFilter(){
     renderCurrentView();
   };
 
-  // --- Panel 1: which session(s) are displayed on cards/matrix ---
+  // --- Menu 1 : séance(s) affichée(s) sur les cartes / la matrice ---
   const dPanel = document.getElementById('displayPanel');
-  dPanel.innerHTML = `
-    <div class="sp-title">Séance(s) affichée(s) — cartes &amp; matrice</div>
-    ${sessions.map(s=>`
-      <label><input type="checkbox" class="sp-display" data-session="${s.id}" ${STATE.selectedSessions.has(s.id)?'checked':''}> ${s.label}</label>
-    `).join('')}
-    <div class="sp-actions">
-      <button id="spDisplayAll">Tout sélectionner</button>
-      <button id="spDisplayNone">Tout désélectionner</button>
-    </div>
-  `;
-  dPanel.querySelectorAll('input.sp-display').forEach(cb=>{
-    cb.addEventListener('change', ()=>{
-      const id = cb.dataset.session;
-      if(cb.checked) STATE.selectedSessions.add(id); else STATE.selectedSessions.delete(id);
-      refresh();
-    });
-  });
-  dPanel.querySelector('#spDisplayAll').addEventListener('click', ()=>{
-    sessions.forEach(s=>STATE.selectedSessions.add(s.id));
-    renderSessionFilter();
-    refresh();
-  });
-  dPanel.querySelector('#spDisplayNone').addEventListener('click', ()=>{
-    STATE.selectedSessions.clear();
-    renderSessionFilter();
-    refresh();
+  construireMenuSeances({
+    panel: dPanel, cle:'display', titre:'Séance(s) affichée(s) — cartes &amp; matrice',
+    selection: STATE.selectedSessions, sessions, refresh,
+    boutonsHTML: `<button id="spDisplayAll">Tout sélectionner</button><button id="spDisplayNone">Tout désélectionner</button>`,
+    brancherBoutons: (visibles)=>{
+      dPanel.querySelector('#spDisplayAll').addEventListener('click', ()=>{
+        visibles().forEach(id=>STATE.selectedSessions.add(id));
+        renderSessionFilter(); refresh();
+      });
+      dPanel.querySelector('#spDisplayNone').addEventListener('click', ()=>{
+        visibles().forEach(id=>STATE.selectedSessions.delete(id));
+        renderSessionFilter(); refresh();
+      });
+    }
   });
 
-  // --- Panel 2: which session(s) form the Z-score reference baseline ---
+  // --- Menu 2 : séance(s) de référence pour le Z-score ---
   const bPanel = document.getElementById('baselinePanel');
-  bPanel.innerHTML = `
-    <div class="sp-title">Référence Z-score (baseline de comparaison)</div>
-    ${sessions.map(s=>`
-      <label><input type="checkbox" class="sp-baseline" data-session="${s.id}" ${STATE.baselineSessions.has(s.id)?'checked':''}> ${s.label}</label>
-    `).join('')}
-    <div class="sp-actions">
-      <button id="spBaselineAll">Tout sélectionner</button>
-      <button id="spBaselineOthers">= autres séances</button>
-    </div>
-  `;
-  bPanel.querySelectorAll('input.sp-baseline').forEach(cb=>{
-    cb.addEventListener('change', ()=>{
-      const id = cb.dataset.session;
-      if(cb.checked) STATE.baselineSessions.add(id); else STATE.baselineSessions.delete(id);
-      refresh();
-    });
-  });
-  bPanel.querySelector('#spBaselineAll').addEventListener('click', ()=>{
-    sessions.forEach(s=>STATE.baselineSessions.add(s.id));
-    renderSessionFilter();
-    refresh();
-  });
-  // Handy preset: baseline = every session NOT currently displayed —
-  // the "compare this session against all the others" workflow.
-  bPanel.querySelector('#spBaselineOthers').addEventListener('click', ()=>{
-    const displayed = [...STATE.selectedSessions];
-    STATE.baselineSessions.clear();
-    sessions.forEach(s=>{ if(!displayed.includes(s.id)) STATE.baselineSessions.add(s.id); });
-    renderSessionFilter();
-    refresh();
+  construireMenuSeances({
+    panel: bPanel, cle:'baseline', titre:'Référence Z-score (baseline de comparaison)',
+    selection: STATE.baselineSessions, sessions, refresh,
+    boutonsHTML: `<button id="spBaselineAll">Tout sélectionner</button><button id="spBaselineNone">Tout désélectionner</button><button id="spBaselineOthers">= autres séances</button>`,
+    brancherBoutons: (visibles)=>{
+      bPanel.querySelector('#spBaselineAll').addEventListener('click', ()=>{
+        visibles().forEach(id=>STATE.baselineSessions.add(id));
+        renderSessionFilter(); refresh();
+      });
+      bPanel.querySelector('#spBaselineNone').addEventListener('click', ()=>{
+        visibles().forEach(id=>STATE.baselineSessions.delete(id));
+        renderSessionFilter(); refresh();
+      });
+      // Raccourci : référence = toutes les séances qui ne sont PAS affichées
+      // (comparer la séance affichée à toutes les autres).
+      bPanel.querySelector('#spBaselineOthers').addEventListener('click', ()=>{
+        const displayed = [...STATE.selectedSessions];
+        STATE.baselineSessions.clear();
+        sessions.forEach(s=>{ if(!displayed.includes(s.id)) STATE.baselineSessions.add(s.id); });
+        renderSessionFilter(); refresh();
+      });
+    }
   });
 }
 
