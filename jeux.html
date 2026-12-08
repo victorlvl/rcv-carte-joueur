@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeux de concentration – Espoirs / M21</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ea;--fg:#14281f;--card:#fff;--line:#d6d2c4;--mut:#5c6b63;--acc:#0f5c3f;--accfg:#fff;--ball:#f2c200;--ok:#1a8f4f;--bad:#c0322b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a14;--fg:#eef3ee;--card:#15271e;--line:#2a4034;--mut:#9db3a5;--acc:#3fbf86;--accfg:#06150e}}
+:root[data-theme="dark"]{--bg:#0d1a14;--fg:#eef3ee;--card:#15271e;--line:#2a4034;--mut:#9db3a5;--acc:#3fbf86;--accfg:#06150e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 16px/1.45 Barlow,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{padding:20px 16px 8px;max-width:760px;margin:auto}
+h1{font:700 2rem/1.05 "Barlow Condensed",system-ui,sans-serif;margin:0 0 4px;letter-spacing:.01em}
+header p{margin:0;color:var(--mut)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:none}
+nav button{flex:0 0 auto;border:2px solid var(--line);background:var(--card);color:var(--fg);font:600 1rem "Barlow Condensed",system-ui,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+main{max-width:760px;margin:auto;padding:12px 16px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+#time{font:700 3rem/1 "Barlow Condensed",system-ui,sans-serif;min-width:2.2ch}
+#msg{flex:1;text-align:right;font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.rule{background:var(--card);border-left:5px solid var(--ball);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+button.go,select{font:600 1.05rem Barlow,system-ui,sans-serif;padding:11px 18px;border-radius:8px;border:2px solid var(--acc);cursor:pointer}
+button.go{background:var(--acc);color:var(--accfg)}
+button.go.alt{background:transparent;color:var(--fg);border-color:var(--line)}
+select{background:var(--card);color:var(--fg);border-color:var(--line)}
+.board{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px;user-select:none}
+.grid{display:grid;gap:4px}
+.grid b,.grid button{font:700 1.6rem/1 "Barlow Condensed",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:0;background:transparent;color:var(--fg);border-radius:6px;padding:0}
+.grid button{cursor:pointer}
+.grid b.zr{transform:scaleX(.8)}
+.grid b.ol{transform:scaleX(1.15)}
+.grid b.os{font-family:Georgia,"Times New Roman",serif;font-variant-numeric:oldstyle-nums;font-weight:700;font-size:1.5rem}
+.grid .done{background:var(--ok);color:#fff}
+.grid .hit{background:var(--ball);color:#111}
+.grid .bad{background:var(--bad);color:#fff}
+#b1 button{font-size:clamp(1.2rem,5vw,2rem);aspect-ratio:auto;min-height:56px}
+#b3 b{font-size:clamp(2rem,10vw,3.4rem)}
+#b5 button{font-size:clamp(1rem,4vw,1.5rem);aspect-ratio:auto;min-height:36px}
+#b4{position:relative;width:100%;max-width:360px;aspect-ratio:3/4;margin:auto}
+.dot{position:absolute;width:19%;aspect-ratio:1;border-radius:50%;background:#eceae0;transform:translate(-50%,-50%);transition:left .3s ease,top .3s ease,background .2s;display:flex;align-items:center;justify-content:center;font:700 1.5rem "Barlow Condensed",system-ui,sans-serif;color:#14281f}
+.dot.ball{background:var(--ball);color:#111}
+@media (prefers-reduced-motion:reduce){.dot{transition:none}}
+.dot.red{background:var(--bad);color:#fff}
+.sw{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:360px;margin:auto}
+.sw button{aspect-ratio:1.4;border:0;border-radius:12px;cursor:pointer;font:700 1.3rem "Barlow Condensed",system-ui,sans-serif;color:#111}
+#w8{font:700 clamp(3rem,16vw,6rem)/1.1 "Barlow Condensed",system-ui,sans-serif;text-align:center;padding:28px 0}
+.kim{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:2.4rem;text-align:center}
+.fc{background:var(--bg);color:var(--fg);border:0;border-radius:10px;min-height:68px;font-size:2.4rem;cursor:pointer;transition:transform .2s}
+.fc.down{background:var(--acc);color:var(--accfg);font:700 1.8rem "Barlow Condensed",system-ui,sans-serif}
+.fc.ok{outline:4px solid var(--ok)}
+#b10 button{border:1px solid var(--line);padding:6px;color:var(--fg)}
+#b10 svg{width:100%;height:100%}
+#sv11{touch-action:none;width:100%;max-width:460px;display:block;margin:auto;user-select:none;-webkit-user-select:none}
+.fc.ko{outline:4px solid var(--bad)}
+.kim span{background:var(--bg);border-radius:10px;min-height:68px;display:flex;align-items:center;justify-content:center}
+details{margin-top:14px;color:var(--mut)}
+summary{cursor:pointer;font-weight:600;color:var(--fg)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+/* Classement */
+.who{display:flex;gap:10px;align-items:center;margin:4px 0 0}
+.who label{font:700 1.2rem "Barlow Condensed",system-ui,sans-serif}
+.who select{flex:1;max-width:340px}
+.who select.need{border-color:var(--bad)}
+.lb{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.lb h3{font:700 1.35rem "Barlow Condensed",system-ui,sans-serif;margin:0 0 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
+.lb h3 small{font:500 .9rem Barlow,system-ui,sans-serif;color:var(--mut)}
+.lb table{width:100%;border-collapse:collapse}
+.lb td{padding:6px 8px;border-top:1px solid var(--line)}
+.lb td:first-child{width:2.5em;color:var(--mut);font-weight:700}
+.lb td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.lb tr.me td{background:var(--ball);color:#111}
+.lb p{margin:0;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+<h1>Jeux de concentration</h1>
+<p>Onze jeux courts à projeter ou à faire sur tablette, en salle ou au bord du terrain.</p>
+</header>
+<nav role="tablist" id="tabs">
+<button role="tab" data-g="1" aria-selected="true">Rapidité</button>
+<button role="tab" data-g="2" aria-selected="false">Chiffres</button>
+<button role="tab" data-g="3" aria-selected="false">Flèches</button>
+<button role="tab" data-g="4" aria-selected="false">Balle jaune</button>
+<button role="tab" data-g="5" aria-selected="false">Intrus</button>
+<button role="tab" data-g="6" aria-selected="false">Séquence</button>
+<button role="tab" data-g="7" aria-selected="false">Kim visuel</button>
+<button role="tab" data-g="8" aria-selected="false">Couleurs contraires</button>
+<button role="tab" data-g="9" aria-selected="false">Paires</button>
+<button role="tab" data-g="10" aria-selected="false">Formes</button>
+<button role="tab" data-g="11" aria-selected="false">Casse-tête</button>
+</nav>
+<main>
+<div class="who"><label for="player">Joueur</label><select id="player"><option value="">— Choisis ton nom —</option></select></div>
+<div class="bar"><div id="time">30</div><div id="msg" aria-live="polite"></div></div>
+
+<section class="panel on" id="p1">
+<p class="rule">Touche les nombres de 1 à 30 dans l’ordre, le plus vite possible. Un nombre juste devient vert.</p>
+<div class="ctl"><select id="o1"><option value="n">Ordre normal</option><option value="inv">De 30 à 1</option><option value="alt">Alterné (1, 30, 2, 29…)</option><option value="mov">Chiffres mobiles (lent)</option><option value="movf">Chiffres mobiles (rapide)</option></select><button class="go" id="go1">Lancer</button></div>
+<div class="board"><div class="grid" id="b1" style="grid-template-columns:repeat(5,1fr)"></div></div>
+<div class="lb" id="lb1"></div>
+<details><summary>Variante terrain</summary><p>Un joueur lit les nombres à voix haute pendant que son partenaire fait des passes à deux ballons. Le tableau est projeté, ou imprimé et posé sur un plot.</p></details>
+</section>
+
+<section class="panel" id="p2">
+<p class="rule">Compte le chiffre demandé dans la grille avant la fin du temps. Pas de doigt sur l’écran : seulement les yeux.</p>
+<div class="ctl"><select id="t2"><option value="7">Compter les 7 (parmi des 1)</option><option value="1">Compter les 1 (parmi des 7)</option><option value="8">Compter les 8 (parmi des 6)</option><option value="6">Compter les 6 (parmi des 8)</option><option value="3">Compter les 3 (parmi des 9)</option><option value="9">Compter les 9 (parmi des 3)</option><option value="0">Compter les 0 chiffre (parmi des O lettre)</option><option value="O">Compter les O lettre (parmi des 0 chiffre)</option></select><select id="q2"><option value="0">Sans parasite</option><option value="1">Avec des 4 en parasite</option></select><button class="go" id="go2">Lancer</button><button class="go alt" id="rev2">Réponse</button></div>
+<div class="board"><div class="grid" id="b2" style="grid-template-columns:repeat(8,1fr)"></div></div>
+<details><summary>Variante terrain</summary><p>Les joueurs comptent en trottinant sur place, puis annoncent leur résultat à l’éducateur au signal. Les écarts de réponse servent de base à un petit défi par équipe.</p></details>
+</section>
+
+<section class="panel" id="p3">
+<p class="rule">Chaque flèche se lit selon la consigne choisie. Annonce chaque ligne à voix haute, de gauche à droite.</p>
+<div class="ctl"><select id="m3"><option value="same">Dire la direction</option><option value="inv">Dire la direction opposée</option><option value="cnt">Compter les flèches vers la droite</option><option value="red">Flèches rouges = direction opposée</option></select><select id="a3"><option value="0">Grille fixe</option><option value="5000">Change toutes les 5 s</option><option value="3000">Change toutes les 3 s</option></select><button class="go" id="go3">Lancer</button><button class="go alt" id="rev3">Réponse</button></div>
+<div class="board"><div class="grid" id="b3" style="grid-template-columns:repeat(4,1fr)"></div></div>
+<details><summary>Variante terrain</summary><p>Chaque direction correspond à un déplacement : haut = avancer, bas = reculer, gauche et droite = pas chassés. Les joueurs lisent la grille et exécutent le déplacement.</p></details>
+</section>
+
+<section class="panel" id="p4">
+<p class="rule">Repère la balle jaune, puis suis-la pendant que les balles se mélangent. À la fin, annonce son numéro.</p>
+<div class="ctl"><select id="s4"><option value="700">Lent</option><option value="450" selected>Moyen</option><option value="280">Rapide</option></select><select id="n4"><option value="8">8 échanges</option><option value="14" selected>14 échanges</option><option value="22">22 échanges</option></select><select id="k4"><option value="1">1 balle</option><option value="2">2 balles (jaune et rouge)</option></select><button class="go" id="go4">Lancer</button><button class="go alt" id="rev4">Réponse</button></div>
+<div class="board"><div id="b4"></div></div>
+<details><summary>Variante terrain</summary><p>Les joueurs se passent un ballon en cercle pendant la phase de mélange, puis annoncent le numéro en même temps. Mélanger en trottinant augmente la difficulté.</p></details>
+</section>
+
+<section class="panel" id="p5">
+<p class="rule">Un seul symbole est légèrement différent des autres. Touche-le le plus vite possible.</p>
+<div class="ctl"><select id="k5"><option value="1">1 intrus</option><option value="2">2 intrus</option></select><select id="d5"><option value="m">Moyen (symboles proches)</option><option value="h">Difficile (quasi identiques)</option><option value="x" selected>Expert (symboles minuscules et inclinés)</option></select><button class="go" id="go5">Lancer</button></div>
+<div class="board"><div class="grid" id="b5" style="grid-template-columns:repeat(9,1fr)"></div></div>
+<div class="lb" id="lb5"></div>
+<details><summary>Variante terrain</summary><p>Un joueur trouve l’intrus et le désigne à son partenaire sans le toucher ni le nommer : il doit le décrire (« ligne 4, deuxième colonne »). On travaille ainsi la communication.</p></details>
+</section>
+<section class="panel" id="p6">
+<p class="rule">Regarde la suite de couleurs, puis reproduis-la en touchant les boutons dans le même ordre. La suite change entièrement à chaque manche et s’allonge d’une couleur à chaque réussite.</p>
+<div class="ctl"><select id="m6"><option value="n">Même ordre</option><option value="i">Ordre inverse</option></select><button class="go" id="go6">Lancer</button></div>
+<div class="board"><div class="sw" id="c6"></div></div>
+<div class="lb" id="lb6"></div>
+<details><summary>Variante terrain</summary><p>Quatre plots de couleurs à 8 mètres : chaque joueur court toucher les plots dans l’ordre de la suite montrée à l’écran, puis revient. Les autres répètent la suite à voix basse.</p></details>
+</section>
+
+<section class="panel" id="p7">
+<p class="rule">Mémorise les douze objets pendant 20 secondes. Les cartes se retournent : pour chaque objet annoncé, touche la carte où il se trouvait (5 questions). Deux autres modes : un objet disparaît ou est remplacé.</p>
+<div class="ctl"><select id="m7"><option value="flip" selected>Cartes retournées : où était l’objet ?</option><option value="gone">Un objet a disparu</option><option value="chg">Un objet a changé</option></select><button class="go" id="go7">Lancer</button><button class="go alt" id="rev7">Réponse</button></div>
+<div class="board"><div class="kim" id="b7"></div></div>
+<div class="lb" id="lb7"></div>
+<details><summary>Variante terrain</summary><p>Version réelle : douze objets (ballons, plots, chasubles) posés au sol, cachés par une bâche, dont l’éducateur retire ou déplace un. Les joueurs dictent la réponse à un partenaire.</p></details>
+</section>
+
+<section class="panel" id="p8">
+<p class="rule">Un mot de couleur s’affiche dans une encre qui peut être différente. Suis la consigne choisie, à voix haute, sans te laisser piéger.</p>
+<div class="ctl"><select id="m8"><option value="ink">Dire la couleur de l’encre</option><option value="word">Lire le mot</option><option value="mix">Alterner au hasard</option></select><select id="s8"><option value="3000">Lent</option><option value="2000" selected>Moyen</option><option value="1200">Rapide</option></select><button class="go" id="go8">Lancer</button><button class="go alt" id="rev8">Réponse</button></div>
+<div class="board"><div id="w8">PRÊT</div></div>
+<details><summary>Variante terrain</summary><p>Chaque couleur correspond à une action (rouge = sprint, bleu = arrêt, jaune = demi-tour, vert = saut). Le groupe trottine et exécute l’action de la couleur de l’encre, pas celle du mot.</p></details>
+</section>
+<section class="panel" id="p9">
+<p class="rule">Retourne deux cartes à la fois. Si elles sont identiques, elles restent visibles ; sinon elles se recachent. Trouve toutes les paires avant la fin du temps, avec le moins d’essais possible.</p>
+<div class="ctl"><select id="n9"><option value="12">6 paires</option><option value="16" selected>8 paires</option><option value="20">10 paires</option></select><select id="m9"><option value="n">Cartes fixes</option><option value="s">Mélange après chaque erreur</option></select><button class="go" id="go9">Lancer</button></div>
+<div class="board"><div class="kim" id="b9"></div></div>
+<div class="lb" id="lb9"></div>
+<details><summary>Variante terrain</summary><p>Par équipes de 3 : un joueur retourne les cartes, les deux autres doivent mémoriser et lui indiquer les positions à voix haute, sans toucher l’écran. On change de rôle à chaque manche.</p></details>
+</section>
+<section class="panel" id="p10">
+<p class="rule">Toutes les formes se ressemblent, mais une seule diffère par un petit détail (une barre, un point, un cercle). Touche-la : une nouvelle grille apparaît aussitôt. Trouve-en le plus possible en 30 secondes.</p>
+<div class="ctl"><select id="d10"><option value="e">Facile (12 formes)</option><option value="m" selected>Moyen (20 formes)</option><option value="h">Difficile (30 formes, détail minuscule)</option></select><button class="go" id="go10">Lancer</button></div>
+<div class="board"><div class="grid" id="b10" style="grid-template-columns:repeat(5,1fr)"></div></div>
+<div class="lb" id="lb10"></div>
+<details><summary>Variante terrain</summary><p>Imprime ou projette une grille, puis chaque joueur désigne la forme différente à son partenaire sans la toucher : il doit la décrire par sa position (ligne, colonne) et par son détail.</p></details>
+</section>
+<section class="panel" id="p11">
+<p class="rule">Reconstitue le carré avec les 7 pièces du casse-tête chinois (tangram). Glisse une pièce pour la déplacer, touche-la pour la tourner de 45°, et utilise « Retourner » pour la renverser (utile pour le parallélogramme). Une pièce bien placée se verrouille. Le chrono compte ton temps.</p>
+<div class="ctl"><select id="l11"><option value="g">Avec guides (contours des pièces)</option><option value="s">Silhouette seulement (difficile)</option></select><button class="go" id="go11">Lancer</button><button class="go alt" id="fl11">Retourner la pièce</button></div>
+<div class="board"><svg id="sv11" viewBox="0 0 20 24" role="img" aria-label="Plateau de tangram"></svg></div>
+<div class="lb" id="lb11"></div>
+<details><summary>Variante terrain</summary><p>Découpe le tangram dans du carton plastifié et donne un jeu à chaque équipe de 3 : reconstituer le carré en moins de 3 minutes, un joueur n’ayant le droit de parler que pour guider, sans toucher aux pièces.</p></details>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let tm=null,left=30,auto=null,shufT=null;
+function stop(){clearInterval(tm);clearInterval(auto);clearInterval(shufT);tm=auto=shufT=null}
+function timer(sec,end){clearInterval(tm);left=sec;$('#time').textContent=left;tm=setInterval(()=>{left--;$('#time').textContent=left;if(left<=0){clearInterval(tm);end()}},1000)}
+function msg(t){$('#msg').textContent=t}
+
+/* ===== Liste des joueurs (Espoirs, export MyCoach Pro) : Nom Prénom ===== */
+const JOUEURS=["Aerdeman Mewen", "Aikema Tjeerd", "Allard Lino", "Aragon Sanchez Ferrero Matéo", "Arobelidze Davit", "Aubry-Dagorne Hélias", "Auffret--Pouliquen Gurvan", "Baravilala Rupeni", "Baravilala Iliesa", "Bard Clément", "Bard Paul", "Bivegue Kurtys", "Brennan Adam", "Brothers Toky", "Caiolo Serra Alessio", "Caroff Ulysse", "Chassaing Tigane", "Cotarmanac'h Jean", "Daniel Octave", "De Jaeger Raphaël", "De Rochebouet Armand", "Deniaud Gabriel", "Desnos Louis", "Epis Kaczmarek Valentin", "Favereau Bastian", "Fiakaifonu Marceliano", "Funa Levi", "Gicquel Robin", "Iposo-Ohoto Petit-Jean", "Jourdain Guénolé", "Lajoie Louison", "Lavercombe Hayden", "Le Pechour Sohann", "Leblanc Mahé", "Liprendy Enzo", "Marcais Serge", "Marlier Pierre", "Marolleau Arthus", "Morvan Ewen", "Ndiaye Jibril", "Ngassa Gaetan", "Nicolas Antoine", "Nouvion Owen", "Paul Basile", "Poulter Mitchell", "Roger Jules", "Roudaut Philippe", "Routier Terence", "Sieza Raphael", "Stegehuis Jesse", "Taalo Idris", "Taccola Robin", "Tafili Rayan", "Turbin Marius", "Vakauliafa Sylvestre", "Valentin Romain", "Van Oppens Boudewjin", "Vītoliņš Oskars"];
+JOUEURS.forEach(n=>{const o=document.createElement('option');o.value=o.textContent=n;$('#player').appendChild(o)});
+
+/* ===== Classement (sauvegardé dans le navigateur de l'appareil) ===== */
+const LBK='jc-classement-jour-v1';
+// Date du jour (heure locale de l'appareil), ex. "2026-11-03"
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let LBday=today(),LB={};
+try{const o=JSON.parse(localStorage.getItem(LBK));if(o&&o.day===LBday)LB=o.scores||{}}catch(e){}
+function saveLB(){try{localStorage.setItem(LBK,JSON.stringify({day:LBday,scores:LB}))}catch(e){}}
+// Remise à zéro quotidienne : si on a passé minuit, on repart d'un classement vide
+function checkDay(){const d=today();if(d===LBday)return false;LBday=d;LB={};saveLB();return true}
+setInterval(()=>{if(checkDay())Object.keys(SC).forEach(drawLB)},30000);
+// Jeux classés : s = menus qui définissent la variante, dir = 1 si plus petit = meilleur, -1 si plus grand = meilleur
+const SC={1:{s:['o1'],dir:1},5:{s:['k5','d5'],dir:1},6:{s:['m6'],dir:-1},7:{s:['m7'],dir:-1,only:'flip'},9:{s:['n9','m9'],dir:1},10:{s:['d10'],dir:-1},11:{s:['l11'],dir:1}};
+const runs={};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function vkey(g){return g+'|'+SC[g].s.map(id=>$('#'+id).value).join('|')}
+function vlabel(g){return SC[g].s.map(id=>{const s=$('#'+id);return s.options[s.selectedIndex].text}).join(' · ')}
+function player(){return $('#player').value}
+function startRun(g){const n=player(),i=$('#player');if(!n){msg('Choisis ton nom avant de lancer');i.classList.add('need');i.focus();return false}
+  i.classList.remove('need');runs[g]={name:n,key:vkey(g),t0:performance.now()};return true}
+// Temps écoulé depuis le lancement, au dixième de seconde (plus précis que le compte à rebours)
+function el(g){return runs[g]?Math.round((performance.now()-runs[g].t0)/100)/10:0}
+const fs=t=>t.toFixed(1).replace('.',',')+' s';
+function record(g,v,txt){const r=runs[g];delete runs[g];if(!r)return '';checkDay();const t=LB[r.key]||(LB[r.key]={}),id=r.name.toLowerCase(),old=t[id];
+  if(old&&SC[g].dir*(v-old.v)>=0)return ' · Record perso : '+old.t;
+  t[id]={n:r.name,v:v,t:txt,d:Date.now()};saveLB();drawLB(g);return old?' · Nouveau record perso !':' · Score enregistré'}
+function drawLB(g){const box=$('#lb'+g);if(!box)return;checkDay();const c=SC[g];
+  if(c.only&&$('#'+c.s[0]).value!==c.only){box.innerHTML='<p>Pas de classement pour ce mode.</p>';return}
+  const rows=Object.values(LB[vkey(g)]||{}).sort((a,b)=>c.dir*(a.v-b.v)||a.d-b.d),me=player().toLowerCase();
+  const row=(r,i)=>'<tr'+(r.n.toLowerCase()===me?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.t)+'</td></tr>';
+  let h=rows.slice(0,10).map(row).join('');const mi=me?rows.findIndex(r=>r.n.toLowerCase()===me):-1;if(mi>=10)h+=row(rows[mi],mi);
+  box.innerHTML='<h3>Classement du jour <small>'+esc(vlabel(g))+'</small></h3>'+(rows.length?'<table>'+h+'</table>':'<p>Aucun score pour l’instant.</p>');}
+$$('#tabs button').forEach(b=>b.onclick=()=>{stop();$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p'+b.dataset.g));$('#time').textContent=30;msg('')});
+
+/* 1 Rapidité */
+let next1=0,ord1=[];
+$('#go1').onclick=()=>{
+  if(!startRun(1))return;stop();const md=$('#o1').value;ord1=[...Array(30)].map((_,i)=>md==='alt'?(i%2?30-(i-1)/2:i/2+1):(md==='inv'?30-i:i+1));next1=0;msg('Cherche le '+ord1[0]);const b=$('#b1');b.innerHTML='';
+  shuf([...Array(30)].map((_,i)=>i+1)).forEach(n=>{
+    const e=document.createElement('button');e.textContent=n;
+    e.style.transform=`rotate(${rnd(31)-15}deg)`;e.style.fontSize=(1.2+Math.random()*.9)+'rem';
+    e.onclick=()=>{if(!tm)return;if(n===ord1[next1]){e.classList.add('done');next1++;if(next1>=30){const t=el(1);stop();msg('Terminé : '+fs(t)+record(1,t,fs(t)))}else msg('Cherche le '+ord1[next1])}};
+    b.appendChild(e)});
+  if(md.startsWith('mov')){const d=md==='movf'?600:1200;auto=setInterval(()=>{$$('#b1 button').forEach(e=>{e.style.transition='transform '+d+'ms ease-in-out';e.style.transform='translate('+(rnd(81)-40)+'%,'+(rnd(91)-45)+'%) rotate('+(rnd(31)-15)+'deg)'})},d)}
+  timer(30,()=>{clearInterval(auto);msg('Fin : '+next1+' sur 30'+(next1?record(1,1000-next1,next1+'/30'):''))});
+};
+
+/* 2 Les 1 et les 7 */
+let cnt2=0;
+$('#go2').onclick=()=>{
+  const t=$('#t2').value,o={7:'1',1:'7',8:'6',6:'8',3:'9',9:'3',0:'O',O:'0'}[t],b=$('#b2'),par=$('#q2').value==='1';b.innerHTML='';cnt2=0;msg('Compte les '+t);
+  const k=8+rnd(8);const pos=new Set(shuf([...Array(48).keys()]).slice(0,k));cnt2=k;
+  for(let i=0;i<48;i++){const e=document.createElement('b');e.textContent=pos.has(i)?t:(par&&Math.random()<.35?'4':o);if(e.textContent==='0')e.className='zr';else if(e.textContent==='O')e.className='ol';else if(e.textContent==='3'||e.textContent==='9')e.className='os';e.dataset.t=pos.has(i)?1:0;b.appendChild(e)}
+  timer(30,()=>msg('Temps écoulé : donne ta réponse'));
+};
+$('#rev2').onclick=()=>{stop();$$('#b2 b').forEach(e=>{if(e.dataset.t==='1')e.classList.add('hit')});msg('Réponse : '+cnt2)};
+
+/* 3 Flèches */
+const AR=['←','↑','→','↓'];let g3=[];
+function build3(){const b=$('#b3'),m=$('#m3').value;b.innerHTML='';g3=[...Array(16)].map(()=>AR[rnd(4)]);g3.forEach(a=>{const e=document.createElement('b');e.textContent=a;if(m==='red'&&Math.random()<.3){e.style.color='var(--bad)'}b.appendChild(e)});
+  msg(m==='cnt'?'Compte les →':m==='inv'?'Direction opposée':m==='red'?'Rouge = direction opposée':'Dis la direction')}
+$('#go3').onclick=()=>{stop();build3();const a=+$('#a3').value;if(a)auto=setInterval(build3,a);timer(30,()=>{clearInterval(auto);msg('Temps écoulé')})};
+$('#rev3').onclick=()=>{const n=g3.filter(x=>x==='→').length;msg('Flèches → : '+n)};
+
+/* 4 Balle jaune */
+let sl=[],tg=0,tg2=-1;
+const slotXY=s=>[(s%3)*33.33+16.67,Math.floor(s/3)*25+12.5];
+function place(){$$('#b4 .dot').forEach((d,i)=>{const [x,y]=slotXY(sl[i]);d.style.left=x+'%';d.style.top=y+'%';d.dataset.i=i})}
+$('#go4').onclick=()=>{
+  stop();const b=$('#b4');b.innerHTML='';sl=[...Array(12).keys()];tg=rnd(12);tg2=-1;if($('#k4').value==='2'){do{tg2=rnd(12)}while(tg2===tg)}
+  for(let i=0;i<12;i++){const d=document.createElement('div');d.className='dot';b.appendChild(d)}
+  place();const dots=$$('#b4 .dot');dots[tg].classList.add('ball');if(tg2>=0)dots[tg2].classList.add('red');msg(tg2>=0?'Mémorise la jaune et la rouge…':'Mémorise la balle jaune…');$('#time').textContent='…';
+  setTimeout(()=>{dots[tg].classList.remove('ball');if(tg2>=0)dots[tg2].classList.remove('red');msg('Suis-les !');let n=+$('#n4').value;
+    shufT=setInterval(()=>{if(n--<=0){clearInterval(shufT);dots.forEach((d,i)=>d.textContent=sl[i]+1);msg('Quel numéro ?');$('#time').textContent='?';return}
+      const a=rnd(12);let c=rnd(12);while(c===a)c=rnd(12);const ia=sl.indexOf(a),ic=sl.indexOf(c);[sl[ia],sl[ic]]=[sl[ic],sl[ia]];place()},+$('#s4').value)},2200);
+};
+$('#rev4').onclick=()=>{stop();const d=$$('#b4 .dot');if(!d.length)return;d.forEach((x,i)=>x.textContent=sl[i]+1);d[tg].classList.add('ball');if(tg2>=0)d[tg2].classList.add('red');msg('Jaune : '+(sl[tg]+1)+(tg2>=0?' · Rouge : '+(sl[tg2]+1):''))};
+
+/* 5 Intrus */
+const PR=[['✶','✷'],['◐','◑'],['⬒','⬓'],['↗','↘'],['◢','◣']];
+const PRH=[['O','Q'],['E','F'],['C','G'],['n','h'],['◐','◒'],['P','R']];
+const PRX=[['c','e'],['o','a'],['h','b'],['n','r'],['O','D'],['Q','G'],['B','8'],['U','V'],['M','N'],['S','5'],['2','Z']];let odd=-1,odd2=-1,found5=0;
+$('#go5').onclick=()=>{
+  if(!startRun(5))return;const lv5=$('#d5').value,P5=lv5==='x'?PRX:lv5==='h'?PRH:PR,N5=lv5==='x'?108:72;const [a,c]=P5[rnd(P5.length)],sw=rnd(2),base=sw?c:a,diff=sw?a:c,b=$('#b5');b.innerHTML='';b.style.gridTemplateColumns='repeat('+(lv5==='x'?12:9)+',1fr)';odd=rnd(N5);odd2=-1;found5=0;if($('#k5').value==='2'){do{odd2=rnd(N5)}while(odd2===odd)}msg(odd2>=0?'Trouve les 2 intrus':'Trouve l’intrus');
+  for(let i=0;i<N5;i++){const e=document.createElement('button');e.textContent=(i===odd||i===odd2)?diff:base;if(lv5==='x'){e.style.fontSize=(.8+Math.random()*.35)+'rem';e.style.transform='rotate('+(rnd(25)-12)+'deg)';e.style.opacity='.8';e.style.minHeight='28px'}
+    e.onclick=()=>{if(!tm)return;if(i===odd||i===odd2){if(e.classList.contains('hit'))return;e.classList.add('hit');found5++;if(found5>=(odd2>=0?2:1)){const t=el(5);stop();msg('Trouvé en '+fs(t)+record(5,t,fs(t)))}else msg('Encore un !')}else{e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),400)}};b.appendChild(e)}
+  timer(30,()=>{[odd,odd2].forEach(k=>{if(k>=0)$$('#b5 button')[k].classList.add('hit')});msg('Voilà la réponse')});
+};
+/* 6 Séquence de couleurs */
+const CO=[['Rouge','#d6322b'],['Bleu','#2a6fdb'],['Jaune','#f2c200'],['Vert','#1a9f55']];
+let seq=[],pos6=0,lock6=true,run6=0;
+CO.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.style.background=c[1];if(i===1||i===0)b.style.color='#fff';b.onclick=()=>{if(lock6)return;const inv=$('#m6').value==='i',ex=inv?seq[seq.length-1-pos6]:seq[pos6];
+  if(i===ex){pos6++;if(pos6===seq.length){lock6=true;setTimeout(round6,700)}}else{lock6=true;msg('Raté : suite de '+(seq.length-1)+' réussie'+(seq.length>1?record(6,seq.length-1,(seq.length-1)+' couleurs'):''))}};$('#c6').appendChild(b)});
+function flash(i,ms){return new Promise(r=>{const b=$$('#c6 button')[i];b.style.outline='6px solid var(--fg)';b.style.filter='brightness(1.3)';setTimeout(()=>{b.style.outline='';b.style.filter='';setTimeout(r,200)},ms)})}
+async function round6(){const n6=seq.length+1;seq=[...Array(n6)].map(()=>rnd(4));$('#time').textContent=seq.length;lock6=true;const me=++run6;msg('Regarde…');for(const i of seq){if(me!==run6)return;await flash(i,Math.max(250,600-seq.length*20))}if(me!==run6)return;pos6=0;lock6=false;msg($('#m6').value==='i'?'À toi, à l’envers':'À toi')}
+$('#go6').onclick=()=>{if(!startRun(6))return;stop();seq=[];round6()};
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{run6++;lock6=true}));
+
+/* 7 Kim visuel */
+const OB=['🏉','⚽','🧢','👟','🧤','🥤','🎽','🔔','🧦','🎯','🍌','🍊','🪥','📎','🔑','🧴','🥅','🪙'];
+let kimA=[],kimI=0,kimNew='';
+function drawKim(a){$('#b7').innerHTML=a.map(x=>'<span>'+x+'</span>').join('')}
+$('#go7').onclick=()=>{if($('#m7').value==='flip'){if(!startRun(7))return}else delete runs[7];stop();kimA=shuf(OB).slice(0,12);kimNew=OB.find(x=>!kimA.includes(x));kimI=rnd(12);qOn=false;if($('#m7').value==='flip')drawFc(kimA);else drawKim(kimA);msg('Mémorise');
+  timer(20,()=>{if($('#m7').value==='flip'){startFlip();return}const g=$('#m7').value==='gone',b=[...kimA];b[kimI]=g?'❓':kimNew;drawKim(b);msg(g?'Quel objet était à cette place ?':'Quel objet a été remplacé ?')})};
+let qOn=false,qs=[],qi=0,sc=0;
+function drawFc(a){const b=$('#b7');b.innerHTML='';a.forEach((x,i)=>{const e=document.createElement('button');e.className='fc';e.textContent=x;e.onclick=()=>pick(i);b.appendChild(e)})}
+function flipFc(i,up,cb){const e=$$('#b7 .fc')[i];if(!e)return;e.style.transform='rotateY(90deg)';setTimeout(()=>{e.className='fc'+(up?'':' down');e.textContent=up?kimA[i]:'?';e.style.transform='';if(cb)cb()},200)}
+function startFlip(){$$('#b7 .fc').forEach((_,i)=>flipFc(i,false));qs=shuf([...Array(12).keys()]).slice(0,5);qi=0;sc=0;setTimeout(ask,600)}
+function ask(){qOn=true;msg('Où est '+kimA[qs[qi]]+' ?');$('#time').textContent=sc+'/'+qi}
+function pick(i){if(!qOn)return;const c=$$('#b7 .fc');if(!c[i].classList.contains('down'))return;qOn=false;const good=i===qs[qi];if(good)sc++;
+  flipFc(i,true,()=>{$$('#b7 .fc')[i].classList.add(good?'ok':'ko');if(!good)flipFc(qs[qi],true,()=>$$('#b7 .fc')[qs[qi]].classList.add('ok'))});msg(good?'Bien joué !':'Raté, voici la bonne carte');
+  setTimeout(()=>{$$('#b7 .fc').forEach((e,k)=>{if(!e.classList.contains('down'))flipFc(k,false)});qi++;if(qi>=5){msg('Score : '+sc+' sur 5'+record(7,sc,sc+'/5'));$('#time').textContent=sc+'/5';setTimeout(()=>$$('#b7 .fc').forEach((_,k)=>flipFc(k,true)),800)}else setTimeout(ask,600)},1600)}
+$('#rev7').onclick=()=>{stop();qOn=false;if(!kimA.length)return;if($('#m7').value==='flip'){$$('#b7 .fc').forEach((_,k)=>flipFc(k,true));msg('Voici toutes les cartes');return}msg('Réponse : '+kimA[kimI])};
+
+/* 8 Couleurs contraires */
+const CW=[['ROUGE','#d6322b'],['BLEU','#2a6fdb'],['JAUNE','#f2c200'],['VERT','#1a9f55']];
+let cur8=null;
+function next8(){const w=rnd(4);let c=rnd(4);if(Math.random()<.8)while(c===w)c=rnd(4);let m=$('#m8').value;if(m==='mix')m=Math.random()<.5?'ink':'word';cur8=[w,c,m];const e=$('#w8');e.textContent=CW[w][0];e.style.color=CW[c][1];msg(m==='ink'?'Dis l’encre':'Lis le mot')}
+$('#go8').onclick=()=>{stop();next8();auto=setInterval(next8,+$('#s8').value);timer(30,()=>{clearInterval(auto);msg('Fin')})};
+$('#rev8').onclick=()=>{if(cur8)msg('Réponse : '+(cur8[2]==='ink'?CW[cur8[1]][0]:CW[cur8[0]][0]))};
+/* 9 Paires */
+let c9=[],op9=[],lock9=false,found9=0,tries9=0,t9=60;
+function info9(){msg('Paires '+found9+'/'+c9.length/2+' · essais '+tries9)}
+function draw9(){const b=$('#b9');b.innerHTML='';c9.forEach((c,i)=>{const e=document.createElement('button');const show=c.up||c.done;e.className='fc'+(show?'':' down')+(c.done?' ok':'');e.textContent=show?c.v:'?';e.onclick=()=>pick9(i);b.appendChild(e)})}
+function mix9(){const ix=c9.map((c,i)=>i).filter(i=>!c9[i].done);const s=shuf(ix.map(i=>c9[i]));ix.forEach((i,k)=>{c9[i]=s[k]})}
+function pick9(i){if(lock9||c9[i].up||c9[i].done)return;c9[i].up=true;op9.push(i);draw9();if(op9.length<2)return;tries9++;const [a,b]=op9;op9=[];
+  if(c9[a].v===c9[b].v){c9[a].done=c9[b].done=true;c9[a].up=c9[b].up=false;found9++;draw9();if(found9===c9.length/2){const t=el(9);stop();msg('Terminé : '+tries9+' essais en '+fs(t)+record(9,tries9*1000+t,tries9+' essais · '+fs(t)))}else info9()}
+  else{lock9=true;info9();setTimeout(()=>{c9[a].up=c9[b].up=false;if($('#m9').value==='s')mix9();lock9=false;draw9()},900)}}
+$('#go9').onclick=()=>{if(!startRun(9))return;stop();const n=+$('#n9').value;const v=shuf(OB).slice(0,n/2);c9=shuf([...v,...v]).map(x=>({v:x,done:false,up:false}));op9=[];lock9=false;found9=0;tries9=0;t9=n===12?60:n===16?90:120;draw9();info9();timer(t9,()=>{lock9=true;msg('Temps écoulé : '+found9+' paires sur '+c9.length/2)})};
+
+/* 10 Formes */
+let sp10=null,odd10=-1,sc10=0,lock10=true;
+function fig10(s){const P={circle:'<circle cx="50" cy="50" r="46"/>',square:'<rect x="6" y="6" width="88" height="88" rx="14"/>',hex:'<polygon points="50,4 91,27 91,73 50,96 9,73 9,27"/>',ball:'<ellipse cx="50" cy="50" rx="46" ry="34"/>',shield:'<path d="M10 8h80v44c0 26-24 38-40 44C34 90 10 78 10 52z"/>'}[s.shape];
+  let g='<g fill="none" stroke="currentColor" stroke-width="4">'+P+'</g>';
+  s.bars.forEach((w,i)=>{g+='<rect x="'+(50-w/2)+'" y="'+(30+i*14+s.dy[i])+'" width="'+w+'" height="6" rx="3" fill="currentColor"/>'});
+  g+='<circle cx="'+s.dot+'" cy="80" r="4" fill="currentColor"/>';
+  if(s.tick)g+='<circle cx="78" cy="22" r="4" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+g+'</svg>'}
+function mut10(s,d){const o=JSON.parse(JSON.stringify(s)),k=rnd(4),sg=Math.random()<.5?-d:d;
+  if(k===0)o.bars[rnd(3)]+=sg;else if(k===1)o.dot+=sg;else if(k===2)o.tick=!o.tick;else o.dy[rnd(3)]+=sg/2;return o}
+function round10(){const lv=$('#d10').value,d={e:12,m:8,h:5}[lv],n={e:12,m:20,h:30}[lv],cols={e:4,m:5,h:6}[lv];
+  sp10={shape:SH10[rnd(SH10.length)],bars:[38+rnd(15),38+rnd(15),38+rnd(15)],dy:[0,0,0],dot:40+rnd(21),tick:Math.random()<.5};
+  const A=fig10(sp10),B=fig10(mut10(sp10,d)),b=$('#b10');b.innerHTML='';b.style.gridTemplateColumns='repeat('+cols+',1fr)';odd10=rnd(n);lock10=false;
+  for(let i=0;i<n;i++){const e=document.createElement('button');e.innerHTML=i===odd10?B:A;
+    e.onclick=()=>{if(lock10)return;if(i===odd10){sc10++;lock10=true;e.classList.add('hit');msg('Trouvé : '+sc10);setTimeout(()=>{if(left>0)round10()},450)}else{e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),350)}};b.appendChild(e)}}
+const SH10=['circle','square','hex','ball','shield'];
+$('#go10').onclick=()=>{if(!startRun(10))return;stop();sc10=0;round10();msg('Trouve la forme différente');timer(30,()=>{lock10=true;const t=$$('#b10 button')[odd10];if(t)t.classList.add('hit');msg('Fin : '+sc10+' forme'+(sc10>1?'s':'')+' trouvée'+(sc10>1?'s':'')+(sc10?record(10,sc10,sc10+' forme'+(sc10>1?'s':'')):''))})};
+/* 11 Casse-tête chinois (tangram) */
+const TG=[['L',[[0,0],[8,0],[4,4]]],['L',[[0,0],[4,4],[0,8]]],['M',[[8,8],[8,4],[4,8]]],['S',[[8,0],[8,4],[6,2]]],['Q',[[4,4],[6,2],[8,4],[6,6]]],['S',[[2,6],[4,4],[6,6]]],['P',[[0,8],[4,8],[6,6],[2,6]]]];
+const TC=['#d6322b','#2a6fdb','#1a9f55','#f2c200','#8a4fd6','#e8812a','#17a2b8'];
+const OX=6,OY=1,NS='http://www.w3.org/2000/svg';
+let pc11=[],sl11=[],sel11=null,sw11=0;
+function el11(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function pts11(v){return v.map(a=>a.join(',')).join(' ')}
+function wv11(p){const r=p.rot*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return p.loc.map(([x,y])=>{const X=x*p.f;return[p.cx+X*c-y*s,p.cy+X*s+y*c]})}
+function tf11(p){p.el.setAttribute('transform','translate('+p.cx+' '+p.cy+') rotate('+p.rot+') scale('+p.f+' 1)')}
+function svpt(e){const s=$('#sv11'),q=s.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(s.getScreenCTM().inverse());return[r.x,r.y]}
+function try11(p){const w=wv11(p);for(const s of sl11){if(s.used||s.t!==p.t)continue;if(s.v.every(a=>w.some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<.9))){s.used=true;p.placed=true;p.el.removeAttribute('transform');p.poly.setAttribute('points',pts11(s.v));p.el.style.cursor='default';return true}}return false}
+$('#go11').onclick=()=>{
+  if(!startRun(11))return;stop();const svg=$('#sv11');svg.innerHTML='';sel11=null;pc11=[];sl11=[];const guide=$('#l11').value==='g';
+  svg.appendChild(el11('rect',{x:OX,y:OY,width:8,height:8,fill:'none',stroke:'currentColor','stroke-width':.12,'stroke-dasharray':'.4 .3'}));
+  TG.forEach(([t,v])=>{const sv=v.map(a=>[a[0]+OX,a[1]+OY]);sl11.push({t,v:sv,used:false});if(guide)svg.appendChild(el11('polygon',{points:pts11(sv),fill:'none',stroke:'currentColor','stroke-width':.08,opacity:.5}))});
+  const spots=shuf([[5,15],[14,15],[5,21],[10,12.5],[16,20.5],[10,19.5],[15.5,12.5]]);
+  TG.forEach(([t,v],i)=>{const g=el11('g',{}),cx=v.reduce((s,a)=>s+a[0],0)/v.length,cy=v.reduce((s,a)=>s+a[1],0)/v.length,loc=v.map(a=>[a[0]-cx,a[1]-cy]);
+    const poly=el11('polygon',{points:pts11(loc),fill:TC[i],stroke:'#111','stroke-width':.12,'stroke-linejoin':'round'});g.appendChild(poly);g.style.cursor='grab';
+    const p={t,loc,cx:spots[i][0],cy:spots[i][1],rot:rnd(8)*45,f:1,el:g,poly,placed:false};pc11.push(p);tf11(p);svg.appendChild(g);
+    let dr=null;
+    g.addEventListener('pointerdown',e=>{if(p.placed)return;e.preventDefault();g.setPointerCapture(e.pointerId);const q=svpt(e);dr={dx:p.cx-q[0],dy:p.cy-q[1],sx:q[0],sy:q[1],m:false};sel11=p;svg.appendChild(g)});
+    g.addEventListener('pointermove',e=>{if(!dr)return;const q=svpt(e);if(Math.hypot(q[0]-dr.sx,q[1]-dr.sy)>.4)dr.m=true;if(dr.m){p.cx=Math.max(0,Math.min(20,q[0]+dr.dx));p.cy=Math.max(0,Math.min(24,q[1]+dr.dy));tf11(p)}});
+    const up=()=>{if(!dr)return;const mv=dr.m;dr=null;if(!mv){p.rot=(p.rot+45)%360;tf11(p)}try11(p);const n=pc11.filter(x=>x.placed).length;if(n===7){const t=el(11);stop();msg('Bravo ! Résolu en '+fs(t)+record(11,t,fs(t)))}else msg(n+'/7 pièces placées')};
+    g.addEventListener('pointerup',up);g.addEventListener('pointercancel',()=>{dr=null})});
+  sw11=0;$('#time').textContent=0;msg('0/7 pièces placées');auto=setInterval(()=>{sw11++;$('#time').textContent=sw11},1000);
+};
+$('#fl11').onclick=()=>{if(sel11&&!sel11.placed){sel11.f*=-1;tf11(sel11)}};
+
+/* Initialisation des classements */
+Object.keys(SC).forEach(g=>{SC[g].s.forEach(id=>$('#'+id).addEventListener('change',()=>drawLB(g)));drawLB(g)});
+$('#player').addEventListener('change',()=>{$('#player').classList.remove('need');Object.keys(SC).forEach(drawLB)});
+</script>
+</body>
+</html>
