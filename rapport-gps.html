@@ -1452,22 +1452,69 @@ function initials(name){
 
 /* Bibliothèque des photos de joueur récupérées depuis GitHub, indexée
    par clé de nom (voir photoKey ci-dessous). Alimentée par
-   chargerPhotosDepuisGitHub(). */
+   chargerPhotosDepuisGitHub(). PHOTO_FICHIERS garde aussi le nom de fichier
+   d'origine de chaque photo, pour la recherche tolérante et le diagnostic. */
 const PHOTO_LIBRARY = {};
+const PHOTO_FICHIERS = []; // [{fichier, mots, dataUrl}]
+let _photoMemo = new Map(); // nom joueur -> photo trouvée (vidé à chaque chargement de photos)
 
-/* Clé de correspondance nom joueur <-> nom de fichier photo : reprend
-   norm() (accents/casse/ponctuation ignorés) puis ignore les nombres
-   isolés (ex: numéro de maillot dans le nom du fichier) et trie les mots
-   par ordre alphabétique, pour que "NOM Prénom" et "Prénom Nom" (ou
-   "23_Prenom_Nom") donnent la même clé quel que soit l'ordre. */
+/* Mots ignorés dans les noms de fichiers photo (ajoutés parfois au nom du fichier) */
+const PHOTO_MOTS_IGNORES = new Set(['photo','photos','portrait','rcv','rc','vannes','espoir','espoirs','copie','copy','img','image','pp']);
+
+/* Découpe un nom (joueur ou fichier) en mots comparables :
+   minuscules, sans accents (norm), apostrophes/points/parenthèses → espace,
+   mots contenant un chiffre retirés (n° de maillot, "n23", "(1)", "2024"),
+   mots "parasites" retirés (photo, rcv, copie…). */
+function motsNom(name){
+  return norm(name)
+    .replace(/['’‘`´.,;()\[\]{}]/g,' ')
+    .split(' ')
+    .filter(w=> w && !/\d/.test(w) && !PHOTO_MOTS_IGNORES.has(w));
+}
+
+/* Clé de correspondance nom joueur <-> nom de fichier photo : mots triés par
+   ordre alphabétique, pour que "NOM Prénom", "Prénom Nom" et "23_Prenom_Nom"
+   donnent la même clé quel que soit l'ordre. */
 function photoKey(name){
-  return norm(name).split(' ').filter(w=> w && !/^\d+$/.test(w)).sort().join(' ');
+  return motsNom(name).sort().join(' ');
+}
+
+/* Ajoute aux mots les paires de mots voisins collées ("d" + "almeida" → "dalmeida"),
+   pour que "D'ALMEIDA", "D ALMEIDA" et "DALMEIDA" se correspondent. */
+function motsEtendus(mots){
+  const set = new Set(mots);
+  for(let i=0;i<mots.length-1;i++) set.add(mots[i]+mots[i+1]);
+  return set;
+}
+
+/* Cherche la photo d'un joueur :
+   1) correspondance exacte de la clé (tous les mots identiques) ;
+   2) sinon correspondance tolérante : tous les mots du nom le plus court se retrouvent
+      dans l'autre (ex : photo "DUPONT Antoine" pour le joueur "DUPONT Antoine Jean",
+      ou "DALMEIDA Hugo" pour "D'ALMEIDA Hugo"), avec au moins 2 mots en commun (nom + prénom)
+      et UNE SEULE photo candidate — en cas de doute (2 photos possibles), pas de photo
+      plutôt qu'une mauvaise photo. */
+function photoPour(name){
+  if(_photoMemo.has(name)) return _photoMemo.get(name);
+  let photo = PHOTO_LIBRARY[photoKey(name)] || null;
+  if(!photo){
+    const mj = motsNom(name), ej = motsEtendus(mj);
+    const candidates = PHOTO_FICHIERS.filter(f=>{
+      const ef = motsEtendus(f.mots);
+      const [petit, grandEtendu] = f.mots.length <= mj.length ? [f.mots, ej] : [mj, ef];
+      return petit.length >= 2 && petit.every(w=> grandEtendu.has(w));
+    });
+    const uniques = [...new Set(candidates.map(c=>c.dataUrl))];
+    if(uniques.length===1) photo = uniques[0];
+  }
+  _photoMemo.set(name, photo);
+  return photo;
 }
 
 /* Rend le cadre avatar d'un joueur : sa photo si elle est disponible
    dans PHOTO_LIBRARY, sinon ses initiales (comportement d'origine). */
 function avatarHTML(name, extraStyle){
-  const photo = PHOTO_LIBRARY[photoKey(name)];
+  const photo = photoPour(name);
   const style = extraStyle || '';
   if(photo){
     // redimensionnerPhoto() a déjà recadré la photo en carré au chargement,
@@ -1525,14 +1572,14 @@ function rebuildAll(){
    et liste ceux qui n'en ont pas trouvé — utile pour repérer un nom de
    fichier photo qui ne correspond à aucun joueur. */
 function logPhotoMatchStatus(){
-  if(!STATE.players || !STATE.players.length || !Object.keys(PHOTO_LIBRARY).length) return;
-  const sansPhoto = STATE.players.filter(p=> !PHOTO_LIBRARY[photoKey(p.name)]).map(p=>p.name);
+  if(!STATE.players || !STATE.players.length || !PHOTO_FICHIERS.length) return;
+  const sansPhoto = STATE.players.filter(p=> !photoPour(p.name)).map(p=>p.name);
+  const utilisees = new Set(STATE.players.map(p=>photoPour(p.name)).filter(Boolean));
+  const inutilisees = PHOTO_FICHIERS.filter(f=> !utilisees.has(f.dataUrl)).map(f=>f.fichier);
   const relies = STATE.players.length - sansPhoto.length;
-  if(sansPhoto.length){
-    console.log(`[GitHub] Photos : ${relies}/${STATE.players.length} joueur(s) relié(s) à une photo. Sans photo : ${sansPhoto.join(', ')}`);
-  } else {
-    console.log(`[GitHub] Photos : les ${STATE.players.length} joueur(s) sont reliés à une photo.`);
-  }
+  console.log(`[GitHub] Photos : ${relies}/${STATE.players.length} joueur(s) relié(s) à une photo.`);
+  if(sansPhoto.length) console.log('[GitHub] Joueurs SANS photo (nom dans le CSV) :\n  ' + sansPhoto.join('\n  '));
+  if(inutilisees.length) console.log('[GitHub] Photos NON UTILISÉES (nom du fichier) :\n  ' + inutilisees.join('\n  '));
 }
 
 function populateSessionSelect(){
@@ -3046,7 +3093,9 @@ async function chargerPhotosDepuisGitHub(){
 
     const entries = await reponse.json();
     if(!Array.isArray(entries)){ console.log("[GitHub] Le chemin des photos n'est pas un dossier."); return; }
-    const photos = entries.filter(e=> e.type==='file' && /\.(png|jpe?g|webp)$/i.test(e.name));
+    const photos = entries.filter(e=> e.type==='file' && /\.(png|jpe?g|jfif|webp|gif|bmp|avif)$/i.test(e.name));
+    const ignorees = entries.filter(e=> e.type==='file' && !photos.includes(e) && !/^\./.test(e.name)).map(e=>e.name);
+    if(ignorees.length) console.warn('[GitHub] Fichiers du dossier photos IGNORÉS (format non lisible par le navigateur — à convertir en .jpg, ex : photos iPhone .HEIC) :\n  ' + ignorees.join('\n  '));
     if(!photos.length){ console.log('[GitHub] Aucune photo trouvée dans le dossier GitHub.'); return; }
 
     let chargees = 0, telechargees = 0;
@@ -3070,12 +3119,14 @@ async function chargerPhotosDepuisGitHub(){
         }
         const base = entry.name.replace(/\.[^.]+$/, '');
         PHOTO_LIBRARY[photoKey(base)] = dataUrl;
+        PHOTO_FICHIERS.push({fichier:entry.name, mots:motsNom(base), dataUrl});
         chargees++;
       } catch(errPhoto){
         console.error(`[GitHub] Échec de chargement de la photo ${entry.name} :`, errPhoto);
       }
     });
     cacheNettoyer('photo:', new Set(photos.map(e=>'photo:'+e.path)));
+    _photoMemo = new Map(); // nouvelles photos : on refait les correspondances
 
     console.log(`[GitHub] ${chargees} photo(s) de joueur chargée(s) (${telechargees} téléchargée(s), ${chargees-telechargees} depuis le cache).`);
     if(STATE.players && STATE.players.length){ renderCurrentView(); logPhotoMatchStatus(); }
