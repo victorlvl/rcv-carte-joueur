@@ -657,6 +657,112 @@ body[data-aspect="infos"] .aspect-player-row{display:flex;}
 
 .footer{color:var(--text-dim);font-size:.5rem;letter-spacing:2px;text-align:center;margin-top:6px;font-family:'Barlow Condensed',sans-serif;}
 
+
+/* ══ ONGLET SCOUTING (joueurs extérieurs : rapports datés, notes, commentaires, liens) ══ */
+body[data-aspect="scouting"] .toolbar,
+body[data-aspect="scouting"] .export-btns,
+body[data-aspect="scouting"] .kpi-row,
+body[data-aspect="scouting"] #kpi-title,
+body[data-aspect="scouting"] .analyse-header,
+body[data-aspect="scouting"] #analyse-section,
+body[data-aspect="scouting"] .editor,
+body[data-aspect="scouting"] .filter-bar,
+body[data-aspect="scouting"] .cards-grid{display:none;}
+.scouting-panel{display:none;}
+body[data-aspect="scouting"] .scouting-panel{display:block;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:15px 18px;margin-bottom:18px;width:100%;max-width:1080px;box-shadow:0 1px 4px rgba(15,29,69,.06);box-sizing:border-box;}
+.sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.sc-btn{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:1.5px;font-weight:700;padding:6px 13px;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--off-white);color:var(--navy);white-space:nowrap;}
+.sc-btn:hover{border-color:var(--accent-light);color:var(--accent-light);}
+.sc-btn.prim{background:var(--navy);border-color:var(--navy);color:#fff;}
+.sc-btn.prim:hover{background:var(--accent-light);border-color:var(--accent-light);color:#fff;}
+.sc-btn.dang:hover{border-color:var(--red);color:var(--red);}
+.sc-btn.mini{font-size:.62rem;padding:3px 8px;letter-spacing:1px;}
+.sc-layout{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:16px;align-items:start;}
+@media (max-width:820px){.sc-layout{grid-template-columns:1fr;}}
+.sc-side{display:flex;flex-direction:column;gap:6px;}
+.sc-side input,.sc-side select{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-family:'Barlow',sans-serif;font-size:.78rem;background:var(--white);color:var(--text-main);}
+.sc-filtres{display:flex;gap:6px;}
+.sc-liste{display:flex;flex-direction:column;gap:5px;max-height:560px;overflow-y:auto;padding-right:2px;}
+.sc-item{border:1px solid var(--border);border-radius:8px;padding:7px 10px;cursor:pointer;background:var(--white);border-left:4px solid var(--sc-c,#8898bb);}
+.sc-item:hover{border-color:var(--accent-light);}
+.sc-item.sel{background:var(--off-white);border-color:var(--navy);border-left-color:var(--sc-c,#8898bb);box-shadow:0 0 0 1px var(--navy) inset;}
+.sc-item-nom{font-weight:700;font-size:.8rem;color:var(--navy);display:flex;justify-content:space-between;gap:6px;}
+.sc-item-sub{font-size:.66rem;color:var(--text-sub);margin-top:1px;}
+.sc-item-note{font-family:'Barlow Condensed',sans-serif;color:var(--navy);white-space:nowrap;}
+.sc-item-note i{color:var(--gold);font-style:normal;}
+.sc-vide{font-size:.75rem;color:var(--text-dim);padding:14px 4px;text-align:center;}
+.sc-fiche-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:var(--navy);color:#fff;border-radius:10px;padding:12px 16px;flex-wrap:wrap;}
+.sc-fiche-id{display:flex;gap:12px;align-items:center;}
+.sc-photo{width:58px;height:72px;border-radius:7px;object-fit:cover;object-position:center 18%;border:2px solid var(--gold);background:#fff;}
+.sc-nom{font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.05;}
+.sc-meta{font-size:.72rem;color:#c9d4ee;margin-top:3px;}
+.sc-statut{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:10px;background:#fff;font-size:.66rem;font-weight:700;}
+.sc-fiche-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.sc-fiche-head .sc-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;}
+.sc-fiche-head .sc-btn:hover{background:rgba(255,255,255,.2);}
+.sc-sec{margin-top:14px;}
+.sc-sec-title{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--navy);border-left:3px solid var(--accent-light);padding-left:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.sc-synth{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;}
+.sc-tile{border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:var(--off-white);}
+.sc-tile-lbl{font-size:.6rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-sub);font-weight:600;}
+.sc-tile-val{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;color:var(--navy);}
+.sc-tile-val i{color:var(--gold);font-style:normal;font-size:.9em;}
+.sc-tile.global{background:var(--navy);border-color:var(--navy);}
+.sc-tile.global .sc-tile-lbl{color:#c9d4ee;}
+.sc-tile.global .sc-tile-val{color:#fff;}
+.sc-stars{color:var(--gold);letter-spacing:1px;font-size:.78rem;}
+.sc-stars .off{color:var(--light-gray);}
+.sc-liens{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;}
+.sc-lien{display:inline-flex;align-items:center;gap:5px;max-width:260px;padding:4px 10px;border-radius:14px;border:1px solid var(--border);background:var(--off-white);font-size:.72rem;color:var(--navy);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sc-lien:hover{border-color:var(--accent-light);color:var(--accent-light);}
+.sc-lien.video{background:#fdf3e2;border-color:#e8cf9a;}
+.sc-lien-img{display:block;width:92px;height:68px;border-radius:7px;border:1px solid var(--border);overflow:hidden;background:var(--off-white);}
+.sc-lien-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.sc-lien-img span{display:none;}
+.sc-lien-img.ko{width:auto;height:auto;padding:4px 10px;border-radius:14px;font-size:.72rem;color:var(--navy);text-decoration:none;}
+.sc-lien-img.ko img{display:none;}
+.sc-lien-img.ko span{display:inline;}
+.sc-rapport{border:1px solid var(--border);border-radius:10px;padding:10px 13px;margin-bottom:8px;background:var(--white);}
+.sc-rapport-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;}
+.sc-rapport-titre{font-weight:700;color:var(--navy);font-size:.82rem;}
+.sc-rapport-sub{font-size:.68rem;color:var(--text-sub);margin-top:1px;}
+.sc-avis{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.62rem;font-weight:700;color:#fff;margin-left:6px;vertical-align:1px;}
+.sc-rapport-notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 14px;margin-top:8px;font-size:.72rem;}
+.sc-rapport-notes div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--light-gray);padding:2px 0;}
+.sc-txt{margin-top:7px;font-size:.76rem;color:var(--text-main);white-space:pre-wrap;line-height:1.45;}
+.sc-txt b{font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:.66rem;color:var(--accent-light);display:block;}
+/* Fenêtres d'édition */
+.drill-box.sc-box{width:min(640px,94vw);max-height:90vh;overflow-y:auto;}
+.sc-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
+.sc-form .full{grid-column:1/-1;}
+.sc-form label{display:flex;flex-direction:column;gap:3px;font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-sub);font-weight:700;}
+.sc-form input,.sc-form select,.sc-form textarea{border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-family:'Barlow',sans-serif;font-size:.8rem;color:var(--text-main);background:var(--white);text-transform:none;letter-spacing:0;font-weight:400;}
+.sc-form textarea{min-height:56px;resize:vertical;}
+.sc-form input:focus,.sc-form select:focus,.sc-form textarea:focus{outline:none;border-color:var(--accent-light);}
+.sc-crit-edit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--light-gray);}
+.sc-crit-edit .lbl{font-size:.8rem;color:var(--text-main);font-weight:600;}
+.sc-crit-edit .lbl small{display:block;font-weight:400;color:var(--text-dim);font-size:.66rem;}
+.sc-star-in{font-size:1.25rem;color:var(--light-gray);cursor:pointer;user-select:none;padding:0 1px;}
+.sc-star-in.on{color:var(--gold);}
+.sc-lien-row{display:grid;grid-template-columns:96px minmax(0,1.6fr) minmax(0,1fr) 28px;gap:6px;margin-bottom:5px;}
+.sc-lien-row button{border:1px solid var(--border);background:var(--off-white);border-radius:6px;cursor:pointer;color:var(--text-sub);}
+.sc-lien-row button:hover{color:var(--red);border-color:var(--red);}
+.sc-form-err{color:var(--red);font-size:.72rem;min-height:1em;margin-top:6px;}
+.sc-form-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;}
+body.lecture-seule .sc-ecr{display:none !important;}
+/* Fiche scouting PDF */
+.fiche-sc-rapport{border:1px solid #d5ddef;border-radius:6px;padding:6px 9px;margin-bottom:6px;break-inside:avoid;}
+.fiche-sc-rh{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:#0F1D45;font-size:8.5pt;}
+.fiche-sc-rh span{font-weight:400;color:#5a6a8a;font-size:7.5pt;}
+.fiche-sc-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 12px;margin-top:4px;font-size:7.5pt;}
+.fiche-sc-notes div{display:flex;justify-content:space-between;border-bottom:1px dashed #e3e8f4;}
+.fiche-sc-txt{margin-top:4px;font-size:8pt;white-space:pre-wrap;}
+.fiche-sc-txt b{color:#3a60b8;font-size:7pt;letter-spacing:1px;text-transform:uppercase;}
+.fiche-sc-liens{font-size:7.5pt;margin-top:3px;word-break:break-all;}
+.fiche-sc-liens a{color:#3a60b8;}
+.fiche-stars{color:#c8a840;letter-spacing:1px;}
+.fiche-stars .off{color:#dde3ef;}
+
 /* ══ FICHE JOUEUR PDF (impression) ══
    La fiche est construite dans #fiche-print, invisible à l'écran. Pendant l'impression, la classe
    "printing-fiche" est posée sur <body> : tout le reste de la page est masqué, seule la fiche s'imprime. */
@@ -765,6 +871,7 @@ body[data-aspect="infos"] .aspect-player-row{display:flex;}
   <button class="main-tab" data-aspect="classement" onclick="setMainTab('classement')">CLASSEMENT</button>
   <button class="main-tab" data-aspect="compo" onclick="setMainTab('compo')">FEUILLE DE MATCH</button>
   <button class="main-tab" data-aspect="succession" onclick="setMainTab('succession')">PLAN DE SUCCESSION</button>
+  <button class="main-tab" data-aspect="scouting" onclick="setMainTab('scouting')">SCOUTING</button>
 </div>
 
 <!-- TOOLBAR -->
@@ -978,6 +1085,25 @@ body[data-aspect="infos"] .aspect-player-row{display:flex;}
   </div>
 </div>
 
+<!-- ONGLET SCOUTING (joueurs extérieurs) -->
+<div class="scouting-panel" id="scouting-panel">
+  <div class="sc-head">
+    <div class="editor-title" style="margin:0;">Scouting — joueurs suivis</div>
+    <button class="sc-btn prim sc-ecr" onclick="ouvrirScJoueur(null)">＋ Ajouter un joueur</button>
+  </div>
+  <div class="sc-layout">
+    <div class="sc-side">
+      <input type="search" id="sc-recherche" placeholder="🔍 Rechercher (nom, club)…" oninput="renderScListe()">
+      <div class="sc-filtres">
+        <select id="sc-filtre-statut" onchange="renderScListe()"></select>
+        <select id="sc-filtre-poste" onchange="renderScListe()"></select>
+      </div>
+      <div class="sc-liste" id="sc-liste"></div>
+    </div>
+    <div id="sc-fiche"></div>
+  </div>
+</div>
+
 <!-- ONGLET FEUILLE DE MATCH -->
 <div class="matchsheet-panel" id="matchsheet-panel">
   <div class="ms-section-header" style="margin:0 0 12px;">
@@ -1186,6 +1312,71 @@ body[data-aspect="infos"] .aspect-player-row{display:flex;}
   </div>
 </div>
 <div class="gh-toast" id="gh-toast"></div>
+
+<!-- SCOUTING : fiche d'identité d'un joueur suivi -->
+<div class="drill-overlay" id="sc-joueur-overlay">
+  <div class="drill-box sc-box">
+    <div class="sc-sec-title" id="sc-joueur-titre" style="margin-bottom:12px;">Joueur suivi</div>
+    <div class="sc-form">
+      <label class="full">Nom Prénom *<input type="text" id="scj-nom" maxlength="60" placeholder="NOM Prénom" autocomplete="off"></label>
+      <label>Club actuel<input type="text" id="scj-club" maxlength="50"></label>
+      <label>Poste<select id="scj-poste"></select></label>
+      <label>Année de naissance<input type="number" id="scj-annee" min="1970" max="2030" placeholder="ex. 2006"></label>
+      <label>Nationalité<input type="text" id="scj-nat" maxlength="40"></label>
+      <label>Taille (cm)<input type="number" id="scj-taille" min="140" max="220"></label>
+      <label>Poids (kg)<input type="number" id="scj-poids" min="50" max="170"></label>
+      <label>Statut<select id="scj-statut"></select></label>
+      <label>Contact (agent, club…)<input type="text" id="scj-contact" maxlength="80"></label>
+      <label class="full">Photo (lien vers une image, facultatif)<input type="url" id="scj-photo" placeholder="https://…"></label>
+      <div class="full">
+        <div class="sc-sec-title" style="margin:6px 0;">Liens du joueur <button type="button" class="sc-btn mini" onclick="scAjouterLigneLien('scj-liens')">＋ Lien</button></div>
+        <div id="scj-liens"></div>
+      </div>
+    </div>
+    <div class="sc-form-err" id="scj-err"></div>
+    <div class="sc-form-btns">
+      <button class="c-no" onclick="fermerScJoueur()">Annuler</button>
+      <button class="c-ok" onclick="validerScJoueur()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCOUTING : rapport d'observation daté -->
+<div class="drill-overlay" id="sc-rapport-overlay">
+  <div class="drill-box sc-box">
+    <div class="sc-sec-title" id="sc-rapport-titre" style="margin-bottom:12px;">Rapport d'observation</div>
+    <div class="sc-form">
+      <label>Date *<input type="date" id="scr-date"></label>
+      <label>Observateur<input type="text" id="scr-obs" maxlength="50"></label>
+      <label class="full">Contexte (match, compétition, adversaire…)<input type="text" id="scr-contexte" maxlength="120"></label>
+      <div class="full" id="scr-criteres"></div>
+      <label class="full">Points forts<textarea id="scr-forts" maxlength="1500"></textarea></label>
+      <label class="full">Points à travailler<textarea id="scr-axes" maxlength="1500"></textarea></label>
+      <label class="full">Commentaire général<textarea id="scr-comment" maxlength="3000"></textarea></label>
+      <label>Avis<select id="scr-avis"></select></label>
+      <div class="full">
+        <div class="sc-sec-title" style="margin:6px 0;">Liens (vidéos, images, documents…) <button type="button" class="sc-btn mini" onclick="scAjouterLigneLien('scr-liens')">＋ Lien</button></div>
+        <div id="scr-liens"></div>
+      </div>
+    </div>
+    <div class="sc-form-err" id="scr-err"></div>
+    <div class="sc-form-btns">
+      <button class="c-no" onclick="fermerScRapport()">Annuler</button>
+      <button class="c-ok" onclick="validerScRapport()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCOUTING : confirmation de suppression -->
+<div class="overlay" id="sc-confirm-overlay">
+  <div class="confirm-box">
+    <p id="sc-confirm-msg"></p>
+    <div class="confirm-btns">
+      <button class="c-yes" onclick="scConfirmer()">Supprimer</button>
+      <button class="c-no" onclick="fermerScConfirm()">Annuler</button>
+    </div>
+  </div>
+</div>
 
 <!-- Fenêtre "Ajouter un joueur" (bouton ＋ de la liste des joueurs en haut des onglets) -->
 <div class="overlay" id="add-overlay">
@@ -2932,6 +3123,7 @@ function setMainTab(tab){
   if(tab==='compo'){ renderMatchSheetResults(); }
   if(tab==='classement'){ renderClassement(); }
   if(tab==='succession'){ renderSuccession(); }
+  if(tab==='scouting'){ renderScouting(); }
   renderAspectPlayerRow();
 }
 
@@ -4806,6 +4998,7 @@ function demarrerSessionGitHub(token,ecriture){
   appliquerModeAcces(ecriture);
   loadLatestExcelFromGitHub();
   loadNotesFromGitHub();
+  loadScoutingFromGitHub();
 }
 async function demarrerConnexionGitHub(){
   const t=lireTokenStocke();
@@ -5508,6 +5701,426 @@ function exportFichesTous(){
     .filter(c=>(posFilter==='TOUS'||c.pos===posFilter)&&passeFiltreStatut(c))
     .sort((a,b)=>nomDeFamille(a).localeCompare(nomDeFamille(b),'fr',{sensitivity:'base'}));
   printFiches(liste);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   ONGLET SCOUTING — joueurs extérieurs suivis
+   Données enregistrées à part, dans notes/scouting.json (même dépôt privé, même token) :
+     scoutingData = {
+       joueurs:  [{id, nom, club, poste, annee, nat, taille, poids, statut, contact, photo, liens:[], cree}],
+       rapports: [{id, joueurId, date, obs, contexte, notes:{critère:1-5}, forts, axes, comment, avis, liens:[]}]
+     }
+   Un lien = {type:'video'|'image'|'doc'|'autre', url, titre}. Seuls les liens http(s) sont acceptés.
+   ══════════════════════════════════════════════════════════════════════ */
+
+// Grille de notation (sur 5 étoiles). Pour changer un critère : modifier le libellé ou l'aide ici.
+// ⚠️ Ne pas changer une "cle" une fois des rapports saisis (les notes sont rangées sous cette clé).
+const SC_CRITERES=[
+  {cle:'physique',  label:'Physique',              aide:'Gabarit, vitesse, puissance, volume'},
+  {cle:'technique', label:'Technique individuelle',aide:'Passe, jeu au pied, plaquage, porteur de balle'},
+  {cle:'poste',     label:'Jeu au poste',          aide:'Compétences spécifiques au poste'},
+  {cle:'lecture',   label:'Lecture du jeu',        aide:'Placement, prises de décision, anticipation'},
+  {cle:'mental',    label:'Mental / attitude',     aide:'Engagement, leadership, réaction à l\'échec'},
+  {cle:'potentiel', label:'Potentiel',             aide:'Marge de progression, projection niveau supérieur'},
+];
+// Statuts d'un joueur suivi (couleur = bord de la liste + pastille)
+const SC_STATUTS={
+  suivre:     {label:'À suivre',    color:'#2b6cd4'},
+  prioritaire:{label:'Prioritaire', color:'#c8a840'},
+  contact:    {label:'En contact',  color:'#8a4fd6'},
+  recrute:    {label:'Recruté',     color:'#1e9050'},
+  ecarte:     {label:'Écarté',      color:'#8898bb'},
+};
+// Avis donné dans un rapport
+const SC_AVIS={
+  oui:   {label:'À recruter',       color:'#1e9050'},
+  revoir:{label:'À revoir',         color:'#c8a840'},
+  non:   {label:'Non retenu',       color:'#b83030'},
+};
+const SC_TYPES_LIEN={video:'▶ Vidéo',image:'🖼 Image',doc:'📄 Document',autre:'🔗 Autre'};
+
+let scoutingData={joueurs:[],rapports:[]};
+let scSel=null;            // id du joueur affiché
+let scSaveTimer=null;
+let scEditJoueurId=null;   // null = création
+let scEditRapportId=null;  // null = création
+let scNotesEdit={};        // notes en cours de saisie dans la fenêtre rapport
+let scConfirmAction=null;
+
+function scId(){ return 'sc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function scJoueur(id){ return scoutingData.joueurs.find(j=>j.id===id)||null; }
+function scRapportsDe(id){ return scoutingData.rapports.filter(r=>r.joueurId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')); }
+function scUrlOk(u){ return /^https?:\/\/\S+$/i.test((u||'').trim()); }
+// Devine le type d'un lien d'après son adresse (modifiable ensuite dans la liste)
+function scDevinerType(url){
+  const u=(url||'').toLowerCase();
+  if(/youtube\.com|youtu\.be|vimeo\.com|hudl\.com|dailymotion|veo\.co|\.mp4|\.mov|\.webm/.test(u))return 'video';
+  if(/\.(jpe?g|png|gif|webp|avif)(\?|$)/.test(u)||/imgur\.com/.test(u))return 'image';
+  if(/\.(pdf|docx?|xlsx?|pptx?)(\?|$)/.test(u)||/docs\.google|drive\.google|sharepoint|onedrive/.test(u))return 'doc';
+  return 'autre';
+}
+function scStars(v){ // ★★★☆☆ (arrondi à l'étoile la plus proche)
+  const n=Math.round(v||0);
+  return '<span class="sc-stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(5-n)+'</span></span>';
+}
+function scFmt(v){ return v==null?'–':(Math.round(v*10)/10).toString().replace('.',','); }
+// Moyenne de chaque critère sur tous les rapports du joueur + note globale (moyenne des critères notés)
+function scSynthese(joueurId){
+  const rapports=scRapportsDe(joueurId);
+  const crit={};
+  SC_CRITERES.forEach(c=>{
+    const vals=rapports.map(r=>r.notes?.[c.cle]).filter(v=>v>0);
+    crit[c.cle]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  });
+  const notes=Object.values(crit).filter(v=>v!=null);
+  return {crit, globale:notes.length?notes.reduce((a,b)=>a+b,0)/notes.length:null, nb:rapports.length, dernier:rapports[0]||null};
+}
+function scNomFamille(j){ return (j.nom||'').split(' ')[0]||''; }
+
+/* ── Chargement / enregistrement GitHub ── */
+async function loadScoutingFromGitHub(){
+  if(!githubCfg.owner||!githubCfg.repo||!githubCfg.token)return;
+  try{
+    const res=await fetch(githubApiUrl(`${githubCfg.notesPath}/scouting.json`),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}});
+    if(res.status===404)return; // aucun joueur suivi pour l'instant
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const d=JSON.parse(await res.text());
+    scoutingData={joueurs:Array.isArray(d.joueurs)?d.joueurs:[],rapports:Array.isArray(d.rapports)?d.rapports:[]};
+    ghStatus('','✓ Scouting chargé depuis GitHub.');
+    if(currentAspect==='scouting')renderScouting();
+  }catch(err){
+    ghStatus('err','❌ Chargement du scouting : '+err.message);
+  }
+}
+function saveScoutingToGitHub(){
+  if(!githubCfg.owner||!githubCfg.repo||!githubCfg.token||ghLectureSeule)return;
+  clearTimeout(scSaveTimer);
+  scSaveTimer=setTimeout(async()=>{
+    try{
+      const json=JSON.stringify(scoutingData);
+      const content=arrayBufferToBase64(new TextEncoder().encode(json).buffer);
+      const path=`${githubCfg.notesPath}/scouting.json`;
+      const sha=await githubGetSha(path);
+      await githubPutFile(path,content,'Mise à jour du scouting',sha);
+      ghStatus('','✓ Scouting enregistré sur GitHub.');
+    }catch(err){
+      ghStatus('err','❌ Échec de l\'enregistrement du scouting : '+err.message);
+      afficherToast('⚠️ Scouting non enregistré sur GitHub (voir console).');
+    }
+  },600);
+}
+
+/* ── Affichage ── */
+function renderScouting(){
+  const fs=document.getElementById('sc-filtre-statut'), fp=document.getElementById('sc-filtre-poste');
+  if(fs&&!fs.options.length){
+    fs.innerHTML='<option value="">Tous statuts</option>'+Object.entries(SC_STATUTS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+    fp.innerHTML='<option value="">Tous postes</option>'+Array.from(document.getElementById('c-pos').options).map(o=>`<option value="${escapeHtml(o.value)}">${escapeHtml(o.textContent)}</option>`).join('');
+  }
+  renderScListe();
+  renderScFiche();
+}
+function renderScListe(){
+  const zone=document.getElementById('sc-liste'); if(!zone)return;
+  const q=normName(document.getElementById('sc-recherche').value||'');
+  const st=document.getElementById('sc-filtre-statut').value, po=document.getElementById('sc-filtre-poste').value;
+  const liste=scoutingData.joueurs
+    .filter(j=>(!st||j.statut===st)&&(!po||j.poste===po)&&(!q||normName((j.nom||'')+' '+(j.club||'')).includes(q)))
+    .sort((a,b)=>(a.nom||'').localeCompare(b.nom||'','fr',{sensitivity:'base'}));
+  if(!scoutingData.joueurs.length){ zone.innerHTML='<div class="sc-vide">Aucun joueur suivi pour l\'instant.<br>Clique sur « ＋ Ajouter un joueur ».</div>'; return; }
+  if(!liste.length){ zone.innerHTML='<div class="sc-vide">Aucun joueur ne correspond.</div>'; return; }
+  zone.innerHTML=liste.map(j=>{
+    const syn=scSynthese(j.id), stt=SC_STATUTS[j.statut];
+    const sub=[j.club,j.poste?posLabel(j.poste):'',j.annee].filter(Boolean).map(escapeHtml).join(' · ');
+    return `<div class="sc-item${j.id===scSel?' sel':''}" style="--sc-c:${stt?stt.color:'#8898bb'}" onclick="choisirScJoueur('${j.id}')">
+      <div class="sc-item-nom"><span>${escapeHtml(j.nom)}</span><span class="sc-item-note">${syn.globale!=null?scFmt(syn.globale)+' <i>★</i>':''}</span></div>
+      <div class="sc-item-sub">${sub||'&nbsp;'}${syn.nb?` · ${syn.nb} rapport${syn.nb>1?'s':''}`:''}</div>
+    </div>`;
+  }).join('');
+}
+function choisirScJoueur(id){ scSel=id; renderScListe(); renderScFiche(); }
+
+// Affichage d'une liste de liens : vignette pour les images, pastille pour le reste
+function scLiensHTML(liens){
+  const ok=(liens||[]).filter(l=>scUrlOk(l.url));
+  if(!ok.length)return '';
+  return '<div class="sc-liens">'+ok.map(l=>{
+    const url=escapeHtml(l.url.trim()), titre=escapeHtml(l.titre||'');
+    // Vignette ; si l'image ne s'affiche pas (lien vers une page et non une image…), on montre une simple pastille
+    if(l.type==='image')return `<a class="sc-lien-img" href="${url}" target="_blank" rel="noopener noreferrer" title="${titre||url}"><img src="${url}" alt="${titre}" loading="lazy" onerror="this.parentNode.classList.add('ko')"><span>🖼 ${titre||'Image'}</span></a>`;
+    const ico={video:'▶',doc:'📄',autre:'🔗'}[l.type]||'🔗';
+    let court=titre; if(!court){ try{ court=escapeHtml(new URL(l.url.trim()).hostname.replace(/^www\./,'')); }catch(e){ court=url; } }
+    return `<a class="sc-lien${l.type==='video'?' video':''}" href="${url}" target="_blank" rel="noopener noreferrer" title="${url}">${ico} ${court}</a>`;
+  }).join('')+'</div>';
+}
+
+function renderScFiche(){
+  const zone=document.getElementById('sc-fiche'); if(!zone)return;
+  const j=scJoueur(scSel);
+  if(!j){ zone.innerHTML='<div class="sc-vide" style="padding:60px 10px;">Sélectionne un joueur dans la liste.</div>'; return; }
+  const syn=scSynthese(j.id), stt=SC_STATUTS[j.statut];
+  const meta=[j.club,j.poste?posLabel(j.poste):'',j.annee?'né en '+j.annee:'',j.nat,j.taille?j.taille+' cm':'',j.poids?j.poids+' kg':''].filter(Boolean).map(escapeHtml).join(' · ');
+  const photo=scUrlOk(j.photo)?`<img class="sc-photo" src="${escapeHtml(j.photo.trim())}" alt="" onerror="this.remove()">`:'';
+  const tiles=`<div class="sc-tile global"><div class="sc-tile-lbl">Note globale</div><div class="sc-tile-val">${scFmt(syn.globale)} <i>★</i></div></div>`
+    +SC_CRITERES.map(c=>`<div class="sc-tile"><div class="sc-tile-lbl">${escapeHtml(c.label)}</div><div class="sc-tile-val">${scFmt(syn.crit[c.cle])} <i>★</i></div></div>`).join('');
+  const rapports=scRapportsDe(j.id);
+  zone.innerHTML=`
+    <div class="sc-fiche-head">
+      <div class="sc-fiche-id">${photo}<div>
+        <div class="sc-nom">${escapeHtml(j.nom)}</div>
+        <div class="sc-meta">${meta||'&nbsp;'}</div>
+        ${j.contact?`<div class="sc-meta">Contact : ${escapeHtml(j.contact)}</div>`:''}
+        ${stt?`<span class="sc-statut" style="color:${stt.color}">${stt.label}</span>`:''}
+      </div></div>
+      <div class="sc-fiche-actions">
+        <button class="sc-btn" onclick="exportFicheScouting('${j.id}')">⬇ Fiche PDF</button>
+        <button class="sc-btn sc-ecr" onclick="ouvrirScJoueur('${j.id}')">✎ Modifier</button>
+        <button class="sc-btn dang sc-ecr" onclick="demanderSupprScJoueur('${j.id}')">✕ Supprimer</button>
+      </div>
+    </div>
+    <div class="sc-sec">
+      <div class="sc-sec-title">Synthèse <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-dim);font-size:.7rem;">moyenne de ${syn.nb} rapport${syn.nb>1?'s':''}</span></div>
+      <div class="sc-synth">${tiles}</div>
+    </div>
+    ${(j.liens||[]).some(l=>scUrlOk(l.url))?`<div class="sc-sec"><div class="sc-sec-title">Liens du joueur</div>${scLiensHTML(j.liens)}</div>`:''}
+    <div class="sc-sec">
+      <div class="sc-sec-title">Rapports d'observation <button class="sc-btn prim mini sc-ecr" onclick="ouvrirScRapport(null)">＋ Nouveau rapport</button></div>
+      ${rapports.length?rapports.map(scRapportHTML).join(''):'<div class="sc-vide">Aucun rapport pour ce joueur.</div>'}
+    </div>`;
+}
+function scRapportHTML(r){
+  const avis=SC_AVIS[r.avis];
+  const moy=(()=>{const v=SC_CRITERES.map(c=>r.notes?.[c.cle]).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;})();
+  const notes=SC_CRITERES.filter(c=>r.notes?.[c.cle]>0).map(c=>`<div><span>${escapeHtml(c.label)}</span>${scStars(r.notes[c.cle])}</div>`).join('');
+  const bloc=(t,v)=>v?`<div class="sc-txt"><b>${t}</b>${escapeHtml(v)}</div>`:'';
+  return `<div class="sc-rapport">
+    <div class="sc-rapport-head">
+      <div>
+        <div class="sc-rapport-titre">${formatCritDate(r.date)}${r.contexte?' — '+escapeHtml(r.contexte):''}${avis?`<span class="sc-avis" style="background:${avis.color}">${avis.label}</span>`:''}</div>
+        <div class="sc-rapport-sub">${r.obs?'Observateur : '+escapeHtml(r.obs)+' · ':''}Moyenne : ${scFmt(moy)} ★</div>
+      </div>
+      <div class="sc-fiche-actions sc-ecr">
+        <button class="sc-btn mini" onclick="ouvrirScRapport('${r.id}')">✎</button>
+        <button class="sc-btn mini dang" onclick="demanderSupprScRapport('${r.id}')">✕</button>
+      </div>
+    </div>
+    ${notes?`<div class="sc-rapport-notes">${notes}</div>`:''}
+    ${bloc('Points forts',r.forts)}${bloc('Points à travailler',r.axes)}${bloc('Commentaire',r.comment)}
+    ${(r.liens||[]).length?`<div style="margin-top:8px;">${scLiensHTML(r.liens)}</div>`:''}
+  </div>`;
+}
+
+/* ── Éditeur de liens (partagé par les deux fenêtres) ── */
+function scAjouterLigneLien(zoneId,lien){
+  const zone=document.getElementById(zoneId);
+  const l=lien||{type:'',url:'',titre:''};
+  const row=document.createElement('div'); row.className='sc-lien-row';
+  row.innerHTML=`<select>${Object.entries(SC_TYPES_LIEN).map(([k,v])=>`<option value="${k}"${(l.type||'autre')===k?' selected':''}>${v}</option>`).join('')}</select>
+    <input type="url" placeholder="https://…" value="${escapeHtml(l.url||'')}">
+    <input type="text" placeholder="Titre (facultatif)" maxlength="80" value="${escapeHtml(l.titre||'')}">
+    <button type="button" title="Retirer ce lien">✕</button>`;
+  const [sel,inpUrl]=row.querySelectorAll('select,input');
+  // Type deviné automatiquement quand on colle une adresse (tant que l'utilisateur n'a pas choisi lui-même)
+  let typeChoisi=!!lien;
+  sel.addEventListener('change',()=>{typeChoisi=true;});
+  inpUrl.addEventListener('input',()=>{ if(!typeChoisi)sel.value=scDevinerType(inpUrl.value); });
+  row.querySelector('button').onclick=()=>row.remove();
+  zone.appendChild(row);
+  if(!lien)inpUrl.focus();
+}
+function scLireLiens(zoneId){
+  const liens=[], erreurs=[];
+  document.querySelectorAll('#'+zoneId+' .sc-lien-row').forEach(row=>{
+    const sel=row.querySelector('select'), [inpUrl,inpTitre]=row.querySelectorAll('input');
+    const url=inpUrl.value.trim(); if(!url)return;
+    if(!scUrlOk(url)){ erreurs.push(url); return; }
+    liens.push({type:sel.value,url,titre:inpTitre.value.trim()});
+  });
+  return {liens,erreurs};
+}
+
+/* ── Fenêtre joueur ── */
+function ouvrirScJoueur(id){
+  if(!peutEcrire())return;
+  scEditJoueurId=id;
+  const j=id?scJoueur(id):null;
+  document.getElementById('sc-joueur-titre').textContent=j?'Modifier le joueur':'Nouveau joueur suivi';
+  document.getElementById('scj-poste').innerHTML='<option value="">—</option>'+Array.from(document.getElementById('c-pos').options).map(o=>`<option value="${escapeHtml(o.value)}">${escapeHtml(o.textContent)}</option>`).join('');
+  document.getElementById('scj-statut').innerHTML=Object.entries(SC_STATUTS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+  const val=(k,d='')=>j&&j[k]!=null?j[k]:d;
+  document.getElementById('scj-nom').value=val('nom');
+  document.getElementById('scj-club').value=val('club');
+  document.getElementById('scj-poste').value=val('poste');
+  document.getElementById('scj-annee').value=val('annee');
+  document.getElementById('scj-nat').value=val('nat');
+  document.getElementById('scj-taille').value=val('taille');
+  document.getElementById('scj-poids').value=val('poids');
+  document.getElementById('scj-statut').value=val('statut','suivre');
+  document.getElementById('scj-contact').value=val('contact');
+  document.getElementById('scj-photo').value=val('photo');
+  document.getElementById('scj-liens').innerHTML='';
+  (j?.liens||[]).forEach(l=>scAjouterLigneLien('scj-liens',l));
+  document.getElementById('scj-err').textContent='';
+  document.getElementById('sc-joueur-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('scj-nom').focus(),50);
+}
+function fermerScJoueur(){ document.getElementById('sc-joueur-overlay').classList.remove('show'); }
+function validerScJoueur(){
+  if(!peutEcrire())return;
+  const err=document.getElementById('scj-err');
+  const nom=document.getElementById('scj-nom').value.trim().replace(/\s+/g,' ');
+  if(!nom){ err.textContent='Le nom est obligatoire.'; return; }
+  const photo=document.getElementById('scj-photo').value.trim();
+  if(photo&&!scUrlOk(photo)){ err.textContent='Le lien de la photo doit commencer par https://'; return; }
+  const {liens,erreurs}=scLireLiens('scj-liens');
+  if(erreurs.length){ err.textContent='Lien invalide (doit commencer par https://) : '+erreurs[0]; return; }
+  const num=id=>{const v=parseInt(document.getElementById(id).value,10);return isNaN(v)?null:v;};
+  const data={
+    nom, club:document.getElementById('scj-club').value.trim(), poste:document.getElementById('scj-poste').value,
+    annee:num('scj-annee'), nat:document.getElementById('scj-nat').value.trim(), taille:num('scj-taille'), poids:num('scj-poids'),
+    statut:document.getElementById('scj-statut').value, contact:document.getElementById('scj-contact').value.trim(), photo, liens,
+  };
+  if(scEditJoueurId){ Object.assign(scJoueur(scEditJoueurId),data); }
+  else{ const j={id:scId(),cree:todayKey(),...data}; scoutingData.joueurs.push(j); scSel=j.id; }
+  fermerScJoueur(); saveScoutingToGitHub(); renderScouting();
+}
+
+/* ── Fenêtre rapport ── */
+function ouvrirScRapport(id){
+  if(!peutEcrire())return;
+  if(!scJoueur(scSel))return;
+  scEditRapportId=id;
+  const r=id?scoutingData.rapports.find(x=>x.id===id):null;
+  document.getElementById('sc-rapport-titre').textContent=(r?'Modifier le rapport — ':'Nouveau rapport — ')+scJoueur(scSel).nom;
+  document.getElementById('scr-date').value=r?.date||todayKey();
+  document.getElementById('scr-obs').value=r?.obs||'';
+  document.getElementById('scr-contexte').value=r?.contexte||'';
+  document.getElementById('scr-forts').value=r?.forts||'';
+  document.getElementById('scr-axes').value=r?.axes||'';
+  document.getElementById('scr-comment').value=r?.comment||'';
+  document.getElementById('scr-avis').innerHTML='<option value="">—</option>'+Object.entries(SC_AVIS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+  document.getElementById('scr-avis').value=r?.avis||'';
+  scNotesEdit={...(r?.notes||{})};
+  renderScCriteresEdit();
+  document.getElementById('scr-liens').innerHTML='';
+  (r?.liens||[]).forEach(l=>scAjouterLigneLien('scr-liens',l));
+  document.getElementById('scr-err').textContent='';
+  document.getElementById('sc-rapport-overlay').classList.add('show');
+}
+// Étoiles cliquables ; recliquer sur la même étoile efface la note du critère
+function renderScCriteresEdit(){
+  document.getElementById('scr-criteres').innerHTML=SC_CRITERES.map(c=>{
+    const v=scNotesEdit[c.cle]||0;
+    return `<div class="sc-crit-edit"><div class="lbl">${escapeHtml(c.label)}<small>${escapeHtml(c.aide)}</small></div>
+      <div>${[1,2,3,4,5].map(n=>`<span class="sc-star-in${n<=v?' on':''}" onclick="scNoter('${c.cle}',${n})">★</span>`).join('')}</div></div>`;
+  }).join('');
+}
+function scNoter(cle,n){ scNotesEdit[cle]=scNotesEdit[cle]===n?0:n; renderScCriteresEdit(); }
+function fermerScRapport(){ document.getElementById('sc-rapport-overlay').classList.remove('show'); }
+function validerScRapport(){
+  if(!peutEcrire())return;
+  const err=document.getElementById('scr-err');
+  const date=document.getElementById('scr-date').value;
+  if(!date){ err.textContent='La date est obligatoire.'; return; }
+  const {liens,erreurs}=scLireLiens('scr-liens');
+  if(erreurs.length){ err.textContent='Lien invalide (doit commencer par https://) : '+erreurs[0]; return; }
+  const notes={}; Object.entries(scNotesEdit).forEach(([k,v])=>{ if(v>0)notes[k]=v; });
+  const data={
+    date, obs:document.getElementById('scr-obs').value.trim(), contexte:document.getElementById('scr-contexte').value.trim(),
+    notes, forts:document.getElementById('scr-forts').value.trim(), axes:document.getElementById('scr-axes').value.trim(),
+    comment:document.getElementById('scr-comment').value.trim(), avis:document.getElementById('scr-avis').value, liens,
+  };
+  if(scEditRapportId){ Object.assign(scoutingData.rapports.find(x=>x.id===scEditRapportId),data); }
+  else scoutingData.rapports.push({id:scId(),joueurId:scSel,...data});
+  fermerScRapport(); saveScoutingToGitHub(); renderScouting();
+}
+
+/* ── Suppressions (avec confirmation) ── */
+function demanderSupprScJoueur(id){
+  if(!peutEcrire())return;
+  const j=scJoueur(id), n=scRapportsDe(id).length;
+  document.getElementById('sc-confirm-msg').innerHTML=`Supprimer <strong>${escapeHtml(j.nom)}</strong>${n?` et ses ${n} rapport${n>1?'s':''}`:''} ?`;
+  scConfirmAction=()=>{
+    scoutingData.joueurs=scoutingData.joueurs.filter(x=>x.id!==id);
+    scoutingData.rapports=scoutingData.rapports.filter(r=>r.joueurId!==id);
+    if(scSel===id)scSel=null;
+  };
+  document.getElementById('sc-confirm-overlay').classList.add('show');
+}
+function demanderSupprScRapport(id){
+  if(!peutEcrire())return;
+  const r=scoutingData.rapports.find(x=>x.id===id);
+  document.getElementById('sc-confirm-msg').innerHTML=`Supprimer le rapport du <strong>${formatCritDate(r.date)}</strong> ?`;
+  scConfirmAction=()=>{ scoutingData.rapports=scoutingData.rapports.filter(x=>x.id!==id); };
+  document.getElementById('sc-confirm-overlay').classList.add('show');
+}
+function scConfirmer(){ if(scConfirmAction&&peutEcrire()){ scConfirmAction(); saveScoutingToGitHub(); renderScouting(); } fermerScConfirm(); }
+function fermerScConfirm(){ scConfirmAction=null; document.getElementById('sc-confirm-overlay').classList.remove('show'); }
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('sc-confirm-overlay').classList.contains('show'))fermerScConfirm();
+  else if(document.getElementById('sc-rapport-overlay').classList.contains('show'))fermerScRapport();
+  else if(document.getElementById('sc-joueur-overlay').classList.contains('show'))fermerScJoueur();
+});
+
+/* ── Fiche scouting PDF (même principe que la fiche joueur : fenêtre d'impression → "Enregistrer au format PDF").
+   La fiche s'étend sur autant de pages que nécessaire ; un rapport n'est jamais coupé entre deux pages.
+   Les liens restent cliquables dans le PDF. ── */
+function scStarsPrint(v){ const n=Math.round(v||0); return '<span class="fiche-stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(5-n)+'</span></span>'; }
+function buildFicheScouting(j){
+  const syn=scSynthese(j.id), stt=SC_STATUTS[j.statut], rapports=scRapportsDe(j.id);
+  const infos=[['Club',j.club],['Poste',j.poste?posLabel(j.poste):''],['Année de naissance',j.annee],['Nationalité',j.nat],['Taille',j.taille?j.taille+' cm':''],['Poids',j.poids?j.poids+' kg':''],['Contact',j.contact],['Suivi depuis',j.cree?formatCritDate(j.cree):'']]
+    .filter(([,v])=>v).map(([k,v])=>`<div class="fiche-info"><b>${k} :</b> ${escapeHtml(String(v))}</div>`).join('');
+  const lienTxt=l=>`<div>${SC_TYPES_LIEN[l.type]||'🔗'} ${l.titre?escapeHtml(l.titre)+' — ':''}<a href="${escapeHtml(l.url)}">${escapeHtml(l.url)}</a></div>`;
+  const synth=`<table class="fiche-table"><thead><tr><th>Critère</th><th>Moyenne</th><th></th></tr></thead><tbody>
+    ${SC_CRITERES.map(c=>`<tr><td>${escapeHtml(c.label)}</td><td>${scFmt(syn.crit[c.cle])}</td><td>${syn.crit[c.cle]!=null?scStarsPrint(syn.crit[c.cle]):''}</td></tr>`).join('')}
+    <tr style="background:#f6efd9;font-weight:800;"><td>Note globale</td><td>${scFmt(syn.globale)}</td><td>${syn.globale!=null?scStarsPrint(syn.globale):''}</td></tr></tbody></table>`;
+  const rap=rapports.map(r=>{
+    const avis=SC_AVIS[r.avis];
+    const notes=SC_CRITERES.filter(c=>r.notes?.[c.cle]>0).map(c=>`<div><span>${escapeHtml(c.label)}</span>${scStarsPrint(r.notes[c.cle])}</div>`).join('');
+    const bloc=(t,v)=>v?`<div class="fiche-sc-txt"><b>${t} : </b>${escapeHtml(v)}</div>`:'';
+    const liens=(r.liens||[]).filter(l=>scUrlOk(l.url));
+    return `<div class="fiche-sc-rapport">
+      <div class="fiche-sc-rh"><div>${formatCritDate(r.date)}${r.contexte?' — '+escapeHtml(r.contexte):''}</div>
+        <span>${r.obs?'Obs. : '+escapeHtml(r.obs):''}${avis?` · <b style="color:${avis.color}">${avis.label}</b>`:''}</span></div>
+      ${notes?`<div class="fiche-sc-notes">${notes}</div>`:''}
+      ${bloc('Points forts',r.forts)}${bloc('Points à travailler',r.axes)}${bloc('Commentaire',r.comment)}
+      ${liens.length?`<div class="fiche-sc-liens">${liens.map(lienTxt).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+  const liensJ=(j.liens||[]).filter(l=>scUrlOk(l.url));
+  const photo=scUrlOk(j.photo)?`<img class="fiche-photo" src="${escapeHtml(j.photo.trim())}" alt="" onerror="this.remove()">`:'';
+  return `<section class="fiche">
+    <div class="fiche-head">${photo}
+      <div class="fiche-head-txt">
+        <div class="fiche-nom">${escapeHtml(j.nom)}</div>
+        <div class="fiche-meta">${[j.club,j.poste?posLabel(j.poste):''].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+        ${stt?`<span class="fiche-statut" style="color:${stt.color}">${stt.label}</span>`:''}
+      </div>
+      <div class="fiche-date">Fiche scouting<br>éditée le ${formatCritDate(todayKey())}<br>${rapports.length} rapport${rapports.length>1?'s':''}</div>
+    </div>
+    ${infos?`<div class="fiche-sec"><div class="fiche-sec-title">Informations</div><div class="fiche-infos">${infos}</div></div>`:''}
+    <div class="fiche-sec"><div class="fiche-sec-title">Synthèse des notes</div>${synth}</div>
+    ${liensJ.length?`<div class="fiche-sec"><div class="fiche-sec-title">Liens</div><div class="fiche-sc-liens">${liensJ.map(lienTxt).join('')}</div></div>`:''}
+    <div class="fiche-sec"><div class="fiche-sec-title">Rapports d'observation</div>${rap||'<div class="fiche-legende">Aucun rapport.</div>'}</div>
+  </section>`;
+}
+function exportFicheScouting(id){
+  const j=scJoueur(id); if(!j)return;
+  const zone=document.getElementById('fiche-print');
+  zone.innerHTML=buildFicheScouting(j);
+  document.body.classList.add('printing-fiche');
+  const titreAvant=document.title;
+  document.title='Scouting_'+j.nom.replace(/\s+/g,'_'); // nom proposé pour le PDF
+  const nettoyer=()=>{
+    document.body.classList.remove('printing-fiche');
+    zone.innerHTML='';
+    document.title=titreAvant;
+    window.removeEventListener('afterprint',nettoyer);
+  };
+  window.addEventListener('afterprint',nettoyer);
+  setTimeout(()=>window.print(),300); // laisse le temps à la photo de s'afficher
 }
 
 /* ══ AUTO-CONNEXION GITHUB — 100% en arrière-plan, sans interface (config en dur ci-dessus) ══
