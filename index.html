@@ -5714,16 +5714,22 @@ function exportFichesTous(){
    Un lien = {type:'video'|'image'|'doc'|'autre', url, titre}. Seuls les liens http(s) sont acceptés.
    ══════════════════════════════════════════════════════════════════════ */
 
-// Grille de notation (sur 5 étoiles). Pour changer un critère : modifier le libellé ou l'aide ici.
-// ⚠️ Ne pas changer une "cle" une fois des rapports saisis (les notes sont rangées sous cette clé).
-const SC_CRITERES=[
-  {cle:'physique',  label:'Physique',              aide:'Gabarit, vitesse, puissance, volume'},
-  {cle:'technique', label:'Technique individuelle',aide:'Passe, jeu au pied, plaquage, porteur de balle'},
-  {cle:'poste',     label:'Jeu au poste',          aide:'Compétences spécifiques au poste'},
-  {cle:'lecture',   label:'Lecture du jeu',        aide:'Placement, prises de décision, anticipation'},
-  {cle:'mental',    label:'Mental / attitude',     aide:'Engagement, leadership, réaction à l\'échec'},
-  {cle:'potentiel', label:'Potentiel',             aide:'Marge de progression, projection niveau supérieur'},
-];
+// Grille de notation (sur 5 étoiles) = les MÊMES critères que nos joueurs dans "Compétences rugby"
+// (Ruck, Attaque, Défense, Transition, Communication, QI Rugby + Jeu au poste selon le poste),
+// mais avec UNE seule note par critère : pas de sous-critères. Les sous-critères sont seulement
+// rappelés en petit sous chaque critère, pour savoir ce qu'on évalue.
+// La grille suit automatiquement les groupes de l'onglet Compétences rugby (TECHNIQUE_COMMON_GROUPS /
+// TECHNIQUE_POSTE_GROUPS) : si un groupe y est ajouté ou renommé, le scouting suit.
+// La note "Jeu au poste" est rangée sous la clé 'poste' quel que soit le poste : changer le poste
+// d'un joueur suivi ne fait pas perdre cette note (seul le libellé et les sous-critères rappelés changent).
+function scCriteres(joueur){
+  const communs=TECHNIQUE_COMMON_GROUPS.map(g=>({cle:g.key,label:g.label,aide:g.criteres.join(' · ')}));
+  const gPoste=joueur&&joueur.poste?TECHNIQUE_POSTE_GROUPS[joueur.poste]:null;
+  communs.push(gPoste
+    ?{cle:'poste',label:gPoste.label,aide:gPoste.criteres.join(' · ')}
+    :{cle:'poste',label:'Jeu au poste',aide:'Choisis le poste du joueur (✎ Modifier) pour voir le détail'});
+  return communs;
+}
 // Statuts d'un joueur suivi (couleur = bord de la liste + pastille)
 const SC_STATUTS={
   suivre:     {label:'À suivre',    color:'#2b6cd4'},
@@ -5769,7 +5775,7 @@ function scFmt(v){ return v==null?'–':(Math.round(v*10)/10).toString().replace
 function scSynthese(joueurId){
   const rapports=scRapportsDe(joueurId);
   const crit={};
-  SC_CRITERES.forEach(c=>{
+  scCriteres(scJoueur(joueurId)).forEach(c=>{
     const vals=rapports.map(r=>r.notes?.[c.cle]).filter(v=>v>0);
     crit[c.cle]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   });
@@ -5863,7 +5869,7 @@ function renderScFiche(){
   const meta=[j.club,j.poste?posLabel(j.poste):'',j.annee?'né en '+j.annee:'',j.nat,j.taille?j.taille+' cm':'',j.poids?j.poids+' kg':''].filter(Boolean).map(escapeHtml).join(' · ');
   const photo=scUrlOk(j.photo)?`<img class="sc-photo" src="${escapeHtml(j.photo.trim())}" alt="" onerror="this.remove()">`:'';
   const tiles=`<div class="sc-tile global"><div class="sc-tile-lbl">Note globale</div><div class="sc-tile-val">${scFmt(syn.globale)} <i>★</i></div></div>`
-    +SC_CRITERES.map(c=>`<div class="sc-tile"><div class="sc-tile-lbl">${escapeHtml(c.label)}</div><div class="sc-tile-val">${scFmt(syn.crit[c.cle])} <i>★</i></div></div>`).join('');
+    +scCriteres(j).map(c=>`<div class="sc-tile"><div class="sc-tile-lbl">${escapeHtml(c.label)}</div><div class="sc-tile-val">${scFmt(syn.crit[c.cle])} <i>★</i></div></div>`).join('');
   const rapports=scRapportsDe(j.id);
   zone.innerHTML=`
     <div class="sc-fiche-head">
@@ -5891,8 +5897,9 @@ function renderScFiche(){
 }
 function scRapportHTML(r){
   const avis=SC_AVIS[r.avis];
-  const moy=(()=>{const v=SC_CRITERES.map(c=>r.notes?.[c.cle]).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;})();
-  const notes=SC_CRITERES.filter(c=>r.notes?.[c.cle]>0).map(c=>`<div><span>${escapeHtml(c.label)}</span>${scStars(r.notes[c.cle])}</div>`).join('');
+  const crits=scCriteres(scJoueur(r.joueurId));
+  const moy=(()=>{const v=crits.map(c=>r.notes?.[c.cle]).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;})();
+  const notes=crits.filter(c=>r.notes?.[c.cle]>0).map(c=>`<div><span>${escapeHtml(c.label)}</span>${scStars(r.notes[c.cle])}</div>`).join('');
   const bloc=(t,v)=>v?`<div class="sc-txt"><b>${t}</b>${escapeHtml(v)}</div>`:'';
   return `<div class="sc-rapport">
     <div class="sc-rapport-head">
@@ -5963,7 +5970,8 @@ function ouvrirScJoueur(id){
   (j?.liens||[]).forEach(l=>scAjouterLigneLien('scj-liens',l));
   document.getElementById('scj-err').textContent='';
   document.getElementById('sc-joueur-overlay').classList.add('show');
-  setTimeout(()=>document.getElementById('scj-nom').focus(),50);
+  // Curseur placé dans le champ Nom (sauf si l'utilisateur a déjà cliqué dans un autre champ)
+  setTimeout(()=>{ if(!document.getElementById('sc-joueur-overlay').contains(document.activeElement))document.getElementById('scj-nom').focus(); },50);
 }
 function fermerScJoueur(){ document.getElementById('sc-joueur-overlay').classList.remove('show'); }
 function validerScJoueur(){
@@ -6010,7 +6018,7 @@ function ouvrirScRapport(id){
 }
 // Étoiles cliquables ; recliquer sur la même étoile efface la note du critère
 function renderScCriteresEdit(){
-  document.getElementById('scr-criteres').innerHTML=SC_CRITERES.map(c=>{
+  document.getElementById('scr-criteres').innerHTML=scCriteres(scJoueur(scSel)).map(c=>{
     const v=scNotesEdit[c.cle]||0;
     return `<div class="sc-crit-edit"><div class="lbl">${escapeHtml(c.label)}<small>${escapeHtml(c.aide)}</small></div>
       <div>${[1,2,3,4,5].map(n=>`<span class="sc-star-in${n<=v?' on':''}" onclick="scNoter('${c.cle}',${n})">★</span>`).join('')}</div></div>`;
@@ -6074,11 +6082,11 @@ function buildFicheScouting(j){
     .filter(([,v])=>v).map(([k,v])=>`<div class="fiche-info"><b>${k} :</b> ${escapeHtml(String(v))}</div>`).join('');
   const lienTxt=l=>`<div>${SC_TYPES_LIEN[l.type]||'🔗'} ${l.titre?escapeHtml(l.titre)+' — ':''}<a href="${escapeHtml(l.url)}">${escapeHtml(l.url)}</a></div>`;
   const synth=`<table class="fiche-table"><thead><tr><th>Critère</th><th>Moyenne</th><th></th></tr></thead><tbody>
-    ${SC_CRITERES.map(c=>`<tr><td>${escapeHtml(c.label)}</td><td>${scFmt(syn.crit[c.cle])}</td><td>${syn.crit[c.cle]!=null?scStarsPrint(syn.crit[c.cle]):''}</td></tr>`).join('')}
+    ${scCriteres(j).map(c=>`<tr><td>${escapeHtml(c.label)}</td><td>${scFmt(syn.crit[c.cle])}</td><td>${syn.crit[c.cle]!=null?scStarsPrint(syn.crit[c.cle]):''}</td></tr>`).join('')}
     <tr style="background:#f6efd9;font-weight:800;"><td>Note globale</td><td>${scFmt(syn.globale)}</td><td>${syn.globale!=null?scStarsPrint(syn.globale):''}</td></tr></tbody></table>`;
   const rap=rapports.map(r=>{
     const avis=SC_AVIS[r.avis];
-    const notes=SC_CRITERES.filter(c=>r.notes?.[c.cle]>0).map(c=>`<div><span>${escapeHtml(c.label)}</span>${scStarsPrint(r.notes[c.cle])}</div>`).join('');
+    const notes=scCriteres(j).filter(c=>r.notes?.[c.cle]>0).map(c=>`<div><span>${escapeHtml(c.label)}</span>${scStarsPrint(r.notes[c.cle])}</div>`).join('');
     const bloc=(t,v)=>v?`<div class="fiche-sc-txt"><b>${t} : </b>${escapeHtml(v)}</div>`:'';
     const liens=(r.liens||[]).filter(l=>scUrlOk(l.url));
     return `<div class="fiche-sc-rapport">
