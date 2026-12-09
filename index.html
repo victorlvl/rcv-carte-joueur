@@ -672,7 +672,7 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 .ef-filtres{display:flex;gap:6px;}
 .ef-count{font-size:.66rem;color:var(--text-dim);padding:2px 2px 0;}
 .ef-liste{display:flex;flex-direction:column;gap:5px;max-height:640px;overflow-y:auto;padding-right:2px;}
-.ef-item{display:flex;gap:9px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 9px;cursor:pointer;border-left:4px solid var(--c,#8898bb);background:var(--white);}
+.ef-item{display:flex;gap:9px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:pointer;border-left:4px solid var(--c,#8898bb);background:var(--white);}
 .ef-item:hover{border-color:var(--accent-light);border-left-color:var(--c,#8898bb);}
 .ef-item.sel{background:var(--off-white);box-shadow:0 0 0 1px var(--navy) inset;}
 .ef-av{width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.72rem;flex-shrink:0;overflow:hidden;}
@@ -2417,11 +2417,8 @@ function renderEffListe(){
   if(!effectif.joueurs.length){ zone.innerHTML=`<div class="ef-vide">${effectifBloque?'Effectif indisponible (rechargez la page).':'Aucun joueur pour l\'instant.'}</div>`; renderEffIgnores(); return; }
   zone.innerHTML=liste.map(j=>{
     const a=effAlerteContrat(j);
-    const ini=((j.nom||'?')[0]+((j.prenom||'')[0]||'')).toUpperCase();
-    const card=cards.find(c=>c.effId===j.id), photo=card&&photoDataURLs[card.id];
     const sub=[[labelPosteCourt(j.poste),labelPosteCourt(j.poste2)].filter(Boolean).join(' / '),libelleCategorie(j.categorie)].filter(Boolean).map(escapeHtml).join(' · ');
     return `<div class="ef-item${j.id===effSel?' sel':''}" style="--c:${effCouleur(j)}" onclick="choisirEffJoueur('${j.id}')">
-      <div class="ef-av">${photo?`<img src="${photo}" alt="" decoding="async">`:escapeHtml(ini)}</div>
       <div class="ef-it-txt"><div class="ef-it-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div><div class="ef-it-sub">${sub||'&nbsp;'}</div></div>
       ${j.aVerifier?'<span class="ef-fin verif">À vérifier</span>':a?`<span class="ef-fin ${a.cls}">${a.txt}</span>`:''}
     </div>`;
