@@ -371,8 +371,8 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .btn-del:disabled{opacity:.25;cursor:not-allowed;}
 .aspect-player-row{display:none;gap:6px;flex-wrap:wrap;align-items:center;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:9px 14px;width:100%;max-width:1080px;margin-bottom:12px;box-shadow:0 1px 4px rgba(15,29,69,.06);}
 body[data-aspect="technique"] .aspect-player-row,
-body[data-aspect="citoyennete"] .aspect-player-row,
-body[data-aspect="infos"] .aspect-player-row{display:flex;}
+body[data-aspect="citoyennete"] .aspect-player-row{display:flex;}
+
 .aspect-player-pill{background:var(--off-white);border:1px solid var(--border);color:var(--text-dim);font-family:'Barlow Condensed',sans-serif;font-size:.62rem;padding:4px 11px;border-radius:20px;cursor:pointer;transition:all .15s;white-space:nowrap;}
 .aspect-player-pill:hover{border-color:var(--accent-light);color:var(--accent-light);}
 .aspect-player-pill.active{background:var(--navy);border-color:var(--navy);color:#fff;}
@@ -658,6 +658,76 @@ body[data-aspect="infos"] .aspect-player-row{display:flex;}
 .footer{color:var(--text-dim);font-size:.5rem;letter-spacing:2px;text-align:center;margin-top:6px;font-family:'Barlow Condensed',sans-serif;}
 
 
+
+/* ══ ONGLET INFORMATIONS = gestion de l'effectif ══ */
+.editor{display:none !important;} /* plus d'édition de carte dans l'onglet Physique : tout passe par l'onglet Informations */
+body[data-aspect="physique"] .aspect-player-row{display:flex;}
+body[data-aspect="infos"] .filter-bar,
+body[data-aspect="infos"] .cards-grid{display:none !important;}
+.ef-head-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.ef-layout{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:16px;align-items:start;}
+@media (max-width:820px){.ef-layout{grid-template-columns:1fr;}}
+.ef-side{display:flex;flex-direction:column;gap:6px;}
+.ef-side input,.ef-side select{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-family:'Barlow',sans-serif;font-size:.78rem;background:var(--white);color:var(--text-main);}
+.ef-filtres{display:flex;gap:6px;}
+.ef-count{font-size:.66rem;color:var(--text-dim);padding:2px 2px 0;}
+.ef-liste{display:flex;flex-direction:column;gap:5px;max-height:640px;overflow-y:auto;padding-right:2px;}
+.ef-item{display:flex;gap:9px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 9px;cursor:pointer;border-left:4px solid var(--c,#8898bb);background:var(--white);}
+.ef-item:hover{border-color:var(--accent-light);border-left-color:var(--c,#8898bb);}
+.ef-item.sel{background:var(--off-white);box-shadow:0 0 0 1px var(--navy) inset;}
+.ef-av{width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.72rem;flex-shrink:0;overflow:hidden;}
+.ef-av img{width:100%;height:100%;object-fit:cover;object-position:center 18%;}
+.ef-it-txt{min-width:0;}
+.ef-it-nom{font-weight:700;font-size:.8rem;color:var(--navy);}
+.ef-it-nom span{font-weight:500;}
+.ef-it-sub{font-size:.66rem;color:var(--text-sub);}
+.ef-fin{margin-left:auto;font-size:.56rem;font-weight:700;padding:2px 6px;border-radius:8px;white-space:nowrap;}
+.ef-fin.warn{background:#fdf0e0;color:#a8661a;}
+.ef-fin.exp{background:#fbe3e3;color:var(--red);}
+.ef-fin.verif{background:#eef2fb;color:var(--accent-light);}
+.ef-vide{font-size:.75rem;color:var(--text-dim);padding:14px 4px;text-align:center;}
+.ef-ign{font-size:.7rem;color:var(--text-sub);margin-top:4px;}
+.ef-ign summary{cursor:pointer;color:var(--text-dim);}
+.ef-ign-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dashed var(--light-gray);}
+.ef-ign-aide{font-size:.62rem;color:var(--text-dim);margin-top:4px;}
+.ef-head{display:flex;gap:14px;align-items:center;background:var(--navy);color:#fff;border-radius:10px;padding:12px 16px;}
+.ef-ph{width:64px;height:80px;border-radius:8px;border:2px solid var(--gold);background:var(--navy-light);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;color:var(--gold);font-weight:700;flex-shrink:0;overflow:hidden;}
+.ef-ph img{width:100%;height:100%;object-fit:cover;object-position:center 18%;}
+.ef-head-txt{flex:1;min-width:0;}
+.ef-nom{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:1px;line-height:1.05;}
+.ef-nom span{font-weight:500;}
+.ef-meta{font-size:.72rem;color:#c9d4ee;margin-top:3px;}
+.ef-pill{display:inline-block;margin:6px 6px 0 0;padding:2px 9px;border-radius:10px;background:#fff;font-size:.64rem;font-weight:700;}
+.ef-pill.alerte{background:#fdf0e0;color:#a8661a;}
+.ef-head-act{align-self:flex-start;}
+.ef-head .sc-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;}
+.ef-verif{margin-top:10px;background:#eef2fb;border:1px solid #c9d6f2;color:var(--accent-light);border-radius:8px;padding:8px 12px;font-size:.74rem;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;}
+.ef-sec{margin-top:12px;border:1px solid var(--light-gray);border-radius:10px;padding:10px 14px 12px;}
+.ef-sec-title{font-family:'Barlow Condensed',sans-serif;font-size:.66rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--accent-light);margin-bottom:8px;}
+.ef-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;}
+.ef-grid.g4{grid-template-columns:minmax(0,1.35fr) minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr);}
+@media (max-width:700px){.ef-grid,.ef-grid.g4{grid-template-columns:1fr 1fr;}}
+.ef-f{display:flex;flex-direction:column;gap:3px;font-family:'Barlow Condensed',sans-serif;font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-sub);font-weight:700;}
+.ef-f input,.ef-f select{border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-family:'Barlow',sans-serif;font-size:.82rem;color:var(--text-main);background:#fff;text-transform:none;letter-spacing:0;font-weight:400;min-width:0;}
+.ef-f input:focus,.ef-f select:focus{outline:none;border-color:var(--accent-light);}
+.ef-f input:disabled,.ef-f select:disabled{background:var(--off-white);color:var(--text-main);}
+.ef-hint{font-family:'Barlow',sans-serif;text-transform:none;letter-spacing:0;font-weight:500;font-size:.66rem;color:var(--text-dim);}
+.ef-hint.warn{color:#a8661a;}
+.ef-req{color:var(--red);}
+.ef-aide{font-size:.66rem;color:var(--text-dim);margin-top:6px;}
+.ef-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.ef-note{font-size:.68rem;color:var(--text-dim);}
+.drill-box.ef-box{width:min(640px,94vw);max-height:92vh;overflow-y:auto;}
+.ef-box .ef-grid{grid-template-columns:1fr 1fr;}
+.ef-box .ef-sec-title{margin-top:12px;}
+.ef-del-opt{display:flex;gap:8px;align-items:flex-start;font-size:.78rem;color:var(--text-main);margin:8px 0;cursor:pointer;text-align:left;}
+.confirm-box .ef-del-opt input[type=radio]{width:auto;flex:0 0 auto;margin:3px 0 0;}
+.ef-del-opt span{flex:1;}
+.ef-del-opt select{margin-top:4px;width:100%;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-family:'Barlow',sans-serif;}
+.ef-del-opt small{display:block;color:var(--text-dim);font-size:.68rem;margin-top:2px;}
+.apr-lien{margin-left:auto;font-size:.66rem;color:var(--text-dim);}
+.apr-lien a{color:var(--accent-light);font-weight:600;cursor:pointer;}
+
 /* ══ ONGLET SCOUTING (joueurs extérieurs : rapports datés, notes, commentaires, liens) ══ */
 body[data-aspect="scouting"] .toolbar,
 body[data-aspect="scouting"] .export-btns,
@@ -863,10 +933,10 @@ body.lecture-seule .sc-ecr{display:none !important;}
 
 <!-- ONGLETS PAGE -->
 <div class="main-tabs" id="main-tabs">
+  <button class="main-tab" data-aspect="infos" onclick="setMainTab('infos')">INFORMATIONS</button>
   <button class="main-tab active" data-aspect="physique" onclick="setMainTab('physique')">PHYSIQUE</button>
   <button class="main-tab" data-aspect="technique" onclick="setMainTab('technique')">COMPÉTENCES RUGBY</button>
   <button class="main-tab" data-aspect="citoyennete" onclick="setMainTab('citoyennete')">EXTRA-SCOLAIRE</button>
-  <button class="main-tab" data-aspect="infos" onclick="setMainTab('infos')">INFORMATIONS</button>
   <button class="main-tab" data-aspect="comparaison" onclick="setMainTab('comparaison')">COMPARAISON</button>
   <button class="main-tab" data-aspect="classement" onclick="setMainTab('classement')">CLASSEMENT</button>
   <button class="main-tab" data-aspect="compo" onclick="setMainTab('compo')">FEUILLE DE MATCH</button>
@@ -1011,8 +1081,25 @@ body.lecture-seule .sc-ecr{display:none !important;}
 
 <!-- ONGLET INFORMATIONS -->
 <div class="info-panel" id="info-panel">
-  <div class="editor-title" id="info-editor-title">Informations — —</div>
-  <div id="info-fields"></div>
+  <div class="ef-head-bar">
+    <div class="editor-title" id="info-editor-title" style="margin:0;">Effectif — fiches joueurs</div>
+    <button class="sc-btn prim sc-ecr" onclick="ouvrirNouveauJoueur()">＋ Nouveau joueur</button>
+  </div>
+  <div class="ef-layout">
+    <div class="ef-side">
+      <input type="search" id="ef-recherche" placeholder="🔍 Rechercher un joueur…" oninput="renderEffListe()">
+      <div class="ef-filtres">
+        <select id="ef-f-poste" onchange="renderEffListe()"></select>
+        <select id="ef-f-cat" onchange="renderEffListe()"></select>
+      </div>
+      <select id="ef-f-statut" onchange="renderEffListe()"></select>
+      <div class="ef-count" id="ef-count"></div>
+      <div class="ef-liste" id="ef-liste"></div>
+      <div class="ef-ign" id="ef-ignores"></div>
+    </div>
+    <div id="ef-fiche"></div>
+  </div>
+  <input type="file" id="ef-photo-input" accept="image/*" style="display:none" onchange="effChoisirPhoto(this)">
 </div>
 
 <!-- ONGLET COMPARAISON -->
@@ -1374,6 +1461,50 @@ body.lecture-seule .sc-ecr{display:none !important;}
     <div class="confirm-btns">
       <button class="c-yes" onclick="scConfirmer()">Supprimer</button>
       <button class="c-no" onclick="fermerScConfirm()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- EFFECTIF : nouveau joueur -->
+<div class="drill-overlay" id="eff-new-overlay">
+  <div class="drill-box ef-box">
+    <div class="sc-sec-title" style="margin-bottom:4px;">Nouveau joueur</div>
+    <div class="ef-sec-title">Identité</div>
+    <div class="ef-grid">
+      <label class="ef-f"><span>Nom <span class="ef-req">*</span></span><input id="efn-nom" maxlength="40" placeholder="NOM" autocomplete="off"></label>
+      <label class="ef-f"><span>Prénom <span class="ef-req">*</span></span><input id="efn-prenom" maxlength="40" placeholder="Prénom" autocomplete="off"></label>
+      <label class="ef-f">Année de naissance<input id="efn-annee" type="number" min="1970" max="2030" placeholder="ex. 2006"></label>
+    </div>
+    <div class="ef-sec-title">Profil</div>
+    <div class="ef-grid">
+      <label class="ef-f"><span>Poste principal <span class="ef-req">*</span></span><select id="efn-poste"></select></label>
+      <label class="ef-f">Poste secondaire<select id="efn-poste2"></select></label>
+      <label class="ef-f">Taille (cm)<input id="efn-taille" type="number" min="140" max="220"></label>
+      <label class="ef-f">Poids (kg)<input id="efn-poids" type="number" min="50" max="170"></label>
+    </div>
+    <div class="ef-sec-title">Catégorie</div>
+    <div class="ef-grid" id="efn-cat"></div>
+    <div class="sc-form-err" id="efn-err"></div>
+    <div class="sc-form-btns">
+      <button class="c-no" onclick="fermerNouveauJoueur()">Annuler</button>
+      <button class="c-ok" onclick="validerNouveauJoueur()">Créer le joueur</button>
+    </div>
+  </div>
+</div>
+
+<!-- EFFECTIF : suppression / doublon -->
+<div class="overlay" id="eff-del-overlay">
+  <div class="confirm-box" style="max-width:400px;">
+    <p>Retirer <strong id="eff-del-nom"></strong> de l'effectif ?</p>
+    <label class="ef-del-opt"><input type="radio" name="effdel" value="suppr" checked>
+      <span>Supprimer la fiche<small>Ses notes et commentaires sont effacés. Son nom ne recréera plus de fiche lors des prochains imports Excel.</small></span></label>
+    <label class="ef-del-opt"><input type="radio" name="effdel" value="doublon">
+      <span>C'est un doublon (nom mal orthographié) de :<select id="eff-del-cible" onchange="document.querySelector('input[name=effdel][value=doublon]').checked=true"></select>
+      <small>Ses notes complètent celles du bon joueur, et ce nom sera rattaché au bon joueur dans les prochains Excel.</small></span></label>
+    <div class="sc-form-err" id="eff-del-err"></div>
+    <div class="confirm-btns">
+      <button class="c-yes" onclick="confirmerSupprEff()">Confirmer</button>
+      <button class="c-no" onclick="fermerSupprEff()">Annuler</button>
     </div>
   </div>
 </div>
@@ -1756,8 +1887,14 @@ function findLibraryKeyForName(fullName){
 }
 // Réapplique la bibliothèque de photos à toutes les cartes actuelles (appelé après import Excel ou import photos)
 function relinkPhotosFromLibrary(){
+  // Index "mots triés" des photos (une photo "Prénom NOM.jpg" ou à l'ancien nom est aussi retrouvée)
+  const parCle={};
+  Object.keys(photoLibrary).forEach(k=>{ const c=cleNom(k); if(c&&!parCle[c])parCle[c]=k; });
   cards.forEach(c=>{
-    const key=findLibraryKeyForName(c.fullName||c.name);
+    let key=photoLibrary[normName(c.fullName||c.name)]?normName(c.fullName||c.name):null;
+    const j=joueurDeCarte(c);
+    if(!key&&j){ for(const k of effCles(j)){ if(parCle[k]){key=parCle[k];break;} } }
+    if(!key)key=findLibraryKeyForName(c.fullName||c.name);
     if(key) photoDataURLs[c.id]=photoLibrary[key];
   });
 }
@@ -1880,7 +2017,9 @@ let aspectsData={technique:{},citoyennete:{},infos:{}};
 let currentEvaluator='staff';
 let compareMode='criteres';
 
-function playerAspectKey(card){ return normName(card.fullName||card.name); }
+// Clé des notes d'un joueur : son identifiant dans l'effectif (stable même s'il est renommé) ;
+// le nom normalisé seulement en secours (effectif indisponible).
+function playerAspectKey(card){ return card.effId||normName(card.fullName||card.name); }
 
 function ensurePlayerAspectEntry(aspect,key){
   if(!aspectsData[aspect])aspectsData[aspect]={};
@@ -1912,13 +2051,641 @@ const PLAYER_STATUSES = {
   suivi: {label:'Suivi', color:'var(--text-dim)', ordre:2}, // gris (--grey n'existe pas dans :root)
 };
 
+
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   EFFECTIF — la liste des joueurs est gérée dans l'onglet INFORMATIONS et enregistrée
+   à part, dans notes/effectif.json (même dépôt privé). C'EST ELLE QUI FAIT FOI :
+     • les imports Excel (Feuille 1 scores, Feuille 2 tests) ne créent plus et ne suppriment
+       plus la liste : ils RATTACHENT leurs lignes aux joueurs de l'effectif, par le nom
+       (nom exact, anciens noms connus, puis tolérance aux fautes de frappe) ;
+     • un nom inconnu dans le Feuille 1 → une fiche est créée automatiquement (modifiable ensuite) ;
+     • l'appli ne réécrit plus jamais les fichiers Excel du dépôt.
+   Les notes, commentaires et infos complémentaires sont rangés sous l'identifiant du joueur
+   (eff_…) et plus sous son nom : renommer un joueur ne fait plus rien perdre.
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+
+// Postes détaillés (liste modifiable). "famille" = poste utilisé pour les calculs (onglet Physique,
+// filtres, "Jeu au poste" de la notation) : un pilier droit et un pilier gauche restent des PILIER.
+const POSTES_DETAIL=[
+  {code:'PILIER_G',  label:'Pilier gauche (1)',      famille:'PILIER'},
+  {code:'TALON_2',   label:'Talonneur (2)',          famille:'TALONNEUR'},
+  {code:'PILIER_D',  label:'Pilier droit (3)',       famille:'PILIER'},
+  {code:'LIGNE2_4',  label:'2e ligne (4)',           famille:'2ème LIGNE'},
+  {code:'LIGNE2_5',  label:'2e ligne (5)',           famille:'2ème LIGNE'},
+  {code:'LIGNE3_6',  label:'3e ligne aile (6)',      famille:'FLANKER'},
+  {code:'LIGNE3_7',  label:'3e ligne aile (7)',      famille:'FLANKER'},
+  {code:'LIGNE3_8',  label:'3e ligne centre (8)',    famille:'FLANKER'},
+  {code:'DEMI_9',    label:'Demi de mêlée (9)',      famille:'DEMI'},
+  {code:'OUVREUR_10',label:"Demi d'ouverture (10)",  famille:'OUVREUR'},
+  {code:'AILIER_11', label:'Ailier gauche (11)',     famille:'3/4 AIL'},
+  {code:'CENTRE_12', label:'Centre (12)',            famille:'3/4 CTR'},
+  {code:'CENTRE_13', label:'Centre (13)',            famille:'3/4 CTR'},
+  {code:'AILIER_14', label:'Ailier droit (14)',      famille:'3/4 AIL'},
+  {code:'ARRIERE_15',label:'Arrière (15)',           famille:'ARRIÈRE'},
+];
+// Familles, dans l'ordre des numéros (groupes du menu "Poste")
+const FAMILLES_POSTE=[
+  {code:'PILIER',     label:'Piliers'},
+  {code:'TALONNEUR',  label:'Talonneur'},
+  {code:'2ème LIGNE', label:'2e ligne'},
+  {code:'FLANKER',    label:'3e ligne'},
+  {code:'DEMI',       label:'Demi de mêlée'},
+  {code:'OUVREUR',    label:'Ouvreur'},
+  {code:'3/4 CTR',    label:'Centres'},
+  {code:'3/4 AIL',    label:'Ailiers'},
+  {code:'ARRIÈRE',    label:'Arrière'},
+];
+// Libellés d'Excel qui donnent directement un poste détaillé (sinon : la famille seulement)
+const POSTE_DETAIL_EXCEL={
+  'PILIER GAUCHE':'PILIER_G','PILIER DROIT':'PILIER_D','AILIER GAUCHE':'AILIER_11','AILIER DROIT':'AILIER_14',
+  'N8':'LIGNE3_8','N°8':'LIGNE3_8','NUMERO 8':'LIGNE3_8','NUMERO8':'LIGNE3_8','HUIT':'LIGNE3_8','3EME LIGNE CENTRE':'LIGNE3_8','3E LIGNE CENTRE':'LIGNE3_8',
+  '1ER CENTRE':'CENTRE_12','PREMIER CENTRE':'CENTRE_12','2EME CENTRE':'CENTRE_13','2E CENTRE':'CENTRE_13','DEUXIEME CENTRE':'CENTRE_13',
+};
+// Catégories proposées dans la fiche (ordre du menu). "groupe" = sous-titre dans le menu.
+const CATEGORIES=[
+  {nom:'PRO'},
+  {nom:'Espoirs'},
+  {nom:'Crabos'},
+  {nom:'Gauderman',  groupe:'Cadets'},
+  {nom:'Alamercery', groupe:'Cadets'},
+];
+// Catégories qui ont un statut de contrat (+ date de fin). Les autres ont une "tendance".
+const CATEGORIES_CONTRAT=['Espoirs','PRO'];
+function libelleCategorie(c){ const d=CATEGORIES.find(x=>normName(x.nom)===normName(c)); return d&&d.groupe?`${d.groupe} – ${d.nom}`:(c||''); }
+// Menu des catégories : les catégories de la liste (groupées), plus une éventuelle ancienne valeur
+function optionsCategories(val,vide){
+  let html=vide!=null?`<option value="">${vide}</option>`:'';
+  const sansGroupe=CATEGORIES.filter(c=>!c.groupe), groupes=[...new Set(CATEGORIES.filter(c=>c.groupe).map(c=>c.groupe))];
+  const opt=c=>`<option value="${escapeHtml(c.nom)}"${normName(c.nom)===normName(val||'')?' selected':''}>${escapeHtml(c.nom)}</option>`;
+  html+=sansGroupe.map(opt).join('')+groupes.map(g=>`<optgroup label="${escapeHtml(g)}">${CATEGORIES.filter(c=>c.groupe===g).map(opt).join('')}</optgroup>`).join('');
+  if(val&&!CATEGORIES.some(c=>normName(c.nom)===normName(val)))html+=`<option value="${escapeHtml(val)}" selected>${escapeHtml(val)}</option>`;
+  return html;
+}
+const TENDANCES={
+  garder:  {label:'À garder',  color:'var(--green)'},
+  suivre:  {label:'À suivre',  color:'var(--blue)'},
+  ecarter: {label:'À écarter', color:'var(--red)'},
+};
+
+let effectif={version:1,joueurs:[],ignores:[]};
+let effectifEtat='inconnu';   // 'charge' (fichier lu) | 'nouveau' (pas encore de fichier → création) | 'erreur'
+let effectifBloque=false;     // true si le fichier n'a pas pu être lu : on ne touche à rien (ancien fonctionnement)
+let effSel=null;              // id du joueur affiché dans l'onglet Informations
+let effSaveTimer=null;
+let physParEff={};            // scores physiques du dernier Excel Feuille 1 affiché, par joueur
+let testsParEff={};           // tests du dernier Excel Feuille 2 affiché, par joueur
+const effNumIds=new Map(); let effNumNext=100000; // id numérique des cartes (utilisé par l'affichage)
+
+function effNumId(id){ if(!effNumIds.has(id))effNumIds.set(id,effNumNext++); return effNumIds.get(id); }
+function effNouvelId(){ return 'eff_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function effJoueur(id){ return effectif.joueurs.find(j=>j.id===id)||null; }
+function effNomComplet(j){ return [j.nom,j.prenom].filter(Boolean).join(' '); }
+function familleDe(code){
+  if(!code)return '';
+  const d=POSTES_DETAIL.find(p=>p.code===code);
+  return d?d.famille:code; // famille seule (poste pas encore précisé) ou ancienne valeur Excel
+}
+function labelPoste(code){
+  if(!code)return '';
+  const d=POSTES_DETAIL.find(p=>p.code===code);
+  return d?d.label:posLabel(code)+' (à préciser)';
+}
+function labelPosteCourt(code){ return code?labelPoste(code).replace(/ \(\d+\)$/,'').replace(' (à préciser)',''):''; }
+function aContrat(cat){ return !cat||CATEGORIES_CONTRAT.some(c=>normName(c)===normName(cat)); }
+function joueurDeCarte(card){ return card&&card.effId?effJoueur(card.effId):null; }
+function posteAffiche(card){ const j=joueurDeCarte(card); return j&&j.poste?labelPoste(j.poste):posLabel(card.pos); }
+function tendanceDe(card){ const j=joueurDeCarte(card); return j&&!aContrat(j.categorie)?(j.tendance||''):''; }
+
+/* ── Noms : découpage en mots comparables + rapprochement tolérant ── */
+function motsCle(s){
+  return String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/['’‘`´.,;:()\[\]{}_\-\/]/g,' ').split(/\s+/).filter(w=>w&&!/\d/.test(w));
+}
+function cleNom(s){ return motsCle(s).sort().join(' '); }
+function effCles(j){ const s=new Set(j.aliases||[]); s.add(cleNom(effNomComplet(j))); s.delete(''); return s; }
+function motsEtendusEff(mots){ const s=new Set(mots); for(let i=0;i<mots.length-1;i++)s.add(mots[i]+mots[i+1]); return s; }
+// Fautes tolérées par mot : aucune sur 1-2 lettres, 1 jusqu'à 6 lettres, 2 au-delà ;
+// et sur le nom entier : 1 faute si moins de 12 lettres, 2 au maximum sinon.
+function effFautesTolerees(mot){ return mot.length<=2?0:(mot.length<=6?1:2); }
+function effCoutFautes(motsA,motsB){
+  const [petit,grand]=motsA.length<=motsB.length?[motsA,motsB]:[motsB,motsA];
+  if(petit.length<2)return Infinity;
+  const maxTotal=petit.reduce((n,w)=>n+w.length,0)<12?1:2;
+  const pris=new Set(); let total=0;
+  for(const w of petit){
+    let meilleur=Infinity,idx=-1;
+    grand.forEach((g,k)=>{ if(pris.has(k))return; const d=levenshtein(w,g); if(d<meilleur){meilleur=d;idx=k;} });
+    if(idx<0||meilleur>effFautesTolerees(w.length<=grand[idx].length?w:grand[idx]))return Infinity;
+    pris.add(idx); total+=meilleur;
+  }
+  return total<=maxTotal?total:Infinity;
+}
+/* Cherche le joueur de l'effectif qui correspond à un nom (Excel, ancienne clé de notes…) :
+   1) nom exact ou ancien nom connu ; 2) un nom inclus dans l'autre (≥ 2 mots, un seul candidat) ;
+   3) si opts.fautes : faute de frappe (un seul candidat le plus proche), en ignorant les joueurs
+      de opts.exclus (déjà reconnus exactement dans le même import).
+   Renvoie {j, mode} ou {ignore:true} (nom ignoré volontairement) ou null. */
+function trouverJoueur(nomBrut,opts={}){
+  const cle=cleNom(nomBrut); if(!cle)return null;
+  if((effectif.ignores||[]).includes(cle))return {ignore:true};
+  const exacts=effectif.joueurs.filter(j=>effCles(j).has(cle));
+  if(exacts.length)return {j:exacts[0],mode:'exact'};
+  const mots=cle.split(' '), ej=motsEtendusEff(mots);
+  const incl=effectif.joueurs.filter(j=>[...effCles(j)].some(k=>{
+    const mf=k.split(' '), ef=motsEtendusEff(mf);
+    const [petit,grand]=mf.length<=mots.length?[mf,ej]:[mots,ef];
+    return petit.length>=2&&petit.every(w=>grand.has(w));
+  }));
+  if(incl.length===1)return {j:incl[0],mode:'tolerant'};
+  if(incl.length>1||!opts.fautes)return null;
+  let best=Infinity,gagnants=[];
+  effectif.joueurs.forEach(j=>{
+    if(opts.exclus&&opts.exclus.has(j.id))return;
+    let c=Infinity; effCles(j).forEach(k=>{ c=Math.min(c,effCoutFautes(mots,k.split(' '))); });
+    if(c<best){best=c;gagnants=[j];} else if(c===best&&c!==Infinity)gagnants.push(j);
+  });
+  return best!==Infinity&&gagnants.length===1?{j:gagnants[0],mode:'faute'}:null;
+}
+function effAjouterAlias(j,nomBrut){
+  const k=cleNom(nomBrut); if(!k)return false;
+  j.aliases=j.aliases||[];
+  if(j.aliases.includes(k))return false;
+  j.aliases.push(k); return true;
+}
+function formaterPrenom(s){
+  return String(s||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+}
+// "LE GALL Erwan" → {nom:'LE GALL', prenom:'Erwan'} ; "LE GALL ERWAN" → dernier mot = prénom
+function separerNomPrenom(brut){
+  const mots=String(brut||'').trim().split(/\s+/).filter(Boolean);
+  if(!mots.length)return {nom:'',prenom:''};
+  const estMaj=w=>w===w.toUpperCase()&&/\p{L}/u.test(w);
+  if(mots.some(w=>!estMaj(w))){
+    let i=0; while(i<mots.length&&estMaj(mots[i]))i++;
+    if(i===0)i=1;
+    return {nom:mots.slice(0,i).join(' ').toUpperCase(),prenom:formaterPrenom(mots.slice(i).join(' '))};
+  }
+  if(mots.length===1)return {nom:mots[0].toUpperCase(),prenom:''};
+  return {nom:mots.slice(0,-1).join(' ').toUpperCase(),prenom:formaterPrenom(mots[mots.length-1])};
+}
+function devinerPoste(brut){
+  if(!brut)return '';
+  const n=norm(brut);
+  if(POSTE_DETAIL_EXCEL[n])return POSTE_DETAIL_EXCEL[n];
+  return mapToCanonicalPos(brut)||'';
+}
+function effDateMesure(row){ return parseDate(extractDateKey(row))||''; }
+
+/* ── Chargement / enregistrement GitHub ── */
+async function loadEffectifFromGitHub(){
+  if(!githubCfg.owner||!githubCfg.repo||!githubCfg.token)return;
+  try{
+    const res=await fetch(githubApiUrl(`${githubCfg.notesPath}/effectif.json`),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}});
+    if(res.status===404){ effectifEtat='nouveau'; ghStatus('','Pas encore de fichier effectif : il sera créé à partir des joueurs actuels.'); return; }
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const d=JSON.parse(await res.text());
+    effectif={version:1,joueurs:Array.isArray(d.joueurs)?d.joueurs:[],ignores:Array.isArray(d.ignores)?d.ignores:[]};
+    effectifEtat='charge';
+    ghStatus('',`✓ Effectif chargé (${effectif.joueurs.length} joueurs).`);
+  }catch(err){
+    effectifEtat='erreur'; effectifBloque=true;
+    ghStatus('err','❌ Chargement de l\'effectif : '+err.message);
+    afficherToast('⚠️ Effectif non chargé (réseau ?) : rechargez la page avant de modifier les joueurs.');
+  }
+}
+function saveEffectifToGitHub(){
+  if(!githubCfg.owner||!githubCfg.repo||!githubCfg.token||ghLectureSeule||effectifBloque)return;
+  clearTimeout(effSaveTimer);
+  effSaveTimer=setTimeout(async()=>{
+    try{
+      const json=JSON.stringify(effectif);
+      const content=arrayBufferToBase64(new TextEncoder().encode(json).buffer);
+      const path=`${githubCfg.notesPath}/effectif.json`;
+      const sha=await githubGetSha(path);
+      await githubPutFile(path,content,'Mise à jour de l\'effectif',sha);
+      ghStatus('','✓ Effectif enregistré sur GitHub.');
+    }catch(err){
+      ghStatus('err','❌ Échec de l\'enregistrement de l\'effectif : '+err.message);
+      afficherToast('⚠️ Effectif non enregistré sur GitHub (voir console).');
+    }
+  },600);
+}
+
+/* ── Notes rangées sous l'identifiant du joueur (et plus sous son nom) ──
+   Déplace les anciennes notes "par nom" vers l'identifiant du joueur correspondant.
+   Rien n'est écrasé : si le joueur a déjà des notes sous son identifiant, l'ancienne entrée reste. */
+function migrerClesNotes(){
+  let change=false;
+  [false,true].forEach(fautes=>{ // d'abord les noms exacts, ensuite seulement les fautes de frappe
+    ['technique','citoyennete','infos'].forEach(asp=>{
+      const data=aspectsData[asp]; if(!data)return;
+      Object.keys(data).forEach(k=>{
+        if(k.startsWith('eff_'))return;
+        const r=trouverJoueur(k,{fautes}); if(!r||!r.j)return;
+        if(!data[r.j.id]){ data[r.j.id]=data[k]; delete data[k]; change=true; }
+      });
+    });
+  });
+  return change;
+}
+function entreeNonVide(asp,e){
+  if(!e)return false;
+  if(asp==='infos')return Object.values(e).some(v=>v!==''&&v!=null);
+  const sc=e.scores||{};
+  if(Object.values(sc).some(h=>Array.isArray(h)?h.length:((h?.staff||[]).length||(h?.joueur||[]).length)))return true;
+  const cm=e.comments||{};
+  return (cm.staff||[]).some(c=>c.text)||(cm.joueur||[]).some(c=>c.text);
+}
+/* Appelée une fois les notes, l'effectif et le dernier Excel chargés. À la toute première
+   ouverture (pas encore de fichier effectif), l'effectif vient d'être créé à partir de l'Excel :
+   on y ajoute aussi les joueurs qui ont des notes mais ne sont plus dans l'Excel (joueurs "disparus"
+   lors d'un import précédent), marqués "à vérifier", puis on enregistre. */
+function finaliserEffectif(){
+  if(effectifBloque){ reconstruireCartes(); return; }
+  let effChange=false;
+  if(effectifEtat==='nouveau'){
+    ['technique','citoyennete','infos'].forEach(asp=>{
+      Object.keys(aspectsData[asp]||{}).forEach(k=>{
+        if(k.startsWith('eff_')||!entreeNonVide(asp,aspectsData[asp][k]))return;
+        if(trouverJoueur(k,{fautes:true}))return;
+        const {nom,prenom}=separerNomPrenom(k);
+        const legacy=(aspectsData.infos||{})[k]||{};
+        effectif.joueurs.push({id:effNouvelId(),nom,prenom:formaterPrenom(prenom),annee:parseInt(legacy.annee_naissance)||null,
+          poste:'',poste2:'',taille:null,poids:null,mesureDate:'',maillot:null,club:'RCV',pays:'fr',
+          categorie:'',statut:legacy.statut||'',tendance:'',finContrat:'',aliases:[cleNom(k)],cree:todayKey(),origine:'notes',aVerifier:true});
+      });
+    });
+    effectifEtat='charge'; effChange=true;
+  }
+  const notesChangees=migrerClesNotes();
+  if(notesChangees)saveNotesToGitHub();
+  if(effChange)saveEffectifToGitHub();
+  reconstruireCartes();
+}
+
+/* ── Cartes (affichage des autres onglets) construites à partir de l'effectif ── */
+function carteDepuisJoueur(j){
+  const ph=physParEff[j.id]||{};
+  const c={
+    id:effNumId(j.id), effId:j.id,
+    name:effNomComplet(j).toUpperCase(), fullName:effNomComplet(j),
+    pos:familleDe(j.poste)||'DEMI', jersey:j.maillot||1, club:j.club||'RCV', country:j.pays||'fr',
+    poids:j.poids||0, taille:j.taille||0,
+    score:ph.score||0, s1:ph.s1||0, s2:ph.s2||0, s3:ph.s3||0, s4:ph.s4||0, s5:ph.s5||0,
+    l1:ph.l1||'VITESSE', l2:ph.l2||'PUISSANCE', l3:ph.l3||'FORCE ABS.', l4:ph.l4||'F. RELATIVE', l5:ph.l5||'ÉNERGÉTIQUE',
+    refs:[], testRubriques:testsParEff[j.id]||{}, history:ph.history||[],
+  };
+  corrigerLabelsPhysiques(c);
+  return c;
+}
+function reconstruireCartes(opts={}){
+  if(effectifBloque||!effectif.joueurs.length)return false; // garde l'affichage actuel
+  const ancien=cards[cur]&&cards[cur].effId;
+  cards=[...effectif.joueurs]
+    .sort((a,b)=>effNomComplet(a).localeCompare(effNomComplet(b),'fr',{sensitivity:'base'}))
+    .map(carteDepuisJoueur);
+  const i=cards.findIndex(c=>c.effId===(opts.selection||ancien));
+  cur=i>=0?i:0;
+  photoDataURLs={}; relinkPhotosFromLibrary();
+  const asp=currentAspect;
+  if(opts.sansInfos)currentAspect='__'; // évite de redessiner le formulaire en cours de saisie
+  rebuildGrid();
+  currentAspect=asp;
+  renderAspectPlayerRow();
+  if(currentAspect==='infos'&&!opts.sansInfos)renderEffectif();
+  if(currentAspect==='compo')renderMatchSheetResults();
+  return true;
+}
+
+/* ── Onglet INFORMATIONS : liste + fiche ── */
+function renderInfoPanel(){ if(currentAspect==='infos')renderEffectif(); }
+function renderEffectif(){
+  if(!effSel||!effJoueur(effSel))effSel=(cards[cur]&&cards[cur].effId)||(effectif.joueurs[0]&&effectif.joueurs[0].id)||null;
+  remplirFiltresEff();
+  renderEffListe();
+  renderEffFiche();
+}
+function remplirFiltresEff(){
+  const fp=document.getElementById('ef-f-poste'), fc=document.getElementById('ef-f-cat'), fs=document.getElementById('ef-f-statut');
+  if(!fp)return;
+  const garder=(sel,html)=>{const v=sel.value;sel.innerHTML=html;if([...sel.options].some(o=>o.value===v))sel.value=v;};
+  garder(fp,'<option value="">Tous postes</option>'+FAMILLES_POSTE.map(f=>`<option value="${escapeHtml(f.code)}">${escapeHtml(f.label)}</option>`).join(''));
+  const autres=[...new Set(effectif.joueurs.map(j=>j.categorie).filter(c=>c&&!CATEGORIES.some(x=>normName(x.nom)===normName(c))))];
+  garder(fc,'<option value="">Toutes catégories</option>'+CATEGORIES.map(c=>`<option value="${escapeHtml(c.nom)}">${escapeHtml(libelleCategorie(c.nom))}</option>`).join('')
+    +autres.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')+'<option value="__aucune">Sans catégorie</option>');
+  garder(fs,'<option value="">Tous statuts / tendances</option><optgroup label="Statut de contrat">'
+    +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="s:${k}">${escapeHtml(s.label)}</option>`).join('')
+    +'</optgroup><optgroup label="Tendance">'+Object.entries(TENDANCES).map(([k,t])=>`<option value="t:${k}">${escapeHtml(t.label)}</option>`).join('')+'</optgroup>');
+}
+function effCouleur(j){
+  if(aContrat(j.categorie))return PLAYER_STATUSES[j.statut]?.color||'var(--text-dim)';
+  return TENDANCES[j.tendance]?.color||'var(--text-dim)';
+}
+// Alerte fin de contrat : expiré, ou dans moins de 6 mois
+function effAlerteContrat(j){
+  if(!aContrat(j.categorie)||!j.finContrat)return null;
+  const jours=(new Date(j.finContrat)-new Date(todayKey()))/86400000;
+  if(isNaN(jours))return null;
+  if(jours<0)return {cls:'exp',txt:'Contrat expiré'};
+  if(jours<=183)return {cls:'warn',txt:'Fin '+formatCritDate(j.finContrat)};
+  return null;
+}
+function renderEffListe(){
+  const zone=document.getElementById('ef-liste'); if(!zone)return;
+  const q=normName(document.getElementById('ef-recherche').value||'');
+  const fp=document.getElementById('ef-f-poste').value, fc=document.getElementById('ef-f-cat').value, fs=document.getElementById('ef-f-statut').value;
+  const liste=effectif.joueurs.filter(j=>{
+    if(q&&!normName(effNomComplet(j)).includes(q))return false;
+    if(fp&&familleDe(j.poste)!==fp&&!(fp==='FLANKER'&&familleDe(j.poste)==='N°8'))return false;
+    if(fc==='__aucune'?!!j.categorie:(fc&&normName(j.categorie)!==normName(fc)))return false;
+    if(fs.startsWith('s:')&&!(aContrat(j.categorie)&&j.statut===fs.slice(2)))return false;
+    if(fs.startsWith('t:')&&!(!aContrat(j.categorie)&&j.tendance===fs.slice(2)))return false;
+    return true;
+  }).sort((a,b)=>effNomComplet(a).localeCompare(effNomComplet(b),'fr',{sensitivity:'base'}));
+  document.getElementById('ef-count').textContent=`${liste.length} joueur${liste.length>1?'s':''}${liste.length!==effectif.joueurs.length?' sur '+effectif.joueurs.length:''}`;
+  if(!effectif.joueurs.length){ zone.innerHTML=`<div class="ef-vide">${effectifBloque?'Effectif indisponible (rechargez la page).':'Aucun joueur pour l\'instant.'}</div>`; renderEffIgnores(); return; }
+  zone.innerHTML=liste.map(j=>{
+    const a=effAlerteContrat(j);
+    const ini=((j.nom||'?')[0]+((j.prenom||'')[0]||'')).toUpperCase();
+    const card=cards.find(c=>c.effId===j.id), photo=card&&photoDataURLs[card.id];
+    const sub=[[labelPosteCourt(j.poste),labelPosteCourt(j.poste2)].filter(Boolean).join(' / '),libelleCategorie(j.categorie)].filter(Boolean).map(escapeHtml).join(' · ');
+    return `<div class="ef-item${j.id===effSel?' sel':''}" style="--c:${effCouleur(j)}" onclick="choisirEffJoueur('${j.id}')">
+      <div class="ef-av">${photo?`<img src="${photo}" alt="">`:escapeHtml(ini)}</div>
+      <div class="ef-it-txt"><div class="ef-it-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div><div class="ef-it-sub">${sub||'&nbsp;'}</div></div>
+      ${j.aVerifier?'<span class="ef-fin verif">À vérifier</span>':a?`<span class="ef-fin ${a.cls}">${a.txt}</span>`:''}
+    </div>`;
+  }).join('')||'<div class="ef-vide">Aucun joueur ne correspond.</div>';
+  renderEffIgnores();
+}
+function renderEffIgnores(){
+  const z=document.getElementById('ef-ignores'); if(!z)return;
+  const ig=effectif.ignores||[];
+  z.innerHTML=ig.length?`<details><summary>Noms ignorés lors des imports (${ig.length})</summary>
+    ${ig.map((k,i)=>`<div class="ef-ign-row"><span>${escapeHtml(k)}</span><button class="sc-btn mini sc-ecr" onclick="reactiverNomIgnore(${i})">Réactiver</button></div>`).join('')}
+    <div class="ef-ign-aide">Ces noms ne recréent plus de fiche quand ils apparaissent dans un Excel.</div></details>`:'';
+}
+function reactiverNomIgnore(i){ if(!peutEcrire())return; effectif.ignores.splice(i,1); saveEffectifToGitHub(); renderEffIgnores(); }
+function choisirEffJoueur(id){
+  effSel=id;
+  const i=cards.findIndex(c=>c.effId===id);
+  if(i>=0&&i!==cur){ cur=i; syncSel(); loadEditor(cur); updateCharts(cards[cur]); renderAspectPlayerRow(); }
+  renderEffListe(); renderEffFiche();
+}
+function optionsPostes(val,vide){
+  let html=vide!=null?`<option value="">${vide}</option>`:'';
+  html+=FAMILLES_POSTE.map(f=>`<optgroup label="${escapeHtml(f.label)}">`
+    +POSTES_DETAIL.filter(p=>p.famille===f.code).map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${escapeHtml(p.label)}</option>`).join('')
+    +`<option value="${escapeHtml(f.code)}"${f.code===val?' selected':''}>${escapeHtml(f.label)} — sans précision</option></optgroup>`).join('');
+  if(val&&!POSTES_DETAIL.some(p=>p.code===val)&&!FAMILLES_POSTE.some(f=>f.code===val))
+    html+=`<option value="${escapeHtml(val)}" selected>${escapeHtml(posLabel(val))}</option>`; // ancienne valeur Excel (ex : N°8)
+  return html;
+}
+function blocCategorieHTML(j,pref){
+  const dis=ghLectureSeule?' disabled':'';
+  const h=`<label class="ef-f">Catégorie<select${dis} onchange="${pref}('categorie',this.value)">${optionsCategories(j.categorie,'— Choisir —')}</select></label>`;
+  if(aContrat(j.categorie)){
+    const a=effAlerteContrat(j);
+    return h+`<label class="ef-f">Statut de contrat<select${dis} onchange="${pref}('statut',this.value)"><option value="">— Aucun —</option>`
+      +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="${k}"${j.statut===k?' selected':''}>${escapeHtml(s.label)}</option>`).join('')+`</select></label>
+      <label class="ef-f">Fin de contrat<input type="date" value="${escapeHtml(j.finContrat||'')}"${dis} onchange="${pref}('finContrat',this.value)">${a?`<span class="ef-hint warn">⚠ ${a.cls==='exp'?'Contrat expiré':'Expire dans moins de 6 mois'}</span>`:''}</label>`;
+  }
+  return h+`<label class="ef-f">Tendance<select${dis} onchange="${pref}('tendance',this.value)"><option value="">— Aucune —</option>`
+    +Object.entries(TENDANCES).map(([k,t])=>`<option value="${k}"${j.tendance===k?' selected':''}>${escapeHtml(t.label)}</option>`).join('')+`</select>
+    <span class="ef-hint">Pas de contrat pour cette catégorie</span></label>`;
+}
+function renderEffEntete(){
+  const z=document.getElementById('ef-entete'); const j=effJoueur(effSel); if(!z||!j)return;
+  const card=cards.find(c=>c.effId===j.id), photo=card&&photoDataURLs[card.id];
+  const age=j.annee?(new Date().getFullYear()-j.annee)+' ans':'';
+  const st=aContrat(j.categorie)?PLAYER_STATUSES[j.statut]:null, td=!aContrat(j.categorie)?TENDANCES[j.tendance]:null;
+  const a=effAlerteContrat(j);
+  z.innerHTML=`<div class="ef-ph">${photo?`<img src="${photo}" alt="">`:escapeHtml(((j.nom||'?')[0]+((j.prenom||'')[0]||'')).toUpperCase())}</div>
+    <div class="ef-head-txt">
+      <div class="ef-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div>
+      <div class="ef-meta">${[labelPoste(j.poste)||'Poste non renseigné',j.poste2?'2nd : '+labelPoste(j.poste2):''].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+      <div class="ef-meta">${[libelleCategorie(j.categorie),age,j.taille?j.taille+' cm':'',j.poids?j.poids+' kg':''].filter(Boolean).map(escapeHtml).join(' · ')||'&nbsp;'}</div>
+      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
+    </div>
+    <div class="ef-head-act sc-ecr"><button class="sc-btn" onclick="document.getElementById('ef-photo-input').click()">📷 Photo</button></div>`;
+}
+function renderEffFiche(){
+  const z=document.getElementById('ef-fiche'); if(!z)return;
+  const j=effJoueur(effSel);
+  if(!j){ z.innerHTML=`<div class="ef-vide" style="padding:60px 10px;">${effectif.joueurs.length?'Sélectionne un joueur dans la liste.':'Clique sur « ＋ Nouveau joueur » pour créer la première fiche.'}</div>`; return; }
+  const dis=ghLectureSeule?' disabled':'';
+  const inf=(aspectsData.infos||{})[j.id]||{};
+  const age=j.annee?`${new Date().getFullYear()-j.annee} ans en ${new Date().getFullYear()}`:'';
+  const champ=(cle,label,val,type='text',extra='')=>`<label class="ef-f">${label}<input type="${type}" value="${escapeHtml(val==null?'':String(val))}"${extra}${dis} onchange="effChamp('${cle}',this.value)"></label>`;
+  z.innerHTML=`
+    <div class="ef-head" id="ef-entete"></div>
+    ${j.aVerifier?`<div class="ef-verif">Fiche recréée automatiquement à partir des notes existantes (joueur absent du dernier Excel). Vérifie le nom, le prénom et le poste.
+      <button class="sc-btn mini sc-ecr" onclick="effChamp('aVerifier','')">C'est vérifié</button></div>`:''}
+    <div class="ef-sec"><div class="ef-sec-title">Identité</div><div class="ef-grid">
+      ${champ('nom','<span>Nom <span class="ef-req">*</span></span>',j.nom)}
+      ${champ('prenom','<span>Prénom <span class="ef-req">*</span></span>',j.prenom)}
+      <label class="ef-f">Année de naissance<input type="number" min="1970" max="2030" value="${j.annee||''}"${dis} onchange="effChamp('annee',this.value)">${age?`<span class="ef-hint">${age}</span>`:''}</label>
+    </div></div>
+    <div class="ef-sec"><div class="ef-sec-title">Profil</div><div class="ef-grid g4">
+      <label class="ef-f"><span>Poste principal <span class="ef-req">*</span></span><select${dis} onchange="effChamp('poste',this.value)">${optionsPostes(j.poste,j.poste?null:'— Choisir —')}</select><span class="ef-hint">Noté et calculé comme : ${escapeHtml(posLabel(familleDe(j.poste))||'—')}</span></label>
+      <label class="ef-f">Poste secondaire<select${dis} onchange="effChamp('poste2',this.value)">${optionsPostes(j.poste2,'— Aucun —')}</select></label>
+      ${champ('taille','Taille (cm)',j.taille,'number',' min="140" max="220"')}
+      <label class="ef-f">Poids (kg)<input type="number" min="50" max="170" value="${j.poids||''}"${dis} onchange="effChamp('poids',this.value)">${j.mesureDate?`<span class="ef-hint">Mesure du ${formatCritDate(j.mesureDate)}</span>`:''}</label>
+    </div></div>
+    <div class="ef-sec"><div class="ef-sec-title">Catégorie ${aContrat(j.categorie)?'et contrat':'et tendance'}</div><div class="ef-grid">${blocCategorieHTML(j,'effChamp')}</div>
+      <div class="ef-aide">${CATEGORIES_CONTRAT.join(' et ')} : statut de contrat + date de fin. Autres catégories : tendance (${Object.values(TENDANCES).map(t=>t.label.toLowerCase()).join(', ')}).</div></div>
+    <div class="ef-sec"><div class="ef-sec-title">Carte joueur</div><div class="ef-grid">
+      ${champ('maillot','N° maillot',j.maillot,'number',' min="1" max="99"')}
+      ${champ('club','Club',j.club)}
+      <label class="ef-f">Pays<select${dis} onchange="effChamp('pays',this.value)">${Array.from(document.getElementById('c-country').options).map(o=>`<option value="${o.value}"${o.value===(j.pays||'fr')?' selected':''}>${escapeHtml(o.textContent)}</option>`).join('')}</select></label>
+    </div></div>
+    <div class="ef-sec"><div class="ef-sec-title">Infos complémentaires</div><div class="ef-grid">
+      ${INFO_FIELDS.filter(f=>f.key!=='statut'&&f.key!=='annee_naissance').map(f=>`<label class="ef-f">${escapeHtml(f.label)}<input value="${escapeHtml(inf[f.key]||'')}" placeholder="${escapeHtml(f.placeholder||'')}"${dis} onchange="effInfo('${f.key}',this.value)"></label>`).join('')}
+    </div></div>
+    <div class="ef-actions">
+      <button class="sc-btn dang sc-ecr" onclick="demanderSupprEff()">✕ Supprimer le joueur</button>
+      <span class="ef-note">${ghLectureSeule?'Mode consultation : lecture seule':'Enregistrement automatique à chaque modification'}</span>
+    </div>`;
+  renderEffEntete();
+}
+// Modification d'un champ de la fiche (enregistrée aussitôt)
+function effChamp(cle,val){
+  const j=effJoueur(effSel); if(!j)return;
+  if(!peutEcrire()){ renderEffFiche(); return; }
+  const entier=v=>{const n=parseInt(v,10);return isNaN(n)?null:n;};
+  switch(cle){
+    case 'nom':{ const v=String(val).trim().replace(/\s+/g,' ').toUpperCase(); if(!v){afficherToast('Le nom est obligatoire.');renderEffFiche();return;} j.nom=v; break; }
+    case 'prenom':{ const v=formaterPrenom(val); if(!v){afficherToast('Le prénom est obligatoire.');renderEffFiche();return;} j.prenom=v; break; }
+    case 'poste': if(!val){afficherToast('Le poste principal est obligatoire.');renderEffFiche();return;} j.poste=val; break;
+    case 'annee': case 'maillot': j[cle]=entier(val); break;
+    case 'taille': case 'poids': j[cle]=entier(val); j.mesureDate=todayKey(); break;
+    case 'club': j.club=normaliserClub(val); break;
+    case 'categorie': j.categorie=String(val).trim(); break;
+    case 'aVerifier': delete j.aVerifier; break;
+    default: j[cle]=val;
+  }
+  if(cle==='nom'||cle==='prenom'){
+    effAjouterAlias(j,effNomComplet(j)); // l'ancien nom reste connu : les prochains Excel se rattachent quand même
+    const autre=effectif.joueurs.find(x=>x!==j&&effCles(x).has(cleNom(effNomComplet(j))));
+    if(autre)afficherToast('⚠️ Un autre joueur porte déjà ce nom.');
+  }
+  j.maj=todayKey();
+  saveEffectifToGitHub();
+  if(['nom','prenom','poste','taille','poids','maillot','club','pays'].includes(cle))reconstruireCartes({sansInfos:true,selection:j.id});
+  if(['statut','tendance','categorie','finContrat'].includes(cle)){ applyPosFilter(); renderAspectPlayerRow(); }
+  if(cle==='categorie'||cle==='aVerifier'||cle==='poste')renderEffFiche(); else renderEffEntete();
+  renderEffListe();
+}
+function effInfo(cle,val){
+  const j=effJoueur(effSel); if(!j)return;
+  if(!peutEcrire()){ renderEffFiche(); return; }
+  ensurePlayerInfoEntry(j.id)[cle]=String(val).trim();
+  saveNotesToGitHub();
+}
+
+/* ── Nouveau joueur ── */
+let effNouveau={};
+function ouvrirNouveauJoueur(){
+  if(!peutEcrire())return;
+  effNouveau={categorie:'',statut:'',tendance:'',finContrat:''};
+  ['efn-nom','efn-prenom','efn-annee','efn-taille','efn-poids'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('efn-poste').innerHTML=optionsPostes('','— Choisir —');
+  document.getElementById('efn-poste2').innerHTML=optionsPostes('','— Aucun —');
+  document.getElementById('efn-cat').innerHTML=blocCategorieHTML(effNouveau,'effNouveauChamp');
+  document.getElementById('efn-err').textContent='';
+  document.getElementById('eff-new-overlay').classList.add('show');
+  setTimeout(()=>{ if(!document.getElementById('eff-new-overlay').contains(document.activeElement))document.getElementById('efn-nom').focus(); },50);
+}
+function effNouveauChamp(cle,val){
+  effNouveau[cle]=String(val).trim();
+  if(cle==='categorie')document.getElementById('efn-cat').innerHTML=blocCategorieHTML(effNouveau,'effNouveauChamp');
+}
+function fermerNouveauJoueur(){ document.getElementById('eff-new-overlay').classList.remove('show'); }
+function validerNouveauJoueur(){
+  if(!peutEcrire())return;
+  if(effectifBloque){ document.getElementById('efn-err').textContent='Effectif indisponible : rechargez la page.'; return; }
+  const err=document.getElementById('efn-err');
+  const nom=document.getElementById('efn-nom').value.trim().replace(/\s+/g,' ').toUpperCase();
+  const prenom=formaterPrenom(document.getElementById('efn-prenom').value);
+  const poste=document.getElementById('efn-poste').value;
+  if(!nom){err.textContent='Le nom est obligatoire.';return;}
+  if(!prenom){err.textContent='Le prénom est obligatoire.';return;}
+  if(!poste){err.textContent='Choisis le poste principal.';return;}
+  const existe=trouverJoueur(nom+' '+prenom,{});
+  if(existe&&existe.j&&existe.mode==='exact'){err.textContent='Ce joueur existe déjà.';return;}
+  const entier=id=>{const n=parseInt(document.getElementById(id).value,10);return isNaN(n)?null:n;};
+  const j={id:effNouvelId(),nom,prenom,annee:entier('efn-annee'),poste,poste2:document.getElementById('efn-poste2').value,
+    taille:entier('efn-taille'),poids:entier('efn-poids'),mesureDate:'',maillot:null,club:'RCV',pays:'fr',
+    categorie:effNouveau.categorie||'',statut:effNouveau.statut||'',tendance:effNouveau.tendance||'',finContrat:effNouveau.finContrat||'',
+    aliases:[],cree:todayKey(),origine:'manuel'};
+  if(j.taille||j.poids)j.mesureDate=todayKey();
+  effAjouterAlias(j,effNomComplet(j));
+  effectif.ignores=(effectif.ignores||[]).filter(k=>k!==cleNom(effNomComplet(j))); // un nom ignoré redevient actif
+  effectif.joueurs.push(j);
+  effSel=j.id;
+  fermerNouveauJoueur();
+  saveEffectifToGitHub();
+  if(!reconstruireCartes({selection:j.id}))renderEffectif();
+  afficherToast(`✓ ${effNomComplet(j)} ajouté à l'effectif.`);
+}
+
+/* ── Suppression (ou fusion d'un doublon) ── */
+function demanderSupprEff(){
+  if(!peutEcrire())return;
+  const j=effJoueur(effSel); if(!j)return;
+  document.getElementById('eff-del-nom').textContent=effNomComplet(j);
+  document.getElementById('eff-del-cible').innerHTML='<option value="">— Choisir le bon joueur —</option>'+effectif.joueurs.filter(x=>x!==j)
+    .sort((a,b)=>effNomComplet(a).localeCompare(effNomComplet(b),'fr')).map(x=>`<option value="${x.id}">${escapeHtml(effNomComplet(x))}</option>`).join('');
+  document.querySelector('input[name="effdel"][value="suppr"]').checked=true;
+  document.getElementById('eff-del-err').textContent='';
+  document.getElementById('eff-del-overlay').classList.add('show');
+}
+function fermerSupprEff(){ document.getElementById('eff-del-overlay').classList.remove('show'); }
+function confirmerSupprEff(){
+  if(!peutEcrire())return;
+  const j=effJoueur(effSel); if(!j)return;
+  const mode=document.querySelector('input[name="effdel"]:checked').value;
+  if(mode==='doublon'){
+    const cible=effJoueur(document.getElementById('eff-del-cible').value);
+    if(!cible){ document.getElementById('eff-del-err').textContent='Choisis le joueur à garder.'; return; }
+    // Fusion : ses noms deviennent des noms connus du bon joueur, ses notes complètent celles du bon joueur
+    effCles(j).forEach(k=>{ if(!cible.aliases.includes(k))cible.aliases.push(k); });
+    ['technique','citoyennete','infos'].forEach(asp=>{
+      const d=aspectsData[asp]; if(!d||!d[j.id])return;
+      if(!d[cible.id])d[cible.id]=d[j.id];
+      else if(asp==='infos'){ Object.entries(d[j.id]).forEach(([k,v])=>{ if(!d[cible.id][k])d[cible.id][k]=v; }); }
+      else{ Object.entries(d[j.id].scores||{}).forEach(([k,v])=>{ if(!d[cible.id].scores)d[cible.id].scores={}; if(!d[cible.id].scores[k])d[cible.id].scores[k]=v; }); }
+      delete d[j.id];
+    });
+    if(!physParEff[cible.id]&&physParEff[j.id])physParEff[cible.id]=physParEff[j.id];
+    if(!testsParEff[cible.id]&&testsParEff[j.id])testsParEff[cible.id]=testsParEff[j.id];
+    effSel=cible.id;
+    afficherToast(`✓ ${effNomComplet(j)} fusionné avec ${effNomComplet(cible)}.`);
+  }else{
+    // Suppression : ses noms sont ignorés aux prochains imports (sinon l'Excel recréerait la fiche)
+    effCles(j).forEach(k=>{ if(!effectif.ignores.includes(k))effectif.ignores.push(k); });
+    ['technique','citoyennete','infos'].forEach(asp=>{ if(aspectsData[asp])delete aspectsData[asp][j.id]; });
+    effSel=null;
+    afficherToast(`✓ ${effNomComplet(j)} supprimé de l'effectif.`);
+  }
+  effectif.joueurs=effectif.joueurs.filter(x=>x!==j);
+  delete physParEff[j.id]; delete testsParEff[j.id];
+  fermerSupprEff();
+  saveEffectifToGitHub(); saveNotesToGitHub();
+  if(!reconstruireCartes({selection:effSel}))renderEffectif();
+}
+
+/* ── Photo : envoyée dans le dossier photos du dépôt, nommée "NOM Prénom.jpg" ── */
+function effChoisirPhoto(input){
+  const file=input.files&&input.files[0]; input.value='';
+  if(!file||!peutEcrire())return;
+  const j=effJoueur(effSel); if(!j)return;
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=async()=>{
+    URL.revokeObjectURL(url);
+    const max=600, k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const cv=document.createElement('canvas'); cv.width=Math.round(img.naturalWidth*k); cv.height=Math.round(img.naturalHeight*k);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    const dataUrl=cv.toDataURL('image/jpeg',0.88);
+    photoLibrary[normName(effNomComplet(j))]=dataUrl;
+    reconstruireCartes({sansInfos:true,selection:j.id}); renderEffEntete(); renderEffListe();
+    try{
+      const path=`${githubCfg.photosPath}/${effNomComplet(j)}.jpg`;
+      const sha=await githubGetSha(path);
+      await githubPutFile(path,dataUrl.split(',')[1],`Photo — ${effNomComplet(j)}`,sha);
+      afficherToast('✓ Photo enregistrée.');
+    }catch(e){ ghStatus('err','❌ Envoi de la photo : '+e.message); afficherToast('⚠️ Photo non enregistrée sur GitHub (voir console).'); }
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); afficherToast('Image illisible.'); };
+  img.src=url;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('eff-del-overlay').classList.contains('show'))fermerSupprEff();
+  else if(document.getElementById('eff-new-overlay').classList.contains('show'))fermerNouveauJoueur();
+});
+
+/* ── Démarrage : notes + effectif, puis Excel (rattaché à l'effectif), puis finalisation ── */
+async function chargerDonneesInitiales(){
+  await Promise.all([loadNotesFromGitHub(),loadEffectifFromGitHub()]);
+  await loadLatestExcelFromGitHub();
+  finaliserEffectif();
+  loadScoutingFromGitHub();
+}
+
 /* ══ FILTRE STATUT ══ */
 // Statut d'un joueur (clé de PLAYER_STATUSES, ex: 'cdf'), ou '' s'il n'en a pas
-function statutDe(card){ return aspectsData.infos?.[playerAspectKey(card)]?.statut||''; }
+// Statut de contrat d'un joueur (clé de PLAYER_STATUSES), lu dans l'effectif — uniquement pour les
+// catégories avec contrat (Espoirs, PRO) ; les autres catégories ont une "tendance" à la place.
+function statutDe(card){
+  const j=joueurDeCarte(card);
+  if(j)return aContrat(j.categorie)?(j.statut||''):'';
+  return aspectsData.infos?.[playerAspectKey(card)]?.statut||'';
+}
 // true si le joueur doit être affiché avec le filtre statut actuel
 function passeFiltreStatut(card){
   if(statutFilter==='TOUS')return true;
   // Groupe de statuts choisi (ex : "groupe:CDF") → le joueur passe si son statut fait partie du groupe
+  if(statutFilter.startsWith('tendance:'))return tendanceDe(card)===statutFilter.slice(9); // 9 = longueur de "tendance:"
   if(statutFilter.startsWith('groupe:')){
     const groupe=statutFilter.slice(7); // 7 = longueur de "groupe:"
     return PLAYER_STATUSES[statutDe(card)]?.groupe===groupe;
@@ -1940,10 +2707,10 @@ function buildStatutFilterOptions(){
   sel.innerHTML='<option value="TOUS">TOUS</option>'
     +groupes.map(g=>`<option value="groupe:${escapeHtml(g)}">Tous les ${escapeHtml(g)}</option>`).join('')
     +Object.entries(PLAYER_STATUSES).map(([key,s])=>`<option value="${key}">${escapeHtml(s.label)}</option>`).join('')
-    +'<option value="">Sans statut</option>';
+    +'<option value="">Sans statut</option>'
+    +Object.entries(TENDANCES).map(([key,t])=>`<option value="tendance:${key}">Tendance : ${escapeHtml(t.label)}</option>`).join('');
   sel.value=statutFilter;
 }
-buildStatutFilterOptions();
 
 let INFO_FIELDS=[
   {key:'annee_naissance', label:'Année de naissance', type:'number', min:1990, max:2026, placeholder:'Ex: 2004'},
@@ -1964,7 +2731,7 @@ function ensurePlayerInfoEntry(key){
 
 // Redessine le formulaire de l'onglet Informations pour le joueur sélectionné. Ne fait rien si
 // on n'est pas sur cet onglet (pas de recalcul inutile, même principe que renderAspectPanel).
-function renderInfoPanel(card){
+function renderInfoPanelAncien(card){
   if(currentAspect!=='infos')return;
   const wrap=document.getElementById('info-fields');
   const titleEl=document.getElementById('info-editor-title');
@@ -2375,7 +3142,7 @@ function ouvrirFicheSuccession(id){
   const today=todayKey();
   const st=PLAYER_STATUSES[statutDe(card)];
   const photo=photoDataURLs[card.id];
-  const meta=[posLabel(card.pos),'N°'+card.jersey,card.club,countryName(card.country),card.poids?card.poids+' kg':'',card.taille?card.taille+' cm':''].filter(Boolean).map(escapeHtml).join(' · ');
+  const meta=[posteAffiche(card),'N°'+card.jersey,card.club,countryName(card.country),card.poids?card.poids+' kg':'',card.taille?card.taille+' cm':''].filter(Boolean).map(escapeHtml).join(' · ');
   const barre=(lbl,v,max,couleur)=>`<div class="spf-barre"><span class="lbl">${escapeHtml(lbl)}</span>
     <span class="fond"><span class="rempli" style="display:block;width:${v!=null?Math.max(0,Math.min(100,v/max*100)):0}%;background:${couleur}"></span></span>
     <span class="val">${v!=null?(max===5?v.toFixed(1):Math.round(v)):'—'}</span></div>`;
@@ -3379,16 +4146,12 @@ function renderAspectPlayerRow(){
   row.innerHTML='<span class="filter-label">JOUEUR :</span>'+ordre.map(i=>{
     const d=cards[i];
     const label=d.fullName||d.name||('Carte '+(i+1));
-    const statut=aspectsData.infos?.[playerAspectKey(d)]?.statut;
-    const statusInfo=statut?PLAYER_STATUSES[statut]:null;
+    const statusInfo=PLAYER_STATUSES[statutDe(d)]||TENDANCES[tendanceDe(d)]||null;
     const style=statusInfo?` style="color:${statusInfo.color}"`:'';
     return `<button class="aspect-player-pill${i===cur?' active':''}"${style} onclick="selectCard(${i})">${escapeHtml(label)}</button>`;
   }).join('')
-  // Boutons Ajouter / Supprimer, à droite de la liste (même rôle que ceux de l'onglet Physique)
-  +`<span class="apr-actions">
-      <button class="btn-add" onclick="ouvrirAjoutJoueur()">＋ Ajouter</button>
-      <button class="btn-del" onclick="askDelete()"${cards.length<=1?' disabled':''} title="Supprimer le joueur sélectionné">✕ Supprimer</button>
-    </span>`;
+  // Ajouter / modifier / supprimer un joueur : uniquement dans l'onglet Informations
+  +`<span class="apr-lien">Ajouter / modifier un joueur : onglet <a onclick="setMainTab('infos')">Informations →</a></span>`;
 }
 function syncSel(){
   document.querySelectorAll('.rc').forEach(el=>{const i=cards.findIndex(c=>c.id===parseInt(el.dataset.id));el.classList.toggle('selected',i===cur);});
@@ -4451,9 +5214,18 @@ function handleScoresWorkbook(arrayBuffer,opts={}){
   rows.forEach(row=>{
     const name=(get(row,'NOM','NAME')||'').toUpperCase();
     if(!name)return;
-    if(!playerMap[name]){playerMap[name]={rows:[],meta:null};}
+    if(!playerMap[name]){playerMap[name]={rows:[],meta:null,brut:get(row,'NOM','NAME')};}
     playerMap[name].rows.push(row);playerMap[name].meta=row;
   });
+  // Effectif disponible : les lignes sont RATTACHÉES aux joueurs de l'effectif (voir rattacherExcelEffectif).
+  // Effectif indisponible (fichier illisible) : ancien fonctionnement, la liste vient de l'Excel.
+  let nbJoueurs,bilanTxt='';
+  if(!effectifBloque){
+    const r=rattacherExcelEffectif(playerMap,opts);
+    nbJoueurs=r.nb; bilanTxt=r.txt;
+    if(!r.total){status.className='import-status err';status.textContent='❌ Aucune ligne valide.';return;}
+    reconstruireCartes();
+  }else{
   const newCards=Object.entries(playerMap).map(([name,{rows:prows,meta}])=>{
     const paysRaw=norm(get(meta,'PAYS','COUNTRY','NATION'));
     const country=COUNTRY_CODES[paysRaw]||'fr';
@@ -4493,26 +5265,113 @@ function handleScoresWorkbook(arrayBuffer,opts={}){
   cards=newCards;cur=0;photoDataURLs={};
   relinkPhotosFromLibrary(); // réapplique automatiquement les photos déjà connues (import local ou GitHub précédent), même après ce réimport Excel
   rebuildGrid();
+  nbJoueurs=newCards.length;
+  }
   if(githubCfg.token) loadPhotosFromGitHub(); // si GitHub est connecté, rafraîchit aussi les photos depuis le dépôt (nouvelles photos éventuelles)
   const withPhoto=cards.filter(c=>photoDataURLs[c.id]).length;
   status.className='import-status ok';
-  status.textContent=`✓ ${newCards.length} joueur${newCards.length>1?'s':''} importé${newCards.length>1?'s':''} · ${rows.length} lignes`+
-    (withPhoto?` · 📷 ${withPhoto}/${newCards.length} photos reliées`:'')+
+  status.textContent=`✓ ${nbJoueurs} joueur${nbJoueurs>1?'s':''} relié${nbJoueurs>1?'s':''} · ${rows.length} lignes`+bilanTxt+
+    (withPhoto?` · 📷 ${withPhoto}/${cards.length} photos reliées`:'')+
     (opts.fromGitHub?' · (chargé depuis GitHub)':'');
   // Mémorise quel fichier est affiché à l'écran : soit le fichier GitHub précis qu'on vient de
   // charger (choisi dans le menu déroulant ou rechargé automatiquement à l'ouverture), soit —
   // pour un import manuel qui va être envoyé sur GitHub juste en dessous — son futur emplacement
   // dans historique/, nommé d'après la date de ses données.
-  const newDataDate=computeMaxDataDate(newCards);
+  const newDataDate=computeMaxDataDate(cards);
   currentScorePath=(opts.fromGitHub&&opts.sourcePath)?opts.sourcePath:`${githubCfg.scorePath}/historique/${historiqueFileName(newDataDate)}.xlsx`;
   if(opts.fromGitHub&&opts.sourcePath&&githubCfg.token){
     refreshScoreDropdown(opts.sourcePath); // garde le menu déroulant synchronisé avec ce qui est affiché
   }
   if(opts.persist!==false&&githubCfg.token){
-    const message=`Import Feuille 1 — ${newCards.length} joueurs, ${rows.length} lignes`;
+    const message=`Import Feuille 1 — ${nbJoueurs} joueurs, ${rows.length} lignes`;
     overwriteExactFileOnGitHub(currentScorePath,arrayBuffer,message)
       .then(()=>refreshScoreDropdown(currentScorePath));
   }
+}
+
+
+/* Rattache les lignes d'un Excel Feuille 1 aux joueurs de l'effectif :
+   1er passage : noms exacts / anciens noms connus / nom inclus dans l'autre ;
+   2e passage : fautes de frappe (en excluant les joueurs déjà reconnus exactement) ;
+   nom toujours inconnu → fiche créée (import manuel ou dernier fichier), sinon ignoré.
+   Un nom reconnu malgré une différence est mémorisé : la fois suivante il est reconnu directement.
+   Met à jour poids/taille si l'Excel a une mesure plus récente que la fiche. */
+function rattacherExcelEffectif(playerMap,opts){
+  const creer=opts.persist!==false||!!opts.latest; // pas de création en consultant un ancien fichier
+  const noms=Object.keys(playerMap);
+  const lien={}, exacts=new Set(), bilan={crees:[],fautes:[],inconnus:[],ignores:[]};
+  let effChange=false;
+  noms.forEach(n=>{
+    const r=trouverJoueur(n,{fautes:false});
+    if(r&&r.ignore){ lien[n]=null; bilan.ignores.push(n); return; }
+    if(r&&r.j){ lien[n]=r.j; if(r.mode==='exact')exacts.add(r.j.id); else if(effAjouterAlias(r.j,n))effChange=true; }
+  });
+  noms.forEach(n=>{
+    if(n in lien)return;
+    const r=trouverJoueur(n,{fautes:true,exclus:exacts});
+    if(r&&r.j){ lien[n]=r.j; bilan.fautes.push(`${playerMap[n].brut||n} → ${effNomComplet(r.j)}`); if(effAjouterAlias(r.j,n))effChange=true; return; }
+    if(creer){
+      const meta=playerMap[n].meta, legacy=(aspectsData.infos||{})[normName(playerMap[n].brut||n)]||{};
+      const {nom,prenom}=separerNomPrenom(playerMap[n].brut||n);
+      const j={id:effNouvelId(),nom,prenom,annee:parseInt(legacy.annee_naissance)||null,
+        poste:devinerPoste(get(meta,'POSTE','POSITION')),poste2:'',taille:null,poids:null,mesureDate:'',
+        maillot:parseInt(get(meta,'MAILLOT','JERSEY','N°','NUM'))||null,club:normaliserClub(get(meta,'CLUB')),
+        pays:COUNTRY_CODES[norm(get(meta,'PAYS','COUNTRY','NATION'))]||'fr',
+        categorie:'',statut:legacy.statut||'',tendance:'',finContrat:'',aliases:[cleNom(n)],cree:todayKey(),origine:'excel'};
+      effAjouterAlias(j,effNomComplet(j));
+      effectif.joueurs.push(j); lien[n]=j; bilan.crees.push(effNomComplet(j)); effChange=true;
+    }else{ lien[n]=null; bilan.inconnus.push(playerMap[n].brut||n); }
+  });
+  // Scores physiques par joueur (plusieurs orthographes d'un même joueur → lignes regroupées)
+  physParEff={};
+  const lignes={};
+  noms.forEach(n=>{ const j=lien[n]; if(j)(lignes[j.id]=lignes[j.id]||[]).push(...playerMap[n].rows); });
+  Object.entries(lignes).forEach(([id,prows])=>{
+    const meta=prows[prows.length-1];
+    const history=prows.map(row=>({date:extractDateKey(row),
+        score:numCl(row,'SCORE','SCORE GLOBAL','GLOBAL'),
+        s1:numCl(row,'SCORE1','S1','SCORE 1'),s2:numCl(row,'SCORE2','S2','SCORE 2'),
+        s3:numCl(row,'SCORE3','S3','SCORE 3'),s4:numCl(row,'SCORE4','S4','SCORE 4'),s5:numCl(row,'SCORE5','S5','SCORE 5','ENERGIE','ENERGETIQUE')}))
+      .filter(p=>p.date).sort((a,b)=>parseDate(a.date).localeCompare(parseDate(b.date)));
+    const latest=history.length?history[history.length-1]:null;
+    physParEff[id]={history,
+      score:latest?latest.score:numCl(meta,'SCORE','SCORE GLOBAL'),
+      s1:latest?latest.s1:numCl(meta,'SCORE1','S1'), s2:latest?latest.s2:numCl(meta,'SCORE2','S2'),
+      s3:latest?latest.s3:numCl(meta,'SCORE3','S3'), s4:latest?latest.s4:numCl(meta,'SCORE4','S4','ENERGIE'),
+      s5:latest?latest.s5:numCl(meta,'SCORE5','S5'),
+      l1:(get(meta,'LABEL1','L1','LABEL 1')||'VITESSE').toUpperCase().substring(0,11),
+      l2:(get(meta,'LABEL2','L2','LABEL 2')||'PUISSANCE').toUpperCase().substring(0,11),
+      l3:(get(meta,'LABEL3','L3','LABEL 3')||'FORCE ABS.').toUpperCase().substring(0,11),
+      l4:(get(meta,'LABEL4','L4','LABEL 4')||'F. RELATIVE').toUpperCase().substring(0,11),
+      l5:(get(meta,'LABEL5','L5','LABEL 5')||'ÉNERGÉTIQUE').toUpperCase().substring(0,11)};
+    // Poids / taille : la mesure la plus récente de l'Excel, si elle est plus récente que celle de la fiche
+    if(creer){
+      const j=effJoueur(id);
+      const avec=prows.filter(r=>parseInt(get(r,'POIDS','WEIGHT'))||parseInt(get(r,'TAILLE','HEIGHT')));
+      if(j&&avec.length){
+        const r=avec.reduce((a,b)=>effDateMesure(b)>=effDateMesure(a)?b:a), d=effDateMesure(r);
+        if(!j.mesureDate||(d&&d>j.mesureDate)){
+          const pds=parseInt(get(r,'POIDS','WEIGHT'))||null, tai=parseInt(get(r,'TAILLE','HEIGHT'))||null;
+          if(pds&&pds!==j.poids){j.poids=pds;effChange=true;}
+          if(tai&&tai!==j.taille){j.taille=tai;effChange=true;}
+          if(d&&d!==j.mesureDate){j.mesureDate=d;effChange=true;}
+        }
+      }
+    }
+  });
+  if(effChange)saveEffectifToGitHub();
+  // Bilan (barre d'état + console + message si quelque chose mérite d'être vérifié)
+  const parts=[];
+  if(bilan.crees.length&&effectifEtat!=='nouveau')parts.push(`${bilan.crees.length} fiche${bilan.crees.length>1?'s':''} créée${bilan.crees.length>1?'s':''}`);
+  if(bilan.fautes.length)parts.push(`${bilan.fautes.length} relié${bilan.fautes.length>1?'s':''} malgré une faute`);
+  if(bilan.inconnus.length)parts.push(`${bilan.inconnus.length} nom${bilan.inconnus.length>1?'s':''} inconnu${bilan.inconnus.length>1?'s':''}`);
+  if(bilan.ignores.length)parts.push(`${bilan.ignores.length} ignoré${bilan.ignores.length>1?'s':''}`);
+  if(bilan.crees.length)console.log('[Effectif] Fiches créées depuis l\'Excel :\n  '+bilan.crees.join('\n  '));
+  if(bilan.fautes.length)console.log('[Effectif] Noms reliés malgré une différence d\'orthographe :\n  '+bilan.fautes.join('\n  '));
+  if(bilan.inconnus.length)console.log('[Effectif] Noms inconnus (non créés, fichier consulté) :\n  '+bilan.inconnus.join('\n  '));
+  if(effectifEtat!=='nouveau'&&(bilan.crees.length||bilan.fautes.length)&&(opts.persist!==false))
+    afficherToast(`Excel : ${parts.join(' · ')} — détail dans l'onglet Informations / console (F12).`);
+  return {nb:Object.keys(lignes).length,total:noms.length,txt:parts.length?' · '+parts.join(' · '):''};
 }
 
 function importScores(input){
@@ -4545,7 +5404,7 @@ function handleTestsWorkbook(arrayBuffer,opts={}){
   {
     const testsByPlayer={};
     rows.forEach(row=>{
-      const name=(get(row,'NOM','NAME')||'').toUpperCase().substring(0,14);
+      const name=(get(row,'NOM','NAME')||'').toUpperCase();
       if(!name)return;
       if(!testsByPlayer[name])testsByPlayer[name]={};
       const rubRaw=norm(get(row,'REF_RUB','RUB','RUBRIQUE'));
@@ -4571,9 +5430,19 @@ function handleTestsWorkbook(arrayBuffer,opts={}){
       testsByPlayer[name][rub][testKey]={val:rval,perf:rperf};
     });
     let matched=0,skipped=0;
+    // 1) Rattachement à l'effectif (nom exact, anciens noms, fautes de frappe) ;
+    // 2) à défaut, ancien filet de sécurité (nom abrégé "BARAVILA.I" → nom de famille).
+    if(!effectifBloque){
+      testsParEff={};
+      Object.keys(testsByPlayer).forEach(n=>{
+        const r=trouverJoueur(n,{fautes:true});
+        if(r&&r.j&&!testsParEff[r.j.id])testsParEff[r.j.id]=testsByPlayer[n];
+      });
+    }
     // Normalise un nom pour comparaison : retire accents, met en majuscules, trim
     const normName=s=>s.toUpperCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,'');
     cards.forEach(card=>{
+      if(card.effId&&testsParEff[card.effId]){ card.testRubriques=testsParEff[card.effId]; matched++; return; }
       // 1) Correspondance exacte (nom complet)
       if(testsByPlayer[card.name]){
         card.testRubriques=testsByPlayer[card.name];matched++;return;
@@ -4587,8 +5456,8 @@ function handleTestsWorkbook(arrayBuffer,opts={}){
         const cNorm=normName(card.name);
         return kBase===lNorm || cNorm.startsWith(kBase) || kBase.startsWith(lNorm) || lNorm.startsWith(kBase);
       });
-      if(matchKey){card.testRubriques=testsByPlayer[matchKey];matched++;}
-      else skipped++;
+      if(matchKey){card.testRubriques=testsByPlayer[matchKey];if(card.effId)testsParEff[card.effId]=card.testRubriques;matched++;}
+      else{ card.testRubriques={}; skipped++; }
     });
     if(cards[cur])updateCharts(cards[cur]);
     status.className='import-status ok';
@@ -4996,9 +5865,7 @@ async function validerConnexionGitHub(){
 function demarrerSessionGitHub(token,ecriture){
   githubCfg.token=token;
   appliquerModeAcces(ecriture);
-  loadLatestExcelFromGitHub();
-  loadNotesFromGitHub();
-  loadScoutingFromGitHub();
+  chargerDonneesInitiales(); // notes + effectif, puis Excel rattaché à l'effectif, puis scouting
 }
 async function demarrerConnexionGitHub(){
   const t=lireTokenStocke();
@@ -5209,7 +6076,7 @@ async function loadLatestExcelFromGitHub(){
   ghStatus('','Recherche du fichier de scores le plus récent sur GitHub…');
   const scorePath=await findMostRecentScoreFile();
   const testPath=`${githubCfg.testPath}/latest.xlsx`;
-  const foundScores=scorePath?await loadExcelFileFromGitHub(scorePath,ab=>handleScoresWorkbook(ab,{persist:false,fromGitHub:true,sourcePath:scorePath})):false;
+  const foundScores=scorePath?await loadExcelFileFromGitHub(scorePath,ab=>handleScoresWorkbook(ab,{persist:false,fromGitHub:true,sourcePath:scorePath,latest:true})):false;
   const foundTests=await loadExcelFileFromGitHub(testPath,ab=>handleTestsWorkbook(ab,{persist:false,fromGitHub:true,sourcePath:testPath}));
   if(!foundScores){
     ghStatus('','Aucun fichier de scores encore enregistré sur GitHub — en attente d\'un premier import.');
@@ -5506,11 +6373,12 @@ function ficheCellNote(n){
 function buildFichePage1(card){
   const nom=escapeHtml(card.fullName||card.name);
   const infos=(aspectsData.infos||{})[playerAspectKey(card)]||{};
-  const st=PLAYER_STATUSES[statutDe(card)];
+  const st=PLAYER_STATUSES[statutDe(card)]||TENDANCES[tendanceDe(card)];
   const photo=photoDataURLs[card.id];
+  const jEff=joueurDeCarte(card);
 
   // En-tête
-  const meta=[posLabel(card.pos),'N°'+card.jersey,card.club,countryName(card.country),
+  const meta=[posteAffiche(card),'N°'+card.jersey,card.club,countryName(card.country),
     card.poids?card.poids+' kg':'',card.taille?card.taille+' cm':''].filter(Boolean).map(escapeHtml).join(' · ');
   let html=`<div class="fiche-head">
     ${photo?`<img class="fiche-photo" src="${photo}">`:''}
@@ -5522,11 +6390,17 @@ function buildFichePage1(card){
     <div class="fiche-date">Fiche éditée le<br>${formatCritDate(todayKey())}</div>
   </div>`;
 
-  // Informations (tous les champs de INFO_FIELDS sauf le statut, déjà dans l'en-tête)
-  const champs=INFO_FIELDS.filter(f=>f.key!=='statut');
-  if(champs.length){
+  // Informations : fiche de l'effectif (onglet Informations) + infos complémentaires
+  const lignesInfo=[];
+  if(jEff){
+    lignesInfo.push(['Année de naissance',jEff.annee||'—'],['Poste secondaire',jEff.poste2?labelPoste(jEff.poste2):'—'],['Catégorie',libelleCategorie(jEff.categorie)||'—']);
+    if(aContrat(jEff.categorie))lignesInfo.push(['Fin de contrat',jEff.finContrat?formatCritDate(jEff.finContrat):'—']);
+    else lignesInfo.push(['Tendance',TENDANCES[jEff.tendance]?.label||'—']);
+  }
+  INFO_FIELDS.filter(f=>f.key!=='statut'&&!(jEff&&f.key==='annee_naissance')).forEach(f=>lignesInfo.push([f.label,infos[f.key]||'—']));
+  if(lignesInfo.length){
     html+=`<div class="fiche-sec"><div class="fiche-sec-title">Informations</div><div class="fiche-infos">`
-      +champs.map(f=>`<div class="fiche-info"><b>${escapeHtml(f.label)} :</b> ${escapeHtml(infos[f.key]||'—')}</div>`).join('')
+      +lignesInfo.map(([l,v])=>`<div class="fiche-info"><b>${escapeHtml(l)} :</b> ${escapeHtml(String(v))}</div>`).join('')
       +`</div></div>`;
   }
 
@@ -6130,6 +7004,10 @@ function exportFicheScouting(id){
   window.addEventListener('afterprint',nettoyer);
   setTimeout(()=>window.print(),300); // laisse le temps à la photo de s'afficher
 }
+
+
+buildStatutFilterOptions(); // (après TENDANCES) menu "Statut" de la barre de filtres
+setMainTab('infos');        // l'onglet Informations est le premier et s'ouvre par défaut
 
 /* ══ AUTO-CONNEXION GITHUB — 100% en arrière-plan, sans interface (config en dur ci-dessus) ══
    Recharge automatiquement le dernier Excel envoyé (Feuille 1 + Feuille 2), relie les photos,
