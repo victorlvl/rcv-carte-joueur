@@ -336,6 +336,9 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-mf-feuille{flex:2 1 230px;}
 .ms-mf-court{flex:0 1 90px;}
 .ms-mf input,.ms-mf select{border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:'Barlow',sans-serif;font-size:.78rem;color:var(--text-main);background:#fff;text-transform:none;letter-spacing:0;font-weight:400;min-width:0;}
+.ms-cond{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;border-top:1px dashed var(--border);padding-top:8px;}
+.ms-cond-titre{flex:1 1 100%;font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--accent-light);}
+.ms-cond .ms-mf{flex:1 1 120px;}
 .ms-match-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1 1 100%;}
 .ms-match-etat{font-size:.7rem;color:var(--text-dim);}
 .ms-match-etat.modif{color:#a8661a;font-weight:600;}
@@ -346,8 +349,40 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-select-table input.ms-min:focus{outline:none;border-color:var(--accent-light);}
 .ms-combo-pris{float:right;font-size:.62rem;color:#a8661a;background:#fdf0e0;border-radius:8px;padding:0 6px;margin-left:6px;}
 .ms-combo-option .ms-combo-poste{color:var(--text-dim);font-size:.66rem;margin-left:6px;}
+.drill-box.fj-box{width:min(900px,96vw);max-height:92vh;overflow-y:auto;}
+.fj-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;}
+.fj-head .drill-close{border:none;background:none;font-size:1.1rem;color:var(--text-dim);cursor:pointer;}
+.fj-type{flex:1 1 210px !important;}
+.fj-score{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;color:var(--navy);margin-right:10px;}
+.fj-resume{font-size:.74rem;color:var(--text-sub);}
+.fj-resume b{color:var(--navy);}
+.fj-frise{position:relative;height:34px;margin:6px 8px 12px;border-bottom:2px solid var(--border);}
+.fj-frise .fj-mi{position:absolute;bottom:-16px;transform:translateX(-50%);font-size:.58rem;color:var(--text-dim);}
+.fj-frise .fj-mi::before{content:'';position:absolute;left:50%;top:-6px;height:6px;border-left:1px solid var(--border);}
+.fj-frise .fj-pt{position:absolute;bottom:4px;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,29,69,.2);cursor:default;}
+.fj-pt{background:var(--fjc,#8898bb);}
+.fj-pt.carre{border-radius:2px;width:10px;height:14px;}
+.fj-pt.petit{width:10px;height:10px;bottom:6px;}
+.fj-form{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;background:var(--off-white);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;}
+.fj-form .ms-mf{flex:1 1 150px;}
+.fj-court{flex:0 1 90px !important;}
+.fj-champs{display:contents;}
+.fj-liste{display:flex;flex-direction:column;gap:4px;}
+.fj-ev{display:flex;align-items:center;gap:10px;border:1px solid var(--light-gray);border-left:4px solid #8898bb;border-radius:6px;padding:5px 10px;font-size:.78rem;}
+.fj-ev{border-left-color:var(--fjc,#8898bb);}
+.fj-ev .fj-com{display:block;color:var(--text-sub);font-size:.72rem;font-style:italic;margin-top:1px;}
+.fj-ev .fj-m{font-family:'Barlow Condensed',sans-serif;font-weight:800;color:var(--navy);min-width:34px;}
+.fj-ev .fj-t{flex:1;}
+.fj-ev .fj-d{color:var(--text-dim);font-size:.72rem;}
+.fj-ev button{border:none;background:none;color:var(--text-dim);cursor:pointer;font-size:.85rem;}
+.fj-ev button:hover{color:var(--red);}
+.fj-vide{font-size:.74rem;color:var(--text-dim);padding:6px 2px;}
+.fj-temps{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);}
 .ms-stats{margin-top:16px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--white);}
 .ms-stats summary{cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--navy);padding:4px 0;}
+.ms-stats-scroll{overflow-x:auto;}
+.ms-stats td:first-child{white-space:nowrap;}
+.ms-stats-aide{font-size:.64rem;color:var(--text-dim);margin-top:6px;}
 .ms-stats table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.76rem;}
 .ms-stats th{background:var(--navy);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.58rem;letter-spacing:1.2px;text-transform:uppercase;padding:6px 8px;text-align:center;}
 .ms-stats th:first-child,.ms-stats td:first-child{text-align:left;}
@@ -727,6 +762,12 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 .ef-fin{margin-left:auto;font-size:.56rem;font-weight:700;padding:2px 6px;border-radius:8px;white-space:nowrap;}
 .ef-fin.warn{background:#fdf0e0;color:#a8661a;}
 .ef-fin.exp{background:#fbe3e3;color:var(--red);}
+.ef-fin.mou{background:#0F1D45;color:#f1d27a;margin-left:auto;}
+.ef-fin.mou + .ef-fin{margin-left:4px;}
+.ef-pill.mou{background:#c8a840;color:#0F1D45;}
+.ef-coche{display:flex;align-items:center;gap:8px;align-self:end;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem;color:var(--text-main);font-weight:700;}
+.ef-coche input{width:16px;height:16px;accent-color:var(--navy);margin:0;}
+.ef-coche small{display:block;font-weight:400;font-size:.64rem;color:var(--text-dim);}
 .ef-fin.verif{background:#eef2fb;color:var(--accent-light);}
 .ef-vide{font-size:.75rem;color:var(--text-dim);padding:14px 4px;text-align:center;}
 .ef-ign{font-size:.7rem;color:var(--text-sub);margin-top:4px;}
@@ -979,7 +1020,7 @@ body.lecture-seule .sc-ecr{display:none !important;}
   <button class="main-tab" data-aspect="infos" onclick="setMainTab('infos')">INFORMATIONS</button>
   <button class="main-tab active" data-aspect="physique" onclick="setMainTab('physique')">PHYSIQUE</button>
   <button class="main-tab" data-aspect="technique" onclick="setMainTab('technique')">COMPÉTENCES RUGBY</button>
-  <button class="main-tab" data-aspect="citoyennete" onclick="setMainTab('citoyennete')">EXTRA-SCOLAIRE</button>
+  <button class="main-tab" data-aspect="citoyennete" onclick="setMainTab('citoyennete')">SCOLARITÉ / EXTRA-RUGBY</button>
   <button class="main-tab" data-aspect="comparaison" onclick="setMainTab('comparaison')">COMPARAISON</button>
   <button class="main-tab" data-aspect="classement" onclick="setMainTab('classement')">CLASSEMENT</button>
   <button class="main-tab" data-aspect="compo" onclick="setMainTab('compo')">FEUILLE DE MATCH</button>
@@ -1258,9 +1299,11 @@ body.lecture-seule .sc-ecr{display:none !important;}
     <label class="ms-mf">Compétition<input type="text" id="ms-match-comp" maxlength="60" placeholder="Championnat, journée…" oninput="msModifie()"></label>
     <label class="ms-mf">Lieu<select id="ms-match-lieu" onchange="msModifie()"><option value="dom">Domicile</option><option value="ext">Extérieur</option></select></label>
     <label class="ms-mf ms-mf-court">Score<input type="text" id="ms-match-score" maxlength="15" placeholder="ex. 24-17" oninput="msModifie()"></label>
+    <div class="ms-cond" id="ms-cond"></div>
     <div class="ms-match-actions">
       <button class="c-ok sc-ecr" onclick="enregistrerFeuilleMatch()">💾 Enregistrer la feuille</button>
       <button class="sc-btn dang sc-ecr" id="ms-match-suppr" onclick="supprimerFeuilleMatch()">Supprimer</button>
+      <button class="sc-btn prim" onclick="ouvrirFaitsDeJeu()" title="Essais, pénalités, drops, cartons, fautes, changements">⚡ Faits de jeu <span id="fj-compte"></span></button>
       <span class="ms-match-etat" id="ms-match-etat"></span>
     </div>
   </div>
@@ -1466,6 +1509,32 @@ body.lecture-seule .sc-ecr{display:none !important;}
   </div>
 </div>
 <div class="gh-toast" id="gh-toast"></div>
+
+<!-- FEUILLE DE MATCH : fenêtre des faits de jeu -->
+<div class="drill-overlay" id="fj-overlay">
+  <div class="drill-box fj-box">
+    <div class="fj-head">
+      <div class="sc-sec-title" style="margin:0;" id="fj-titre">Faits de jeu</div>
+      <button class="drill-close" onclick="fermerFaitsDeJeu()" title="Fermer">✕</button>
+    </div>
+    <div class="fj-resume" id="fj-resume"></div>
+    <div class="fj-frise" id="fj-frise"></div>
+    <div class="fj-form sc-ecr">
+      <label class="ms-mf fj-court">Minute<input type="number" id="fj-min" min="0" max="120" placeholder="ex. 23"></label>
+      <label class="ms-mf fj-type">Fait de jeu<select id="fj-type" onchange="renderFormFaitDeJeu()"></select></label>
+      <div class="fj-champs" id="fj-champs"></div>
+      <button class="c-ok" onclick="ajouterFaitDeJeu()">＋ Ajouter</button>
+    </div>
+    <div class="fj-liste" id="fj-liste"></div>
+    <div class="fj-temps sc-ecr">
+      <label class="ms-mf fj-court">Durée du match (min)<input type="number" id="fj-duree" min="1" max="120" value="80" oninput="msModifie();renderFaitsDeJeu()"></label>
+      <button class="sc-btn" onclick="calculerTempsDeJeu()" title="Titulaires : de 0 à leur sortie ; remplaçants : de leur entrée à la fin (ou à leur sortie). Carton rouge = sortie définitive ; carton jaune = 10 min en moins.">⏱ Calculer le temps de jeu</button>
+      <button class="sc-btn" onclick="reporterScoreFaitsDeJeu()" title="Copie le score calculé dans le champ Score de la feuille">↧ Reporter le score</button>
+      <span style="flex:1"></span>
+      <button class="c-ok" onclick="enregistrerFeuilleMatch()">💾 Enregistrer la feuille</button>
+    </div>
+  </div>
+</div>
 
 <!-- SCOUTING : fiche d'identité d'un joueur suivi -->
 <div class="drill-overlay" id="sc-joueur-overlay">
@@ -2216,9 +2285,16 @@ function labelPoste(code){
   return d?d.label:posLabel(code)+' (à préciser)';
 }
 function labelPosteCourt(code){ return code?labelPoste(code).replace(/ \(\d+\)$/,'').replace(' (à préciser)',''):''; }
+// Catégories avec contrat (date de fin de contrat) : Espoirs et PRO (et "sans catégorie", ancien fonctionnement)
 function aContrat(cat){ return !cat||CATEGORIES_CONTRAT.some(c=>normName(c)===normName(cat)); }
+// Statut de contrat (CDF, Suivi…) : seulement pour les Espoirs (et "sans catégorie") — pas pour les PRO
+function aStatutContrat(cat){ return !cat||normName(cat)==='ESPOIRS'; }
+// Case "Mouchiousse" : Espoirs qui jouent / s'entraînent avec les PRO
+function estEspoir(cat){ return normName(cat||'')==='ESPOIRS'; }
+function estMouchiousse(j){ return !!(j&&j.mouchiousse&&estEspoir(j.categorie)); }
 function joueurDeCarte(card){ return card&&card.effId?effJoueur(card.effId):null; }
 function posteAffiche(card){ const j=joueurDeCarte(card); return j&&j.poste?labelPoste(j.poste):posLabel(card.pos); }
+function mouchiousseDe(card){ return estMouchiousse(joueurDeCarte(card)); }
 function tendanceDe(card){ const j=joueurDeCarte(card); return j&&!aContrat(j.categorie)?(j.tendance||''):''; }
 
 /* ── Noms : découpage en mots comparables + rapprochement tolérant ── */
@@ -2453,10 +2529,11 @@ function remplirFiltresEff(){
     +autres.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')+'<option value="__aucune">Sans catégorie</option>');
   garder(fs,'<option value="">Tous statuts / tendances</option><optgroup label="Statut de contrat">'
     +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="s:${k}">${escapeHtml(s.label)}</option>`).join('')
-    +'</optgroup><optgroup label="Tendance">'+Object.entries(TENDANCES).map(([k,t])=>`<option value="t:${k}">${escapeHtml(t.label)}</option>`).join('')+'</optgroup>');
+    +'</optgroup><option value="mouchiousse">Mouchiousse (Espoirs avec les PRO)</option><optgroup label="Tendance">'+Object.entries(TENDANCES).map(([k,t])=>`<option value="t:${k}">${escapeHtml(t.label)}</option>`).join('')+'</optgroup>');
 }
 function effCouleur(j){
-  if(aContrat(j.categorie))return PLAYER_STATUSES[j.statut]?.color||'var(--text-dim)';
+  if(aStatutContrat(j.categorie))return PLAYER_STATUSES[j.statut]?.color||'var(--text-dim)';
+  if(aContrat(j.categorie))return 'var(--navy)'; // PRO
   return TENDANCES[j.tendance]?.color||'var(--text-dim)';
 }
 // Alerte fin de contrat : expiré, ou dans moins de 6 mois
@@ -2476,7 +2553,8 @@ function renderEffListe(){
     if(q&&!normName(effNomComplet(j)).includes(q))return false;
     if(fp&&familleDe(j.poste)!==fp&&!(fp==='FLANKER'&&familleDe(j.poste)==='N°8'))return false;
     if(fc==='__aucune'?!!j.categorie:(fc&&normName(j.categorie)!==normName(fc)))return false;
-    if(fs.startsWith('s:')&&!(aContrat(j.categorie)&&j.statut===fs.slice(2)))return false;
+    if(fs.startsWith('s:')&&!(aStatutContrat(j.categorie)&&j.statut===fs.slice(2)))return false;
+    if(fs==='mouchiousse'&&!estMouchiousse(j))return false;
     if(fs.startsWith('t:')&&!(!aContrat(j.categorie)&&j.tendance===fs.slice(2)))return false;
     return true;
   }).sort((a,b)=>effNomComplet(a).localeCompare(effNomComplet(b),'fr',{sensitivity:'base'}));
@@ -2487,7 +2565,7 @@ function renderEffListe(){
     const sub=[[labelPosteCourt(j.poste),labelPosteCourt(j.poste2)].filter(Boolean).join(' / '),libelleCategorie(j.categorie)].filter(Boolean).map(escapeHtml).join(' · ');
     return `<div class="ef-item${j.id===effSel?' sel':''}" style="--c:${effCouleur(j)}" onclick="choisirEffJoueur('${j.id}')">
       <div class="ef-it-txt"><div class="ef-it-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div><div class="ef-it-sub">${sub||'&nbsp;'}</div></div>
-      ${j.aVerifier?'<span class="ef-fin verif">À vérifier</span>':a?`<span class="ef-fin ${a.cls}">${a.txt}</span>`:''}
+      ${estMouchiousse(j)?'<span class="ef-fin mou">Mouchiousse</span>':''}${j.aVerifier?'<span class="ef-fin verif">À vérifier</span>':a?`<span class="ef-fin ${a.cls}">${a.txt}</span>`:''}
     </div>`;
   }).join('')||'<div class="ef-vide">Aucun joueur ne correspond.</div>';
   renderEffIgnores();
@@ -2520,9 +2598,13 @@ function blocCategorieHTML(j,pref){
   const h=`<label class="ef-f">Catégorie<select${dis} onchange="${pref}('categorie',this.value)">${optionsCategories(j.categorie,'— Choisir —')}</select></label>`;
   if(aContrat(j.categorie)){
     const a=effAlerteContrat(j);
-    return h+`<label class="ef-f">Statut de contrat<select${dis} onchange="${pref}('statut',this.value)"><option value="">— Aucun —</option>`
-      +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="${k}"${j.statut===k?' selected':''}>${escapeHtml(s.label)}</option>`).join('')+`</select></label>
-      <label class="ef-f">Fin de contrat<input type="date" value="${escapeHtml(j.finContrat||'')}"${dis} onchange="${pref}('finContrat',this.value)">${a?`<span class="ef-hint warn">⚠ ${a.cls==='exp'?'Contrat expiré':'Expire dans moins de 6 mois'}</span>`:''}</label>`;
+    const statut=aStatutContrat(j.categorie)
+      ?`<label class="ef-f">Statut de contrat<select${dis} onchange="${pref}('statut',this.value)"><option value="">— Aucun —</option>`
+        +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="${k}"${j.statut===k?' selected':''}>${escapeHtml(s.label)}</option>`).join('')+`</select></label>`:'';
+    const fin=`<label class="ef-f">Fin de contrat<input type="date" value="${escapeHtml(j.finContrat||'')}"${dis} onchange="${pref}('finContrat',this.value)">${a?`<span class="ef-hint warn">⚠ ${a.cls==='exp'?'Contrat expiré':'Expire dans moins de 6 mois'}</span>`:''}</label>`;
+    const mou=estEspoir(j.categorie)
+      ?`<label class="ef-coche"><input type="checkbox"${j.mouchiousse?' checked':''}${dis} onchange="${pref}('mouchiousse',this.checked)"><span>Mouchiousse<small>Joue / s'entraîne avec les PRO</small></span></label>`:'';
+    return h+statut+fin+mou;
   }
   return h+`<label class="ef-f">Tendance<select${dis} onchange="${pref}('tendance',this.value)"><option value="">— Aucune —</option>`
     +Object.entries(TENDANCES).map(([k,t])=>`<option value="${k}"${j.tendance===k?' selected':''}>${escapeHtml(t.label)}</option>`).join('')+`</select>
@@ -2532,14 +2614,14 @@ function renderEffEntete(){
   const z=document.getElementById('ef-entete'); const j=effJoueur(effSel); if(!z||!j)return;
   const card=cards.find(c=>c.effId===j.id), photo=card&&photoDataURLs[card.id];
   const age=j.annee?(new Date().getFullYear()-j.annee)+' ans':'';
-  const st=aContrat(j.categorie)?PLAYER_STATUSES[j.statut]:null, td=!aContrat(j.categorie)?TENDANCES[j.tendance]:null;
+  const st=aStatutContrat(j.categorie)?PLAYER_STATUSES[j.statut]:null, td=!aContrat(j.categorie)?TENDANCES[j.tendance]:null;
   const a=effAlerteContrat(j);
   z.innerHTML=`<div class="ef-ph">${photo?`<img src="${photo}" alt="">`:escapeHtml(((j.nom||'?')[0]+((j.prenom||'')[0]||'')).toUpperCase())}</div>
     <div class="ef-head-txt">
       <div class="ef-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div>
       <div class="ef-meta">${[labelPoste(j.poste)||'Poste non renseigné',j.poste2?'2nd : '+labelPoste(j.poste2):''].filter(Boolean).map(escapeHtml).join(' · ')}</div>
       <div class="ef-meta">${[libelleCategorie(j.categorie),age,j.taille?j.taille+' cm':'',j.poids?j.poids+' kg':''].filter(Boolean).map(escapeHtml).join(' · ')||'&nbsp;'}</div>
-      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
+      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${estMouchiousse(j)?'<span class="ef-pill mou">Mouchiousse</span>':''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
     </div>
     <div class="ef-head-act sc-ecr"><button class="sc-btn" onclick="document.getElementById('ef-photo-input').click()">📷 Photo</button></div>`;
 }
@@ -2567,7 +2649,7 @@ function renderEffFiche(){
       <label class="ef-f">Poids (kg)<input type="number" min="50" max="170" value="${j.poids||''}"${dis} onchange="effChamp('poids',this.value)">${j.mesureDate?`<span class="ef-hint">Mesure du ${formatCritDate(j.mesureDate)}</span>`:''}</label>
     </div></div>
     <div class="ef-sec"><div class="ef-sec-title">Catégorie ${aContrat(j.categorie)?'et contrat':'et tendance'}</div><div class="ef-grid">${blocCategorieHTML(j,'effChamp')}</div>
-      <div class="ef-aide">${CATEGORIES_CONTRAT.join(' et ')} : statut de contrat + date de fin. Autres catégories : tendance (${Object.values(TENDANCES).map(t=>t.label.toLowerCase()).join(', ')}).</div></div>
+      <div class="ef-aide">Espoirs : statut de contrat, date de fin et case Mouchiousse. PRO : date de fin de contrat. Autres catégories : tendance (${Object.values(TENDANCES).map(t=>t.label.toLowerCase()).join(', ')}).</div></div>
     <div class="ef-sec"><div class="ef-sec-title">Carte joueur</div><div class="ef-grid">
       ${champ('maillot','N° maillot',j.maillot,'number',' min="1" max="99"')}
       ${champ('club','Club',j.club)}
@@ -2596,6 +2678,7 @@ function effChamp(cle,val){
     case 'club': j.club=normaliserClub(val); break;
     case 'categorie': j.categorie=String(val).trim(); break;
     case 'aVerifier': delete j.aVerifier; break;
+    case 'mouchiousse': j.mouchiousse=!!val; break;
     default: j[cle]=val;
   }
   if(cle==='nom'||cle==='prenom'){
@@ -2606,7 +2689,7 @@ function effChamp(cle,val){
   j.maj=todayKey();
   saveEffectifToGitHub();
   if(['nom','prenom','poste','taille','poids','maillot','club','pays'].includes(cle))majCarteJoueur(j);
-  if(['statut','tendance','categorie','finContrat'].includes(cle)){ applyPosFilter(); renderAspectPlayerRow(); }
+  if(['statut','tendance','categorie','finContrat','mouchiousse'].includes(cle)){ applyPosFilter(); renderAspectPlayerRow(); }
   if(cle==='categorie'||cle==='aVerifier'||cle==='poste')renderEffFiche(); else renderEffEntete();
   renderEffListe();
 }
@@ -2631,7 +2714,7 @@ function ouvrirNouveauJoueur(){
   setTimeout(()=>{ if(!document.getElementById('eff-new-overlay').contains(document.activeElement))document.getElementById('efn-nom').focus(); },50);
 }
 function effNouveauChamp(cle,val){
-  effNouveau[cle]=String(val).trim();
+  effNouveau[cle]=cle==='mouchiousse'?!!val:String(val).trim();
   if(cle==='categorie')document.getElementById('efn-cat').innerHTML=blocCategorieHTML(effNouveau,'effNouveauChamp');
 }
 function fermerNouveauJoueur(){ document.getElementById('eff-new-overlay').classList.remove('show'); }
@@ -2650,7 +2733,7 @@ function validerNouveauJoueur(){
   const entier=id=>{const n=parseInt(document.getElementById(id).value,10);return isNaN(n)?null:n;};
   const j={id:effNouvelId(),nom,prenom,annee:entier('efn-annee'),poste,poste2:document.getElementById('efn-poste2').value,
     taille:entier('efn-taille'),poids:entier('efn-poids'),mesureDate:'',maillot:null,club:'RCV',pays:'fr',
-    categorie:effNouveau.categorie||'',statut:effNouveau.statut||'',tendance:effNouveau.tendance||'',finContrat:effNouveau.finContrat||'',
+    categorie:effNouveau.categorie||'',statut:effNouveau.statut||'',tendance:effNouveau.tendance||'',finContrat:effNouveau.finContrat||'',mouchiousse:!!effNouveau.mouchiousse,
     aliases:[],cree:todayKey(),origine:'manuel'};
   if(j.taille||j.poids)j.mesureDate=todayKey();
   effAjouterAlias(j,effNomComplet(j));
@@ -2754,7 +2837,7 @@ async function chargerDonneesInitiales(){
 // catégories avec contrat (Espoirs, PRO) ; les autres catégories ont une "tendance" à la place.
 function statutDe(card){
   const j=joueurDeCarte(card);
-  if(j)return aContrat(j.categorie)?(j.statut||''):'';
+  if(j)return aStatutContrat(j.categorie)?(j.statut||''):'';
   return aspectsData.infos?.[playerAspectKey(card)]?.statut||'';
 }
 // true si le joueur doit être affiché avec le filtre statut actuel
@@ -2762,6 +2845,7 @@ function passeFiltreStatut(card){
   if(statutFilter==='TOUS')return true;
   // Groupe de statuts choisi (ex : "groupe:CDF") → le joueur passe si son statut fait partie du groupe
   if(statutFilter.startsWith('tendance:'))return tendanceDe(card)===statutFilter.slice(9); // 9 = longueur de "tendance:"
+  if(statutFilter==='mouchiousse')return mouchiousseDe(card);
   if(statutFilter.startsWith('groupe:')){
     const groupe=statutFilter.slice(7); // 7 = longueur de "groupe:"
     return PLAYER_STATUSES[statutDe(card)]?.groupe===groupe;
@@ -2798,6 +2882,7 @@ function buildStatutFilterOptions(){
     +groupes.map(g=>`<option value="groupe:${escapeHtml(g)}">Tous les ${escapeHtml(g)}</option>`).join('')
     +Object.entries(PLAYER_STATUSES).map(([key,s])=>`<option value="${key}">${escapeHtml(s.label)}</option>`).join('')
     +'<option value="">Sans statut</option>'
+    +'<option value="mouchiousse">Mouchiousse (Espoirs avec les PRO)</option>'
     +Object.entries(TENDANCES).map(([key,t])=>`<option value="tendance:${key}">Tendance : ${escapeHtml(t.label)}</option>`).join('');
   sel.value=statutFilter;
 }
@@ -3114,6 +3199,199 @@ let msMatchCourant=null;   // id de la feuille enregistrée affichée (null = no
 let msModifs=false;        // modifications pas encore enregistrées
 let msSaveTimer=null;
 
+
+/* Conditions du match (enregistrées avec la feuille, champ "conditions") — listes modifiables ici.
+   La "cle" sert à l'enregistrement : ne pas la changer une fois des feuilles enregistrées. */
+const MS_CONDITIONS=[
+  {cle:'surface',     label:'Terrain',            options:['Herbe','Synthétique']},
+  {cle:'etatTerrain', label:'Qualité du terrain', options:['Bon','Moyen','Mauvais']},
+  {cle:'vent',        label:'Vent',               options:['Nul','Faible','Moyen','Fort']},
+  {cle:'pluie',       label:'Pluie',              options:['Aucune','Faible','Moyenne','Forte']},
+  {cle:'temperature', label:'Chaleur',            options:['Froid sec','Froid humide','Chaud sec','Chaud humide']},
+];
+function renderConditionsMatch(){
+  const z=document.getElementById('ms-cond'); if(!z||z.dataset.ok)return;
+  z.innerHTML='<div class="ms-cond-titre">Conditions du match</div>'+MS_CONDITIONS.map(c=>
+    `<label class="ms-mf">${escapeHtml(c.label)}<select id="ms-cond-${c.cle}" onchange="msModifie()"><option value="">—</option>${c.options.map(o=>`<option>${escapeHtml(o)}</option>`).join('')}</select></label>`).join('');
+  z.dataset.ok='1';
+}
+function lireConditionsMatch(){
+  const r={}; MS_CONDITIONS.forEach(c=>{ const v=document.getElementById('ms-cond-'+c.cle).value; if(v)r[c.cle]=v; }); return r;
+}
+function ecrireConditionsMatch(cond){
+  MS_CONDITIONS.forEach(c=>{
+    const sel=document.getElementById('ms-cond-'+c.cle), v=(cond||{})[c.cle]||'';
+    if(v&&![...sel.options].some(o=>o.value===v))sel.insertAdjacentHTML('beforeend',`<option>${escapeHtml(v)}</option>`); // ancienne valeur
+    sel.value=v;
+  });
+}
+
+
+/* ══ FAITS DE JEU (feuille de match, fenêtre "⚡ Faits de jeu") ══
+   Saisis après le match et enregistrés avec la feuille (champ "evenements") :
+   chaque fait de jeu = {id, min, type, …champs du type}. Les joueurs sont repérés par leur
+   identifiant de l'effectif ; '__adv' = joueur adverse (cartons, fautes).
+   Pour ajouter / retirer un type ou changer un libellé : modifier FJ_TYPES ci-dessous
+   (ne pas changer une clé, ex. 'penalite_adv', une fois des feuilles enregistrées). */
+const FJ_ORIGINES=['Touche','Mêlée','Pénalité jouée à la main','Renvoi / coup d\'envoi','Jeu au pied récupéré','Turnover / ballon gratté','Interception','Contre-attaque','Jeu de phases'];
+const FJ_ZONES={gauche:'Gauche',centre:'Centre',droite:'Droite'};
+const FJ_RESULTATS={reussie:'Réussi',manquee:'Manqué'};
+// champs possibles : joueur, joueurOuAdv, buteur, origine, zone, resultat, commentaire, sortant, entrant
+// points : points marqués si le fait de jeu est réussi (ou toujours, pour un essai) ; transfo : +2 si "resultat" réussi
+const FJ_TYPES={
+  essai:        {label:'🏉 Essai',                       equipe:'rcv', couleur:'#1e9050', champs:['joueur','origine','buteur','zone','resultat'], points:5, transfo:true,
+                 libelles:{joueur:'Marqueur',buteur:'Transfo : buteur',zone:'Transfo : position',resultat:'Transfo : résultat'}},
+  essai_adv:    {label:'🏉 Essai adverse',               equipe:'adv', couleur:'#b83030', champs:['origine','zone','resultat'], points:5, transfo:true,
+                 libelles:{zone:'Transfo : position',resultat:'Transfo : résultat'}},
+  penalite:     {label:'🎯 Pénalité (tir au but)',       equipe:'rcv', couleur:'#2b6cd4', champs:['joueur','zone','resultat'], points:3,
+                 libelles:{joueur:'Buteur',zone:'Position',resultat:'Résultat'}},
+  penalite_adv: {label:'🎯 Pénalité adverse (tir au but)', equipe:'adv', couleur:'#e0722b', champs:['zone','resultat'], points:3,
+                 libelles:{zone:'Position',resultat:'Résultat'}},
+  drop:         {label:'🦶 Drop',                         equipe:'rcv', couleur:'#2b6cd4', champs:['joueur','zone','resultat'], points:3,
+                 libelles:{joueur:'Buteur',zone:'Position',resultat:'Résultat'}},
+  drop_adv:     {label:'🦶 Drop adverse',                 equipe:'adv', couleur:'#e0722b', champs:['zone','resultat'], points:3,
+                 libelles:{zone:'Position',resultat:'Résultat'}},
+  carton_jaune: {label:'🟨 Carton jaune',                 couleur:'#e2b400', forme:'carre', champs:['joueurOuAdv','commentaire'], libelles:{joueurOuAdv:'Joueur sanctionné',commentaire:'Motif'}},
+  carton_rouge: {label:'🟥 Carton rouge',                 couleur:'#c0222b', forme:'carre', champs:['joueurOuAdv','commentaire'], libelles:{joueurOuAdv:'Joueur sanctionné',commentaire:'Motif'}},
+  faute:        {label:'⚠️ Faute',                        couleur:'#8a4fd6', champs:['joueurOuAdv','commentaire'], libelles:{joueurOuAdv:'Joueur',commentaire:'Commentaire (explication)'}},
+  changement:   {label:'⇄ Changement de joueur',          couleur:'#8898bb', forme:'petit', champs:['sortant','entrant'], libelles:{sortant:'Joueur sortant',entrant:'Joueur entrant'}},
+};
+let msEvenements=[];
+
+function joueursDeLaFeuille(){
+  return getMatchSheetSlots().map(sl=>({num:parseInt(sl.num),card:resolveMatchSheetPlayerFromInput(sl.input)})).filter(x=>x.card&&x.card.effId);
+}
+function optionsJoueursFeuille(filtre,avecAdv){
+  const l=joueursDeLaFeuille().filter(x=>!filtre||filtre(x));
+  return '<option value="">—</option>'+(avecAdv?'<option value="__adv">Joueur adverse</option>':'')
+    +l.map(x=>`<option value="${x.card.effId}">n°${x.num} — ${escapeHtml(x.card.fullName||x.card.name)}</option>`).join('');
+}
+function ouvrirFaitsDeJeu(){
+  const sel=document.getElementById('fj-type');
+  if(!sel.options.length)sel.innerHTML=Object.entries(FJ_TYPES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
+  const adv=document.getElementById('ms-match-adv').value.trim(), d=document.getElementById('ms-match-date').value;
+  document.getElementById('fj-titre').textContent='Faits de jeu'+(adv||d?` — ${d?formatCritDate(d):''}${adv?' vs '+adv:''}`:'');
+  renderFaitsDeJeu();
+  document.getElementById('fj-overlay').classList.add('show');
+  setTimeout(()=>{ const m=document.getElementById('fj-min'); if(m&&!ghLectureSeule)m.focus(); },50);
+}
+function fermerFaitsDeJeu(){ document.getElementById('fj-overlay').classList.remove('show'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('fj-overlay').classList.contains('show'))fermerFaitsDeJeu(); });
+function renderFormFaitDeJeu(){
+  const z=document.getElementById('fj-champs'), sel=document.getElementById('fj-type'); if(!z||!sel||!sel.value)return;
+  const t=FJ_TYPES[sel.value], lib=c=>(t.libelles&&t.libelles[c])||'';
+  const select=(id,label,opts)=>`<label class="ms-mf">${label}<select id="fj-${id}">${opts}</select></label>`;
+  z.innerHTML=t.champs.map(c=>{
+    if(c==='joueur')return select('joueur',lib(c)||'Joueur',optionsJoueursFeuille());
+    if(c==='joueurOuAdv')return select('joueurOuAdv',lib(c)||'Joueur',optionsJoueursFeuille(null,true));
+    if(c==='buteur')return select('buteur',lib(c)||'Buteur',optionsJoueursFeuille());
+    if(c==='sortant')return select('sortant',lib(c),optionsJoueursFeuille());
+    if(c==='entrant')return select('entrant',lib(c),optionsJoueursFeuille(x=>x.num>15));
+    if(c==='origine')return select('origine','Origine','<option value="">—</option>'+FJ_ORIGINES.map(o=>`<option>${escapeHtml(o)}</option>`).join(''));
+    if(c==='zone')return select('zone',lib(c)||'Position','<option value="">—</option>'+Object.entries(FJ_ZONES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+    if(c==='resultat')return select('resultat',lib(c)||'Résultat','<option value="">—</option>'+Object.entries(FJ_RESULTATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+    if(c==='commentaire')return `<label class="ms-mf fj-com-champ">${lib(c)||'Commentaire'}<input type="text" id="fj-commentaire" maxlength="200" placeholder="Explication…"></label>`;
+    return '';
+  }).join('');
+}
+function ajouterFaitDeJeu(){
+  if(!peutEcrire())return;
+  const min=parseInt(document.getElementById('fj-min').value,10);
+  if(isNaN(min)||min<0||min>120){ afficherToast('Indique la minute du fait de jeu.'); document.getElementById('fj-min').focus(); return; }
+  const type=document.getElementById('fj-type').value, t=FJ_TYPES[type];
+  const v=id=>{ const el=document.getElementById('fj-'+id); return el?el.value.trim():''; };
+  const ev={id:'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),min,type};
+  t.champs.forEach(c=>{ const x=v(c); if(x)ev[c]=x; });
+  if(type==='changement'){
+    if(!ev.sortant||!ev.entrant){ afficherToast('Choisis le joueur sortant et le joueur entrant.'); return; }
+    if(ev.sortant===ev.entrant){ afficherToast('Le joueur sortant et le joueur entrant sont identiques.'); return; }
+  }
+  if(type==='faute'&&!ev.commentaire){ afficherToast('Ajoute un commentaire pour expliquer la faute.'); document.getElementById('fj-commentaire').focus(); return; }
+  msEvenements.push(ev);
+  msModifie(); renderFaitsDeJeu();
+  document.getElementById('fj-min').value=''; document.getElementById('fj-min').focus();
+}
+function supprimerFaitDeJeu(id){
+  if(!peutEcrire())return;
+  msEvenements=msEvenements.filter(e=>e.id!==id); msModifie(); renderFaitsDeJeu();
+}
+function nomEff(id){ if(id==='__adv')return 'Joueur adverse'; const j=id&&effJoueur(id); return j?effNomComplet(j):(id?'(joueur supprimé)':''); }
+function texteFaitDeJeu(e){
+  const t=FJ_TYPES[e.type]||{label:e.type,champs:[]};
+  const res=e.resultat?(e.resultat==='reussie'?' ✓':' ✗'):'';
+  const det=[];
+  if(e.origine)det.push('origine : '+escapeHtml(e.origine));
+  if(t.transfo&&(e.zone||e.resultat||e.buteur))det.push(`transformation${e.zone?' '+FJ_ZONES[e.zone].toLowerCase():''}${res}${e.buteur?' par '+escapeHtml(nomEff(e.buteur)):''}`);
+  else if(!t.transfo&&(e.zone||e.resultat))det.push(`${e.zone?FJ_ZONES[e.zone].toLowerCase():''}${res}`.trim());
+  let titre=t.label;
+  if(e.type==='changement')titre=`⇄ Changement — ${escapeHtml(nomEff(e.entrant))} remplace ${escapeHtml(nomEff(e.sortant))}`;
+  else if(e.joueur||e.joueurOuAdv)titre+=` — <b>${escapeHtml(nomEff(e.joueur||e.joueurOuAdv))}</b>`;
+  return {titre,details:det.join(' · '),commentaire:e.commentaire||''};
+}
+// Score à partir des faits de jeu : essai 5 (+2 si transfo réussie), pénalité / drop réussis 3
+function scoreFaitsDeJeu(evs){
+  const sc={rcv:0,adv:0};
+  evs.forEach(e=>{ const t=FJ_TYPES[e.type]; if(!t||!t.equipe||!t.points)return;
+    if(t.transfo){ sc[t.equipe]+=t.points+(e.resultat==='reussie'?2:0); }
+    else if(e.resultat==='reussie')sc[t.equipe]+=t.points; });
+  return sc;
+}
+function renderFaitsDeJeu(){
+  const cpt=document.getElementById('fj-compte'); if(cpt)cpt.textContent=msEvenements.length?`(${msEvenements.length})`:'';
+  const liste=document.getElementById('fj-liste'); if(!liste)return;
+  const evs=[...msEvenements].sort((a,b)=>a.min-b.min);
+  liste.innerHTML=evs.length?evs.map(e=>{ const x=texteFaitDeJeu(e), c=(FJ_TYPES[e.type]||{}).couleur||'#8898bb';
+    return `<div class="fj-ev" style="--fjc:${c}"><span class="fj-m">${e.min}'</span><span class="fj-t">${x.titre}${x.details?` <span class="fj-d">· ${x.details}</span>`:''}${x.commentaire?`<span class="fj-com">« ${escapeHtml(x.commentaire)} »</span>`:''}</span><button class="sc-ecr" onclick="supprimerFaitDeJeu('${e.id}')" title="Supprimer">✕</button></div>`; }).join('')
+    :'<div class="fj-vide">Aucun fait de jeu. Indique la minute, choisis le fait de jeu, complète les détails puis « Ajouter ».</div>';
+  // Frise 0 → durée du match
+  const duree=Math.max(parseInt(document.getElementById('fj-duree').value,10)||80,...evs.map(e=>e.min));
+  const pos=m=>(m/duree*100).toFixed(2)+'%';
+  document.getElementById('fj-frise').innerHTML=[0,20,40,60,80].filter(m=>m<=duree).map(m=>`<span class="fj-mi" style="left:${pos(m)}">${m}'</span>`).join('')
+    +evs.map(e=>{ const t=FJ_TYPES[e.type]||{}; return `<span class="fj-pt ${t.forme||''}" style="left:${pos(e.min)};--fjc:${t.couleur||'#8898bb'}" title="${e.min}' — ${texteFaitDeJeu(e).titre.replace(/<[^>]+>/g,'')}"></span>`; }).join('');
+  // Résumé
+  const nb=t=>evs.filter(e=>e.type===t).length;
+  const tirs=t=>{ const es=evs.filter(e=>e.type===t&&e.resultat); return es.length?`${es.filter(e=>e.resultat==='reussie').length}/${es.length}`:'0'; };
+  const transf=t=>{ const es=evs.filter(e=>e.type===t&&e.resultat); return es.length?` (transfo ${es.filter(e=>e.resultat==='reussie').length}/${es.length})`:''; };
+  const sc=scoreFaitsDeJeu(evs);
+  document.getElementById('fj-resume').innerHTML=evs.length?`<span class="fj-score">RCV ${sc.rcv} – ${sc.adv} Adv.</span>`
+    +`Essais ${nb('essai')}${transf('essai')} / ${nb('essai_adv')}${transf('essai_adv')} · Pénalités ${tirs('penalite')} / ${tirs('penalite_adv')} · Drops ${tirs('drop')} / ${tirs('drop_adv')}`
+    +` · 🟨 ${nb('carton_jaune')} · 🟥 ${nb('carton_rouge')} · Fautes ${nb('faute')} · Changements ${nb('changement')}`:'';
+  renderFormFaitDeJeu();
+}
+function reporterScoreFaitsDeJeu(){
+  if(!peutEcrire())return;
+  const sc=scoreFaitsDeJeu(msEvenements);
+  document.getElementById('ms-match-score').value=`${sc.rcv}-${sc.adv}`;
+  msModifie(); afficherToast(`Score ${sc.rcv}-${sc.adv} reporté sur la feuille.`);
+}
+/* Temps de jeu calculé à partir des faits de jeu : un titulaire joue de 0' jusqu'à sa sortie, un
+   remplaçant de son entrée jusqu'à la fin (ou jusqu'à sa sortie). Carton rouge = sortie définitive ;
+   carton jaune = 10 minutes en moins (exclusion temporaire). Résultat modifiable à la main. */
+function calculerTempsDeJeu(){
+  if(!peutEcrire())return;
+  const duree=parseInt(document.getElementById('fj-duree').value,10)||80;
+  const joueurs=joueursDeLaFeuille(); if(!joueurs.length){ afficherToast('La feuille est vide.'); return; }
+  const entree={}, total={}, alertes=[];
+  joueurs.forEach(x=>{ total[x.card.effId]=0; if(x.num<=15)entree[x.card.effId]=0; });
+  const sortie=(id,min)=>{ if(entree[id]!=null){ total[id]+=min-entree[id]; delete entree[id]; return true; } return false; };
+  [...msEvenements].filter(e=>e.type==='changement'||e.type==='carton_rouge'||e.type==='carton_jaune').sort((a,b)=>a.min-b.min).forEach(e=>{
+    if(e.type==='changement'){
+      if(!sortie(e.sortant,e.min))alertes.push(`${e.min}' : ${nomEff(e.sortant)} n'était pas sur le terrain`);
+      if(entree[e.entrant]==null)entree[e.entrant]=e.min;
+    }else if(e.joueurOuAdv&&e.joueurOuAdv!=='__adv'&&total[e.joueurOuAdv]!=null){
+      if(e.type==='carton_rouge')sortie(e.joueurOuAdv,e.min);
+      else total[e.joueurOuAdv]-=Math.min(10,Math.max(0,duree-e.min));
+    }
+  });
+  Object.keys(entree).forEach(id=>{ total[id]+=duree-entree[id]; });
+  getMatchSheetSlots().forEach(sl=>{
+    const c=resolveMatchSheetPlayerFromInput(sl.input), mn=msMinInput(sl);
+    if(c&&c.effId&&mn&&total[c.effId]!=null)mn.value=Math.max(0,Math.round(total[c.effId]));
+  });
+  msModifie();
+  afficherToast(alertes.length?'⚠ '+alertes.join(' · '):'✓ Temps de jeu calculé (colonne « Temps ») — pense à enregistrer la feuille.');
+}
+
 // Numéros (1 à 15) couverts par un poste : poste détaillé → son numéro ; famille → tous ses numéros
 function numerosDuPoste(code){
   if(!code)return [];
@@ -3165,6 +3443,8 @@ function viderFeuilleMatch(){
   getMatchSheetSlots().forEach(sl=>{ sl.input.value=''; const mn=msMinInput(sl); if(mn)mn.value=''; });
   ['ms-match-date','ms-match-adv','ms-match-comp','ms-match-score'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
   const l=document.getElementById('ms-match-lieu'); if(l)l.value='dom';
+  renderConditionsMatch(); ecrireConditionsMatch({});
+  msEvenements=[]; const du=document.getElementById('fj-duree'); if(du)du.value=80; renderFaitsDeJeu();
   remplirSelectMatchs(); msEtat('Nouvelle feuille','');
 }
 function choisirFeuilleMatch(id){
@@ -3177,6 +3457,9 @@ function choisirFeuilleMatch(id){
   document.getElementById('ms-match-comp').value=m.competition||'';
   document.getElementById('ms-match-lieu').value=m.lieu||'dom';
   document.getElementById('ms-match-score').value=m.score||'';
+  renderConditionsMatch(); ecrireConditionsMatch(m.conditions);
+  msEvenements=JSON.parse(JSON.stringify(m.evenements||[]));
+  document.getElementById('fj-duree').value=m.duree||80;
   const absents=[];
   getMatchSheetSlots().forEach(sl=>{
     const eid=(m.compo||{})[sl.num];
@@ -3185,7 +3468,7 @@ function choisirFeuilleMatch(id){
     sl.input.value=card?(card.fullName||card.name):'';
     const mn=msMinInput(sl); if(mn){ const t=eid?(m.temps||{})[eid]:null; mn.value=(t!=null&&t!=='')?t:''; }
   });
-  msModifs=false; remplirSelectMatchs();
+  msModifs=false; remplirSelectMatchs(); renderFaitsDeJeu();
   msEtat(absents.length?`⚠ Joueur(s) supprimé(s) de l'effectif au n°${absents.join(', ')}`:'✓ Feuille enregistrée',absents.length?'modif':'ok');
   renderMatchSheetResults();
 }
@@ -3203,7 +3486,9 @@ function enregistrerFeuilleMatch(){
   });
   if(!Object.keys(compo).length){ afficherToast('La feuille est vide : place au moins un joueur.'); return; }
   const data={date,adversaire:adv,competition:document.getElementById('ms-match-comp').value.trim(),
-    lieu:document.getElementById('ms-match-lieu').value,score:document.getElementById('ms-match-score').value.trim(),compo,temps,maj:todayKey()};
+    lieu:document.getElementById('ms-match-lieu').value,score:document.getElementById('ms-match-score').value.trim(),
+    conditions:lireConditionsMatch(),evenements:msEvenements,duree:parseInt(document.getElementById('fj-duree').value,10)||80,
+    compo,temps,maj:todayKey()};
   let m=msMatchCourant&&matchsData.matchs.find(x=>x.id===msMatchCourant);
   if(m)Object.assign(m,data);
   else{ m={id:'m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cree:todayKey(),...data}; matchsData.matchs.push(m); msMatchCourant=m.id; }
@@ -3250,12 +3535,30 @@ function saveMatchsToGitHub(){
 /* Temps de jeu cumulé sur toutes les feuilles enregistrées (base des futures stats croisées) */
 function statsTempsDeJeu(){
   const st={};
+  const ligne=eid=>st[eid]||(st[eid]={selections:0,titulaire:0,remplacant:0,joues:0,minutes:0,minutesSaisies:0,
+    essais:0,transfos:0,transfosTentees:0,penalites:0,penalitesTentees:0,drops:0,dropsTentes:0,points:0,jaunes:0,rouges:0,fautes:0});
   matchsData.matchs.forEach(m=>{
     Object.entries(m.compo||{}).forEach(([num,eid])=>{
-      const s=st[eid]||(st[eid]={selections:0,titulaire:0,remplacant:0,joues:0,minutes:0,minutesSaisies:0});
+      const s=ligne(eid);
       s.selections++; if(parseInt(num)<=15)s.titulaire++; else s.remplacant++;
       const t=(m.temps||{})[eid];
       if(t!=null&&t!==''){ s.minutesSaisies++; s.minutes+=t; if(t>0)s.joues++; }
+    });
+    // Points et faits de jeu attribués aux joueurs : essai 5 au marqueur, transformation 2 au buteur,
+    // pénalité / drop réussis 3 au buteur ; cartons et fautes comptés au joueur concerné.
+    (m.evenements||[]).forEach(e=>{
+      const reussi=e.resultat==='reussie';
+      if(e.type==='essai'){
+        if(e.joueur&&e.joueur!=='__adv'){ const s=ligne(e.joueur); s.essais++; s.points+=5; }
+        if(e.buteur&&e.resultat){ const s=ligne(e.buteur); s.transfosTentees++; if(reussi){ s.transfos++; s.points+=2; } }
+      }else if((e.type==='penalite'||e.type==='drop')&&e.joueur&&e.joueur!=='__adv'){
+        const s=ligne(e.joueur);
+        if(e.type==='penalite'){ if(e.resultat)s.penalitesTentees++; if(reussi){ s.penalites++; s.points+=3; } }
+        else{ if(e.resultat)s.dropsTentes++; if(reussi){ s.drops++; s.points+=3; } }
+      }else if(e.joueurOuAdv&&e.joueurOuAdv!=='__adv'){
+        const s=ligne(e.joueurOuAdv);
+        if(e.type==='carton_jaune')s.jaunes++; else if(e.type==='carton_rouge')s.rouges++; else if(e.type==='faute')s.fautes++;
+      }
     });
   });
   return st;
@@ -3264,11 +3567,17 @@ function renderStatsTempsDeJeu(){
   const z=document.getElementById('ms-stats'); if(!z)return;
   const ouvert=z.open, st=statsTempsDeJeu(), n=matchsData.matchs.length;
   const lignes=Object.entries(st).map(([eid,s])=>({eid,s,j:effJoueur(eid)}))
-    .sort((a,b)=>b.s.minutes-a.s.minutes||b.s.selections-a.s.selections);
-  z.innerHTML=`<summary>Temps de jeu — ${n} feuille${n>1?'s':''} enregistrée${n>1?'s':''}</summary>`+(lignes.length?`<table>
-    <thead><tr><th>Joueur</th><th>Sélections</th><th>Titulaire</th><th>Remplaçant</th><th>Matchs joués</th><th>Minutes</th><th>Moy. / match joué</th></tr></thead>
+    .sort((a,b)=>b.s.points-a.s.points||b.s.minutes-a.s.minutes||b.s.selections-a.s.selections);
+  const tirs=(r,t)=>t?`${r}/${t}`:'—';
+  const parMatch=(v,s)=>{ const nb=s.joues||s.selections; return nb?(v/nb).toFixed(1).replace('.',','):'—'; };
+  z.innerHTML=`<summary>Statistiques joueurs — ${n} feuille${n>1?'s':''} enregistrée${n>1?'s':''}</summary>`+(lignes.length?`<div class="ms-stats-scroll"><table>
+    <thead><tr><th>Joueur</th><th>Sélections</th><th>Titulaire</th><th>Remplaçant</th><th>Matchs joués</th><th>Minutes</th><th>Min. / match</th>
+      <th>Essais</th><th>Transfos</th><th>Pénalités</th><th>Drops</th><th>Points</th><th>Points / match</th><th>🟨</th><th>🟥</th><th>Fautes</th></tr></thead>
     <tbody>${lignes.map(({eid,s,j})=>`<tr><td>${escapeHtml(j?effNomComplet(j):'(joueur supprimé)')}</td><td>${s.selections}</td><td>${s.titulaire}</td><td>${s.remplacant}</td>
-      <td>${s.joues}</td><td>${s.minutesSaisies?s.minutes:'—'}</td><td>${s.joues?Math.round(s.minutes/s.joues):'—'}</td></tr>`).join('')}</tbody></table>`
+      <td>${s.joues}</td><td>${s.minutesSaisies?s.minutes:'—'}</td><td>${s.joues?Math.round(s.minutes/s.joues):'—'}</td>
+      <td>${s.essais||'—'}</td><td>${tirs(s.transfos,s.transfosTentees)}</td><td>${tirs(s.penalites,s.penalitesTentees)}</td><td>${tirs(s.drops,s.dropsTentes)}</td>
+      <td><b>${s.points||'—'}</b></td><td>${s.points?parMatch(s.points,s):'—'}</td><td>${s.jaunes||'—'}</td><td>${s.rouges||'—'}</td><td>${s.fautes||'—'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="ms-stats-aide">Points : essai 5 au marqueur, transformation 2 au buteur, pénalité / drop réussis 3 au buteur. Transfos / pénalités / drops : réussis / tentés. « Par match » = par match joué (temps de jeu &gt; 0), ou par sélection si les minutes ne sont pas saisies.</div>`
     :'<div class="ms-stats-vide">Aucune feuille enregistrée pour l\'instant. Remplis la feuille, indique la date et l\'adversaire, puis « Enregistrer la feuille ».</div>');
   z.open=ouvert;
 }
@@ -3479,6 +3788,7 @@ function effacerFeuilleDeMatch(){
 document.getElementById('ms-clear-overlay').addEventListener('click',function(e){if(e.target===this)fermerEffacerFeuille();});
 
 function renderMatchSheetResults(){
+  if(typeof renderFormFaitDeJeu==='function'&&document.getElementById('fj-champs'))renderFormFaitDeJeu();
   const tbody=document.getElementById('ms-score-tbody');
   const theadRow=document.getElementById('ms-score-thead-row');
   if(!tbody||!theadRow)return;
@@ -4255,7 +4565,7 @@ function renderAspectPanel(card){
   const titleEl=document.getElementById('aspect-editor-title');
   if(!wrap||!titleEl)return;
   const aspect=currentAspect;
-  const aspectLabel=aspect==='technique'?'Technique':'Extra-scolaire';
+  const aspectLabel=aspect==='technique'?'Technique':'Scolarité / Extra-rugby';
   if(!card){
     titleEl.textContent=`Fiche ${aspectLabel} — —`;
     wrap.innerHTML='<div class="aspect-empty-msg">Sélectionnez un joueur.</div>';
@@ -4269,7 +4579,7 @@ function renderAspectPanel(card){
   const groups=groupsForAspect(aspect,card);
   if(!groups.length){
     const emptyMsgs={
-      citoyennete:'Aucun critère extra-scolaire défini pour le moment.',
+      citoyennete:'Aucun critère scolarité / extra-rugby défini pour le moment.',
     };
     wrap.innerHTML=`<div class="aspect-empty-msg">${emptyMsgs[aspect]||'Aucun critère défini pour ce poste.'}</div>`;
     renderAspectComment(card);
@@ -6767,6 +7077,7 @@ function buildFichePage1(card){
   if(jEff){
     lignesInfo.push(['Année de naissance',jEff.annee||'—'],['Poste secondaire',jEff.poste2?labelPoste(jEff.poste2):'—'],['Catégorie',libelleCategorie(jEff.categorie)||'—']);
     if(aContrat(jEff.categorie))lignesInfo.push(['Fin de contrat',jEff.finContrat?formatCritDate(jEff.finContrat):'—']);
+    if(estEspoir(jEff.categorie))lignesInfo.push(['Mouchiousse',jEff.mouchiousse?'Oui — joue / s\'entraîne avec les PRO':'Non']);
     else lignesInfo.push(['Tendance',TENDANCES[jEff.tendance]?.label||'—']);
   }
   INFO_FIELDS.filter(f=>f.key!=='statut'&&!(jEff&&f.key==='annee_naissance')).forEach(f=>lignesInfo.push([f.label,infos[f.key]||'—']));
@@ -6894,7 +7205,7 @@ function buildFichePage2(card){
     <div class="fiche-legende">St = staff · Auto = auto-évaluation · <b>gras</b> : note donnée ce jour-là · <span class="gris">gris</span> : note précédente toujours valable · · : pas de note</div>
     <div class="fiche-notes">
       ${buildFicheNotesAspect(card,'technique','Compétences rugby')}
-      ${buildFicheNotesAspect(card,'citoyennete','Extra-scolaire')}
+      ${buildFicheNotesAspect(card,'citoyennete','Scolarité / Extra-rugby')}
     </div>`;
 }
 
@@ -7398,7 +7709,7 @@ try{ appliquerNotationRepliee(localStorage.getItem(CLE_NOTATION_REPLIEE)==='1');
 
 buildStatutFilterOptions(); // (après TENDANCES) menu "Statut" de la barre de filtres
 buildCategorieFilterOptions(); // menu "Catégorie" de la barre de filtres
-remplirSelectMatchs(); msEtat('Nouvelle feuille','');
+renderConditionsMatch(); remplirSelectMatchs(); msEtat('Nouvelle feuille',''); renderFaitsDeJeu();
 setMainTab('infos');        // l'onglet Informations est le premier et s'ouvre par défaut
 
 /* ══ AUTO-CONNEXION GITHUB — 100% en arrière-plan, sans interface (config en dur ci-dessus) ══
