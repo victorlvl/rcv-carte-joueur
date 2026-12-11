@@ -805,6 +805,22 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 .ef-head .sc-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;}
 .ef-verif{margin-top:10px;background:#eef2fb;border:1px solid #c9d6f2;color:var(--accent-light);border-radius:8px;padding:8px 12px;font-size:.74rem;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;}
 .ef-sec{margin-top:12px;border:1px solid var(--light-gray);border-radius:10px;padding:10px 14px 12px;}
+.ef-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:10px;}
+.ef-vid{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff;min-width:0;}
+.ef-vid-vign{position:relative;flex:0 0 96px;height:54px;border-radius:5px;overflow:hidden;background:var(--vc,#5a6a8a);display:block;text-decoration:none;}
+.ef-vid-vign img{width:100%;height:100%;object-fit:cover;display:block;}
+.ef-vid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);font-size:.7rem;display:flex;align-items:center;justify-content:center;padding-left:2px;box-sizing:border-box;}
+.ef-vid-src{position:absolute;left:4px;bottom:3px;font-size:.5rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.6);}
+.ef-vid-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.ef-vid-titre{font-size:.8rem;font-weight:700;color:var(--navy);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ef-vid-titre:hover{color:var(--accent-light);text-decoration:underline;}
+.ef-vid-info{font-size:.64rem;color:var(--text-dim);}
+.ef-vid-x{flex:0 0 auto;border:1px solid var(--border);background:#fff;color:var(--text-dim);border-radius:6px;font-size:.7rem;padding:3px 7px;cursor:pointer;}
+.ef-vid-x:hover,.ef-vid-x.confirmer{border-color:#b83030;color:#b83030;}
+.ef-vid-ajout{display:grid;grid-template-columns:2fr 1.4fr auto auto;gap:6px;align-items:center;}
+.ef-vid-ajout input{padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:.78rem;min-width:0;box-sizing:border-box;}
+@media (max-width:700px){ .ef-vid-ajout{grid-template-columns:1fr 1fr;} .ef-vid-ajout input[type=url]{grid-column:1/-1;} }
+.ef-pill.vid{background:#fff;color:#c4302b;cursor:pointer;}
 .ef-sec-title{font-family:'Barlow Condensed',sans-serif;font-size:.66rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--accent-light);margin-bottom:8px;}
 .ef-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;}
 .ef-grid.g4{grid-template-columns:minmax(0,1.35fr) minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr);}
@@ -2648,9 +2664,86 @@ function renderEffEntete(){
       <div class="ef-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div>
       <div class="ef-meta">${[labelPoste(j.poste)||'Poste non renseigné',j.poste2?'2nd : '+labelPoste(j.poste2):''].filter(Boolean).map(escapeHtml).join(' · ')}</div>
       <div class="ef-meta">${[libelleCategorie(j.categorie),age,j.taille?j.taille+' cm':'',j.poids?j.poids+' kg':''].filter(Boolean).map(escapeHtml).join(' · ')||'&nbsp;'}</div>
-      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${estMouchiousse(j)?'<span class="ef-pill mou">Mouchiousse</span>':''}${estAssimilePro(j)?'<span class="ef-pill apro">Assimilé PRO</span>':''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
+      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${estMouchiousse(j)?'<span class="ef-pill mou">Mouchiousse</span>':''}${estAssimilePro(j)?'<span class="ef-pill apro">Assimilé PRO</span>':''}${(j.videos||[]).length?`<span class="ef-pill vid" onclick="document.getElementById('ef-videos').scrollIntoView({behavior:'smooth',block:'center'})" title="Voir les vidéos">▶ ${j.videos.length} vidéo${j.videos.length>1?'s':''}</span>`:''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
     </div>
     <div class="ef-head-act sc-ecr"><button class="sc-btn" onclick="document.getElementById('ef-photo-input').click()">📷 Photo</button></div>`;
+}
+/* ── Vidéos du joueur (onglet Informations) ──
+   Liens vers des vidéos d'actions du joueur : YouTube, Dropbox, Google Drive, Vimeo, Hudl, Veo…
+   Enregistrés dans la fiche de l'effectif (notes/effectif.json) : j.videos = [{id, url, titre, date, ajout}]
+   (date = date de l'action / du match, facultative ; ajout = date d'ajout du lien).
+   Seuls les liens http(s) sont acceptés. La vidéo s'ouvre dans un nouvel onglet. */
+function videoYoutubeId(url){
+  try{
+    const u=new URL(url.trim()), h=u.hostname.replace(/^www\.|^m\./,'');
+    if(h==='youtu.be')return u.pathname.slice(1).split('/')[0]||null;
+    if(h.endsWith('youtube.com')){
+      if(u.searchParams.get('v'))return u.searchParams.get('v');
+      const m=u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/); return m?m[1]:null;
+    }
+  }catch(e){}
+  return null;
+}
+// Source d'un lien vidéo (libellé + couleur de la vignette quand il n'y a pas d'aperçu)
+function videoSource(url){
+  let h=''; try{ h=new URL(url.trim()).hostname.replace(/^www\./,'').toLowerCase(); }catch(e){}
+  const src=[
+    [/youtube\.com|youtu\.be/,'YouTube','#c4302b'],[/dropbox/,'Dropbox','#0061fe'],[/drive\.google|docs\.google/,'Google Drive','#1e8e3e'],
+    [/vimeo/,'Vimeo','#1ab7ea'],[/hudl/,'Hudl','#ff6300'],[/veo\.co/,'Veo','#2b2b2b'],[/onedrive|sharepoint|1drv\.ms/,'OneDrive','#0364b8'],
+    [/wetransfer/,'WeTransfer','#409fff'],[/instagram/,'Instagram','#c13584'],[/facebook|fb\.watch/,'Facebook','#1877f2'],
+  ].find(([re])=>re.test(h));
+  return src?{nom:src[1],couleur:src[2]}:{nom:h||'Lien',couleur:'#5a6a8a'};
+}
+function renderEffVideos(){
+  const z=document.getElementById('ef-videos'); const j=effJoueur(effSel); if(!z||!j)return;
+  const videos=(j.videos||[]).filter(v=>scUrlOk(v.url));
+  const items=videos.map(v=>{
+    const yt=videoYoutubeId(v.url), src=videoSource(v.url), url=escapeHtml(v.url.trim());
+    const vign=yt?`<img src="https://i.ytimg.com/vi/${encodeURIComponent(yt)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`:'';
+    const infos=[src.nom,v.date?formatCritDate(v.date):''].filter(Boolean).map(escapeHtml).join(' · ');
+    return `<div class="ef-vid">
+      <a class="ef-vid-vign" href="${url}" target="_blank" rel="noopener noreferrer" style="--vc:${src.couleur}" title="Ouvrir la vidéo">${vign}<span class="ef-vid-play">▶</span><span class="ef-vid-src">${escapeHtml(src.nom)}</span></a>
+      <div class="ef-vid-txt"><a href="${url}" target="_blank" rel="noopener noreferrer" class="ef-vid-titre" title="${url}">${escapeHtml(v.titre||'Vidéo sans titre')}</a><span class="ef-vid-info">${infos}</span></div>
+      <button class="ef-vid-x sc-ecr" title="Retirer ce lien" onclick="effRetirerVideo('${escapeHtml(v.id)}',this)">✕</button>
+    </div>`;
+  }).join('');
+  z.innerHTML=`<div class="ef-sec-title">Vidéos <span class="sp-sep-nb">${videos.length}</span></div>
+    ${items?`<div class="ef-vids">${items}</div>`:'<div class="ef-aide" style="margin:0 0 6px">Aucune vidéo pour l\'instant.</div>'}
+    <div class="ef-vid-ajout sc-ecr">
+      <input type="url" id="ef-vid-url" placeholder="Lien de la vidéo (YouTube, Dropbox, Google Drive…)" onkeydown="if(event.key==='Enter')effAjouterVideo()">
+      <input type="text" id="ef-vid-titre" placeholder="Titre (ex : Plaquage vs Bayonne)" maxlength="80" onkeydown="if(event.key==='Enter')effAjouterVideo()">
+      <input type="date" id="ef-vid-date" title="Date de l'action ou du match (facultatif)">
+      <button class="sc-btn" onclick="effAjouterVideo()">＋ Ajouter</button>
+    </div>
+    <div class="ef-aide sc-ecr">Colle un lien de partage. Pour Dropbox ou Google Drive, le partage doit être ouvert (« toute personne disposant du lien ») pour que le staff puisse voir la vidéo.</div>`;
+}
+function effAjouterVideo(){
+  if(!peutEcrire())return;
+  const j=effJoueur(effSel); if(!j)return;
+  const inUrl=document.getElementById('ef-vid-url'), url=inUrl.value.trim();
+  if(!scUrlOk(url)){ afficherToast('⚠️ Colle un lien complet qui commence par https://'); inUrl.focus(); return; }
+  if((j.videos||[]).some(v=>v.url.trim()===url)){ afficherToast('Ce lien est déjà dans la fiche.'); return; }
+  j.videos=j.videos||[];
+  j.videos.push({id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),url,
+    titre:document.getElementById('ef-vid-titre').value.trim(),date:document.getElementById('ef-vid-date').value||'',ajout:todayKey()});
+  j.maj=todayKey();
+  saveEffectifToGitHub();
+  renderEffVideos(); renderEffEntete();
+  afficherToast('✓ Vidéo ajoutée');
+}
+// Premier clic : le bouton demande confirmation ; deuxième clic (dans les 3 s) : le lien est retiré
+function effRetirerVideo(id,btn){
+  if(!peutEcrire())return;
+  if(!btn.classList.contains('confirmer')){
+    btn.classList.add('confirmer'); btn.textContent='Retirer ?';
+    setTimeout(()=>{ if(btn.isConnected){ btn.classList.remove('confirmer'); btn.textContent='✕'; } },3000);
+    return;
+  }
+  const j=effJoueur(effSel); if(!j)return;
+  j.videos=(j.videos||[]).filter(v=>v.id!==id);
+  j.maj=todayKey();
+  saveEffectifToGitHub();
+  renderEffVideos(); renderEffEntete();
 }
 function renderEffFiche(){
   const z=document.getElementById('ef-fiche'); if(!z)return;
@@ -2677,6 +2770,7 @@ function renderEffFiche(){
     </div></div>
     <div class="ef-sec"><div class="ef-sec-title">Catégorie ${aContrat(j.categorie)?'et contrat':'et tendance'}</div><div class="ef-grid">${blocCategorieHTML(j,'effChamp')}</div>
       <div class="ef-aide">Espoirs : statut de contrat, date de fin et cases Mouchiousse / Assimilé PRO. PRO : date de fin de contrat. Autres catégories : tendance (${Object.values(TENDANCES).map(t=>t.label.toLowerCase()).join(', ')}).</div></div>
+    <div class="ef-sec" id="ef-videos"></div>
     <div class="ef-sec"><div class="ef-sec-title">Carte joueur</div><div class="ef-grid">
       ${champ('maillot','N° maillot',j.maillot,'number',' min="1" max="99"')}
       ${champ('club','Club',j.club)}
@@ -2690,6 +2784,7 @@ function renderEffFiche(){
       <span class="ef-note">${ghLectureSeule?'Mode consultation : lecture seule':'Enregistrement automatique à chaque modification'}</span>
     </div>`;
   renderEffEntete();
+  renderEffVideos();
 }
 // Modification d'un champ de la fiche (enregistrée aussitôt)
 function effChamp(cle,val){
