@@ -350,6 +350,51 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-combo-pris{float:right;font-size:.62rem;color:#a8661a;background:#fdf0e0;border-radius:8px;padding:0 6px;margin-left:6px;}
 .ms-combo-option .ms-combo-poste{color:var(--text-dim);font-size:.66rem;margin-left:6px;}
 .drill-box.fj-box{width:min(900px,96vw);max-height:92vh;overflow-y:auto;}
+/* Feuille de match : fenêtre Bilan du match + import CSV indiv */
+.drill-box.bl-box{width:min(980px,96vw);max-height:92vh;overflow-y:auto;}
+.drill-box.indiv-box{width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;}
+.bl-csv-bar{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--off-white);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:6px 0 10px;font-size:.74rem;flex-wrap:wrap;}
+.bl-csv-ok{color:var(--green);} .bl-csv-ok b{color:var(--navy);word-break:break-all;}
+.bl-csv-non{color:var(--text-dim);font-style:italic;}
+.bl-ligne{display:flex;gap:10px;margin-bottom:8px;}
+.bl-large{flex:1 1 100%;}
+.bl-ligne input,.bl-j-row input{width:100%;box-sizing:border-box;}
+.bl-sous{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--navy);margin:8px 0 6px;}
+.bl-sous small{font-family:'Barlow',sans-serif;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-dim);font-size:.7rem;}
+.bl-choix{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.bl-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:16px;padding:4px 10px 4px 4px;font-size:.72rem;cursor:pointer;color:var(--navy);}
+.bl-chip span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--off-white);font-weight:700;font-size:.66rem;}
+.bl-chip i{font-style:normal;color:#0061fe;font-size:.6rem;}
+.bl-chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.bl-chip.on span{background:#c8a840;color:var(--navy);}
+.bl-chip:disabled{cursor:default;opacity:.85;}
+.bl-j{border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:8px;padding:9px 12px;margin-bottom:9px;background:#fff;}
+.bl-j-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.85rem;}
+.bl-num{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;background:var(--navy);color:#fff;font-size:.68rem;font-weight:700;}
+.bl-act{margin-left:auto;font-size:.68rem;color:var(--text-dim);}
+.bl-act .p{color:var(--green);} .bl-act .n{color:#6b778c;} .bl-act .m{color:var(--red);}
+.bl-j-row{display:flex;gap:10px;margin-bottom:6px;}
+.bl-j-row .ms-mf:first-child{flex:0 0 220px;}
+.bl-crits{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;}
+.bl-crit{display:flex;flex-direction:column;gap:2px;}
+.bl-crit span{align-self:flex-start;background:var(--c);color:#fff;font-size:.56rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:3px;padding:1px 6px;}
+.bl-crit textarea,.bl-comm-l textarea{width:100%;box-sizing:border-box;font-family:'Barlow',sans-serif;font-size:.76rem;border:1px solid var(--border);border-radius:6px;padding:5px 7px;resize:vertical;}
+.bl-comm-l{margin-top:6px;}
+.bl-vide{font-size:.74rem;color:var(--text-dim);font-style:italic;padding:6px 0;}
+.bl-aide{font-size:.68rem;color:var(--text-dim);}
+.indiv-info{font-size:.74rem;color:var(--navy);font-weight:600;margin:4px 0 2px;}
+.indiv-aide{font-size:.7rem;color:var(--text-dim);margin-bottom:8px;}
+.indiv-scroll{overflow-y:auto;flex:1;border:1px solid var(--border);border-radius:8px;}
+.indiv-table{width:100%;border-collapse:collapse;font-size:.74rem;}
+.indiv-table th{position:sticky;top:0;background:var(--navy);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:1px;text-transform:uppercase;padding:6px 8px;text-align:left;}
+.indiv-table td{padding:5px 8px;border-bottom:1px solid var(--light-gray);}
+.indiv-table .c{text-align:center;}
+.indiv-table select{width:100%;font-size:.74rem;padding:3px;}
+.indiv-table select.vide{border-color:var(--red);background:#fff4f4;}
+.indiv-etat{font-size:.66rem;color:var(--green);white-space:nowrap;}
+.indiv-etat.a{color:var(--red);font-weight:700;}
+@media (max-width:700px){ .bl-crits{grid-template-columns:1fr;} .bl-j-row{flex-direction:column;} .bl-j-row .ms-mf:first-child{flex:auto;} }
+
 .fj-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;}
 .fj-head .drill-close{border:none;background:none;font-size:1.1rem;color:var(--text-dim);cursor:pointer;}
 .fj-type{flex:1 1 210px !important;}
@@ -1234,6 +1279,7 @@ body.lecture-seule .sc-ecr{display:none !important;}
       <button class="c-ok sc-ecr" onclick="enregistrerFeuilleMatch()">💾 Enregistrer la feuille</button>
       <button class="sc-btn dang sc-ecr" id="ms-match-suppr" onclick="supprimerFeuilleMatch()">Supprimer</button>
       <button class="sc-btn prim" onclick="ouvrirFaitsDeJeu()" title="Essais, pénalités, drops, cartons, fautes, changements">⚡ Faits de jeu <span id="fj-compte"></span></button>
+      <button class="sc-btn prim" onclick="ouvrirBilanMatch()" title="CSV indiv, joueurs ciblés, commentaires et bilan PDF">📝 Bilan du match</button>
       <span class="ms-match-etat" id="ms-match-etat"></span>
     </div>
   </div>
@@ -1454,6 +1500,50 @@ body.lecture-seule .sc-ecr{display:none !important;}
       <button class="sc-btn" onclick="reporterScoreFaitsDeJeu()" title="Copie le score calculé dans le champ Score de la feuille">↧ Reporter le score</button>
       <span style="flex:1"></span>
       <button class="c-ok" onclick="enregistrerFeuilleMatch()">💾 Enregistrer la feuille</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- FEUILLE DE MATCH : fenêtre "📝 Bilan du match" -->
+<div class="drill-overlay" id="bl-overlay">
+  <div class="drill-box bl-box">
+    <div class="fj-head">
+      <div class="sc-sec-title" style="margin:0;" id="bl-titre">Bilan du match</div>
+      <button class="drill-close" onclick="fermerBilanMatch()" title="Fermer">✕</button>
+    </div>
+    <div class="bl-csv-bar"><div id="bl-csv"></div><button class="sc-btn sc-ecr" id="bl-csv-btn" onclick="choisirCsvIndiv()">📥 Importer le CSV indiv</button></div>
+    <div class="bl-ligne">
+      <label class="ms-mf bl-large">Lien vidéo récap du match (YouTube)<input type="url" id="bl-video" placeholder="https://youtu.be/…" oninput="majBilan('video',this.value)"></label>
+    </div>
+    <div class="bl-sous">Joueurs ciblés <small>(clic pour ajouter / retirer · ● = actions dans le CSV)</small></div>
+    <div class="bl-choix" id="bl-choix"></div>
+    <div id="bl-joueurs"></div>
+    <label class="ms-mf bl-comm-l">Commentaire du match<textarea id="bl-comm" rows="5" placeholder="Une idée par ligne : chaque retour à la ligne fait un paragraphe dans le bilan." oninput="majBilan('commentaire',this.value)"></textarea></label>
+    <div class="fj-temps">
+      <span class="bl-aide">Le contexte (score, conditions, faits de jeu, temps de jeu) vient de la feuille de match.</span>
+      <span style="flex:1"></span>
+      <button class="c-ok sc-ecr" onclick="enregistrerFeuilleMatch()">💾 Enregistrer la feuille</button>
+      <button class="sc-btn prim" onclick="ouvrirBilanPDF()">📄 Bilan PDF</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="indiv-file" accept=".csv,text/csv" style="display:none" onchange="lireCsvIndiv(this)">
+<!-- Correspondance des noms du CSV indiv avec l'effectif -->
+<div class="drill-overlay" id="indiv-overlay">
+  <div class="drill-box indiv-box">
+    <div class="fj-head">
+      <div class="sc-sec-title" style="margin:0;">Import du CSV indiv — joueurs</div>
+      <button class="drill-close" onclick="fermerCorrespondanceIndiv()" title="Annuler">✕</button>
+    </div>
+    <div class="indiv-info" id="indiv-info"></div>
+    <div class="indiv-aide">Relie chaque nom du fichier à un joueur de l'effectif. Les choix sont mémorisés pour les prochains matchs.</div>
+    <div class="indiv-scroll"><table class="indiv-table" id="indiv-table"></table></div>
+    <div class="fj-temps">
+      <span class="bl-aide">Enregistré sous : <b id="indiv-dest"></b></span>
+      <span style="flex:1"></span>
+      <button class="sc-btn" onclick="fermerCorrespondanceIndiv()">Annuler</button>
+      <button class="c-ok" id="indiv-valider" onclick="validerImportIndiv()">✓ Valider l'import</button>
     </div>
   </div>
 </div>
@@ -3096,8 +3186,9 @@ function resolveMatchSheetPlayerFromInput(inp){
      secondaire correspond au numéro (un poste "sans précision", ex. "Piliers", vaut pour 1 et 3).
      Remplaçants (16 à 23) : tous les joueurs.
    • Un joueur ne peut être qu'à un seul numéro : le placer ailleurs le retire de son ancienne ligne.
-   • Les feuilles sont enregistrées dans notes/matchs.json (même dépôt privé) :
-       {matchs:[{id, date, adversaire, competition, lieu, score, compo:{"1":idJoueur,…}, temps:{idJoueur:minutes}}]}
+   • Les feuilles sont enregistrées dans matchs/matchs.json (même dépôt privé ; CSV indiv dans matchs/indiv/) :
+       {matchs:[{id, date, adversaire, competition, lieu, score, compo:{"1":idJoueur,…}, temps:{idJoueur:minutes},
+                 conditions, evenements, duree, bilan, indiv}], correspondancesIndiv:{NOM DU CSV:idJoueur}}
      → on peut rouvrir une feuille et saisir le temps de jeu de chaque joueur après le match.
    ══════════════════════════════════════════════════════════════════════════════ */
 let matchsData={matchs:[]};
@@ -3298,6 +3389,420 @@ function calculerTempsDeJeu(){
   afficherToast(alertes.length?'⚠ '+alertes.join(' · '):'✓ Temps de jeu calculé (colonne « Temps ») — pense à enregistrer la feuille.');
 }
 
+/* ══ BILAN DU MATCH + CSV INDIV (feuille de match, fenêtre "📝 Bilan du match") ══
+   • CSV indiv (export du codage vidéo : colonnes Row = joueur, Action, Détail, Resultat…) :
+     importé pour une feuille ENREGISTRÉE, copié tel quel sur GitHub dans matchs/indiv/,
+     nommé AAAA-MM-JJ_adversaire.csv (date et adversaire de la feuille) pour le relier au match
+     et le retrouver facilement pour des stats.
+     Les noms du CSV (prénoms / surnoms : "PJ", "Ili"…) sont reliés aux joueurs de l'effectif par une
+     table de correspondance proposée automatiquement, corrigeable, et MÉMORISÉE pour les matchs
+     suivants (matchs.json → correspondancesIndiv).
+     Seule la colonne Action est comptée (pas le Détail) ; Résultat : positif / neutre / négatif.
+     Le décompte par joueur est enregistré avec la feuille : indiv.joueurs[idJoueur][action]=[+, =, −, sans résultat].
+   • Bilan : lien vidéo récap (YouTube), commentaire du match, joueurs ciblés ; pour chacun : état
+     (blessure), lien vers la vidéo de ses actions, un commentaire par critère des Compétences rugby
+     (un critère vide n'apparaît pas dans le PDF). Enregistré avec la feuille (champ "bilan").
+   • Bouton "📄 Bilan PDF" : ouvre le bilan dans un nouvel onglet, prêt à "Enregistrer au format PDF".
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+const INDIV_DOSSIER='matchs/indiv';            // dossier des CSV indiv dans le dépôt de données
+const BILAN_CRITERES=[{cle:'poste',label:'Jeu au poste'}].concat(TECHNIQUE_COMMON_GROUPS.map(g=>({cle:g.key,label:g.label})));
+const BILAN_COULEURS={poste:'#c8a840',ruck:'#7a5af0',attaque:'#2f7de1',defense:'#d1495b',transition:'#1e9050',communication:'#e08a1e',qirugby:'#0f8b8d'};
+function nouveauBilan(){ return {video:'',commentaire:'',cibles:[],joueurs:{}}; }
+let msBilan=nouveauBilan();
+let msIndiv=null;            // {fichier, nomOrigine, importe, timeline, lignes, joueurs:{effId:{action:[+,=,−,∅]}}, nonRelies:{nom:nb}}
+let indivEnAttente=null;     // CSV lu, en attente de validation de la correspondance des noms
+
+/* ── Fenêtre Bilan ── */
+function ouvrirBilanMatch(){
+  const adv=document.getElementById('ms-match-adv').value.trim(), d=document.getElementById('ms-match-date').value;
+  document.getElementById('bl-titre').textContent='Bilan du match'+(adv||d?` — ${d?formatCritDate(d):''}${adv?' vs '+adv:''}`:'');
+  renderBilanMatch();
+  document.getElementById('bl-overlay').classList.add('show');
+}
+function fermerBilanMatch(){ document.getElementById('bl-overlay').classList.remove('show'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('bl-overlay').classList.contains('show')&&!document.getElementById('indiv-overlay').classList.contains('show'))fermerBilanMatch(); });
+function bilanJoueur(eid){ return msBilan.joueurs[eid]||(msBilan.joueurs[eid]={etat:'',video:'',retours:{}}); }
+function totauxIndiv(eid){
+  const a=msIndiv&&msIndiv.joueurs&&msIndiv.joueurs[eid]; if(!a)return null;
+  const t=[0,0,0,0]; Object.values(a).forEach(v=>v.forEach((n,i)=>t[i]+=n)); return t;
+}
+function renderBilanMatch(){
+  const dis=ghLectureSeule?' disabled':'';
+  const joueurs=joueursDeLaFeuille().sort((a,b)=>a.num-b.num);
+  // CSV indiv
+  const ci=document.getElementById('bl-csv');
+  ci.innerHTML=msIndiv
+    ?`<span class="bl-csv-ok">✓ CSV indiv : <b>${escapeHtml(msIndiv.fichier)}</b> · ${msIndiv.lignes} actions · ${Object.keys(msIndiv.joueurs||{}).length} joueurs reliés${Object.keys(msIndiv.nonRelies||{}).length?` · non reliés : ${escapeHtml(Object.keys(msIndiv.nonRelies).join(', '))}`:''} · importé le ${formatCritDate(msIndiv.importe)}</span>`
+    :'<span class="bl-csv-non">Pas encore de CSV indiv pour ce match.</span>';
+  document.getElementById('bl-csv-btn').textContent=msIndiv?'📥 Remplacer le CSV indiv':'📥 Importer le CSV indiv';
+  document.getElementById('bl-video').value=msBilan.video||'';
+  document.getElementById('bl-comm').value=msBilan.commentaire||'';
+  ['bl-video','bl-comm'].forEach(id=>document.getElementById(id).disabled=ghLectureSeule);
+  // Joueurs ciblés (choix parmi les joueurs de la feuille)
+  msBilan.cibles=msBilan.cibles.filter(id=>joueurs.some(x=>x.card.effId===id)||!joueurs.length);
+  document.getElementById('bl-choix').innerHTML=joueurs.length?joueurs.map(x=>{
+    const on=msBilan.cibles.includes(x.card.effId), t=totauxIndiv(x.card.effId);
+    return `<button class="bl-chip${on?' on':''}"${dis} onclick="basculerCibleBilan('${x.card.effId}')" title="${t?t[0]+t[1]+t[2]+t[3]+' actions dans le CSV':'Pas d\'actions dans le CSV'}"><span>${x.num}</span>${escapeHtml(x.card.fullName||x.card.name)}${t?'<i>●</i>':''}</button>`;
+  }).join(''):'<div class="bl-vide">Place d\'abord des joueurs sur la feuille.</div>';
+  // Fiche de chaque joueur ciblé
+  const cibles=joueurs.filter(x=>msBilan.cibles.includes(x.card.effId));
+  document.getElementById('bl-joueurs').innerHTML=cibles.map(x=>{
+    const eid=x.card.effId, b=bilanJoueur(eid), t=totauxIndiv(eid);
+    const act=t?`${t[0]+t[1]+t[2]} actions : <b class="p">+${t[0]}</b> <b class="n">=${t[1]}</b> <b class="m">−${t[2]}</b>`:'aucune action dans le CSV indiv';
+    return `<div class="bl-j">
+      <div class="bl-j-head"><span class="bl-num">${x.num}</span><b>${escapeHtml(x.card.fullName||x.card.name)}</b><span class="bl-act">${act}</span></div>
+      <div class="bl-j-row">
+        <label class="ms-mf">État / blessure<input type="text" maxlength="60" placeholder="Pas de blessure" value="${escapeHtml(b.etat||'')}"${dis} oninput="majBilanJoueur('${eid}','etat',this.value)"></label>
+        <label class="ms-mf bl-large">Lien vidéo de ses actions<input type="url" placeholder="https://… (Dropbox, Drive…)" value="${escapeHtml(b.video||'')}"${dis} oninput="majBilanJoueur('${eid}','video',this.value)"></label>
+      </div>
+      <div class="bl-crits">${BILAN_CRITERES.map(c=>`<label class="bl-crit" style="--c:${BILAN_COULEURS[c.cle]||'#0F1D45'}"><span>${escapeHtml(c.label)}</span>
+        <textarea rows="2" placeholder="Laisser vide si rien à dire"${dis} oninput="majBilanRetour('${eid}','${c.cle}',this.value)">${escapeHtml((b.retours||{})[c.cle]||'')}</textarea></label>`).join('')}</div>
+    </div>`;
+  }).join('')||(joueurs.length?'<div class="bl-vide">Clique sur les joueurs à cibler ci-dessus.</div>':'');
+}
+function basculerCibleBilan(eid){
+  if(!peutEcrire())return;
+  const i=msBilan.cibles.indexOf(eid);
+  if(i>=0)msBilan.cibles.splice(i,1); else msBilan.cibles.push(eid);
+  msModifie(); renderBilanMatch();
+}
+function majBilan(cle,val){ if(ghLectureSeule)return; msBilan[cle]=val; msModifie(); }
+function majBilanJoueur(eid,cle,val){ if(ghLectureSeule)return; bilanJoueur(eid)[cle]=val; msModifie(); }
+function majBilanRetour(eid,cle,val){ if(ghLectureSeule)return; const b=bilanJoueur(eid); b.retours=b.retours||{}; b.retours[cle]=val; msModifie(); }
+
+/* ── Import du CSV indiv ── */
+function choisirCsvIndiv(){
+  if(!peutEcrire())return;
+  const d=document.getElementById('ms-match-date').value, adv=document.getElementById('ms-match-adv').value.trim();
+  if(!msMatchCourant||!d||!adv){ afficherToast('Enregistre d\'abord la feuille (date et adversaire) : le CSV est relié à la feuille enregistrée.'); return; }
+  const inp=document.getElementById('indiv-file'); inp.value=''; inp.click();
+}
+// Lecture CSV : séparateur détecté (; , ou tabulation), guillemets gérés
+function lireCsvTexte(texte){
+  texte=texte.replace(/^﻿/,'');
+  const l1=texte.split(/\r?\n/)[0]||'';
+  const sep=[';',',','\t'].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0];
+  const lignes=[]; let champ='', ligne=[], q=false;
+  for(let i=0;i<texte.length;i++){
+    const c=texte[i];
+    if(q){ if(c==='"'){ if(texte[i+1]==='"'){ champ+='"'; i++; } else q=false; } else champ+=c; }
+    else if(c==='"')q=true;
+    else if(c===sep){ ligne.push(champ); champ=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&texte[i+1]==='\n')i++; ligne.push(champ); champ=''; if(ligne.some(x=>x.trim()!==''))lignes.push(ligne); ligne=[]; }
+    else champ+=c;
+  }
+  ligne.push(champ); if(ligne.some(x=>x.trim()!==''))lignes.push(ligne);
+  return lignes;
+}
+// 0 = positif, 1 = neutre, 2 = négatif, 3 = sans résultat
+function classerResultatIndiv(r){
+  const s=normName(r).trim(); if(!s)return 3;
+  if(s.includes('POSIT')||/\+$/.test(s))return 0;
+  if(s.includes('NEGAT')||/[-−]$/.test(s))return 2;
+  if(s.includes('NEUTR')||/=$/.test(s))return 1;
+  return 3;
+}
+// Lignes du CSV → [{nom, action, resultat}] (une ligne "HBC, Kick" = 2 actions)
+function actionsDuCsv(lignes){
+  const ent=lignes[0].map(h=>normName(h).replace(/[^A-Z]/g,''));
+  const col=(...noms)=>ent.findIndex(h=>noms.includes(h));
+  const iJ=col('ROW','JOUEUR','NOM','PLAYER'), iA=col('ACTION','ACTIONS'), iR=col('RESULTAT','RESULTATS','RESULT'), iT=col('TIMELINE');
+  if(iJ<0||iA<0)throw new Error('colonnes « Row » (joueur) et « Action » introuvables');
+  const out=[];
+  lignes.slice(1).forEach(l=>{
+    const nom=(l[iJ]||'').trim(); if(!nom)return;
+    const acts=(l[iA]||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const res=iR>=0?(l[iR]||'').split(',').map(x=>x.trim()):[];
+    acts.forEach((a,k)=>out.push({nom,action:a,res:classerResultatIndiv(res[k]!=null?res[k]:(res.length===1?res[0]:''))}));
+  });
+  return {actions:out,timeline:iT>=0&&lignes[1]?(lignes[1][iT]||'').trim():''};
+}
+function lireCsvIndiv(input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let texte=r.result;
+    try{
+      const lignes=lireCsvTexte(texte);
+      if(lignes.length<2)throw new Error('fichier vide');
+      const {actions,timeline}=actionsDuCsv(lignes);
+      if(!actions.length)throw new Error('aucune action trouvée');
+      indivEnAttente={texte,nomFichier:f.name,actions,timeline};
+      ouvrirCorrespondanceIndiv();
+    }catch(e){ afficherToast('❌ CSV non reconnu : '+e.message); }
+  };
+  r.readAsText(f,'utf-8');
+}
+// Joueurs de l'effectif qui peuvent correspondre à un nom du CSV (prénom, début de prénom, initiales, nom)
+function candidatsIndiv(nomCsv){
+  const mots=normName(nomCsv).replace(/[^A-Z ]/g,' ').split(/\s+/).filter(Boolean); if(!mots.length)return [];
+  return effectif.joueurs.filter(j=>{
+    const pre=normName(j.prenom||'').replace(/[^A-Z ]/g,' ').trim(), preMots=pre.split(/\s+/).filter(Boolean);
+    const nom=normName(j.nom||'').replace(/[^A-Z ]/g,' ').trim(), nomMots=nom.split(/\s+/).filter(Boolean);
+    const okMot=w=>w===pre.replace(/ /g,'')||preMots.includes(w)||(w.length>=3&&pre.startsWith(w))
+      ||(w.length>=2&&preMots.length>1&&preMots.map(x=>x[0]).join('')===w);
+    if(mots.length>1)return mots.some(okMot)&&mots.some(w=>nomMots.some(x=>x.startsWith(w)));
+    return okMot(mots[0])||mots[0]===nom.replace(/ /g,'');
+  });
+}
+function ouvrirCorrespondanceIndiv(){
+  const memo=matchsData.correspondancesIndiv||{};
+  const feuille=joueursDeLaFeuille(), surFeuille=new Set(feuille.map(x=>x.card.effId));
+  const parNom={}; indivEnAttente.actions.forEach(a=>{ parNom[a.nom]=(parNom[a.nom]||0)+1; });
+  const tri=[...effectif.joueurs].sort((a,b)=>effNomComplet(a).localeCompare(effNomComplet(b),'fr',{sensitivity:'base'}));
+  const opt=(j,sel)=>`<option value="${j.id}"${sel===j.id?' selected':''}>${escapeHtml(effNomComplet(j))}</option>`;
+  const lignes=Object.entries(parNom).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([nom,n])=>{
+    const cle=normName(nom).trim(); let choix='', etat='';
+    if(memo[cle]&&(memo[cle]==='__ignore'||effJoueur(memo[cle]))){ choix=memo[cle]; etat='Mémorisé'; }
+    else{
+      const c=candidatsIndiv(nom), cf=c.filter(j=>surFeuille.has(j.id));
+      if(cf.length===1){ choix=cf[0].id; etat='Auto'; }
+      else if(!cf.length&&c.length===1){ choix=c[0].id; etat='Auto · hors feuille'; }
+      else etat=c.length?`À choisir (${c.length} possibles)`:'À choisir';
+    }
+    const surF=tri.filter(j=>surFeuille.has(j.id)), autres=tri.filter(j=>!surFeuille.has(j.id));
+    return `<tr data-nom="${escapeHtml(nom)}"><td><b>${escapeHtml(nom)}</b></td><td class="c">${n}</td>
+      <td><select class="indiv-sel${choix?'':' vide'}" onchange="this.classList.toggle('vide',!this.value)"><option value="">— choisir —</option><option value="__ignore"${choix==='__ignore'?' selected':''}>Ignorer ce nom</option>
+        ${surF.length?`<optgroup label="Sur la feuille">${surF.map(j=>opt(j,choix)).join('')}</optgroup>`:''}<optgroup label="Effectif">${autres.map(j=>opt(j,choix)).join('')}</optgroup></select></td>
+      <td class="indiv-etat ${etat.startsWith('À')?'a':''}">${etat}</td></tr>`;
+  }).join('');
+  document.getElementById('indiv-info').textContent=`${indivEnAttente.nomFichier} · ${indivEnAttente.actions.length} actions · ${Object.keys(parNom).length} noms${indivEnAttente.timeline?' · '+indivEnAttente.timeline:''}`;
+  document.getElementById('indiv-table').innerHTML='<thead><tr><th>Nom dans le CSV</th><th class="c">Actions</th><th>Joueur de l\'effectif</th><th>Proposition</th></tr></thead><tbody>'+lignes+'</tbody>';
+  document.getElementById('indiv-dest').textContent=`${INDIV_DOSSIER}/${nomFichierIndiv()}`;
+  document.getElementById('indiv-overlay').classList.add('show');
+}
+function fermerCorrespondanceIndiv(){ document.getElementById('indiv-overlay').classList.remove('show'); indivEnAttente=null; }
+function slugIndiv(s){ return normName(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'adversaire'; }
+function nomFichierIndiv(){ return `${document.getElementById('ms-match-date').value}_${slugIndiv(document.getElementById('ms-match-adv').value)}.csv`; }
+async function validerImportIndiv(){
+  if(!peutEcrire()||!indivEnAttente)return;
+  const lignes=[...document.querySelectorAll('#indiv-table tbody tr')];
+  const manquants=lignes.filter(tr=>!tr.querySelector('select').value).map(tr=>tr.dataset.nom);
+  if(manquants.length){ afficherToast('Choisis un joueur (ou « Ignorer ») pour : '+manquants.join(', ')); return; }
+  const corr={}; matchsData.correspondancesIndiv=matchsData.correspondancesIndiv||{};
+  lignes.forEach(tr=>{ const v=tr.querySelector('select').value; corr[tr.dataset.nom]=v; matchsData.correspondancesIndiv[normName(tr.dataset.nom).trim()]=v; });
+  const joueurs={}, nonRelies={};
+  indivEnAttente.actions.forEach(a=>{
+    const eid=corr[a.nom];
+    if(!eid||eid==='__ignore'){ nonRelies[a.nom]=(nonRelies[a.nom]||0)+1; return; }
+    const p=joueurs[eid]||(joueurs[eid]={}); (p[a.action]||(p[a.action]=[0,0,0,0]))[a.res]++;
+  });
+  const fichier=`${INDIV_DOSSIER}/${nomFichierIndiv()}`;
+  const texte=indivEnAttente.texte, nomOrigine=indivEnAttente.nomFichier;
+  const btn=document.getElementById('indiv-valider'); btn.disabled=true; btn.textContent='Envoi…';
+  try{
+    const content=arrayBufferToBase64(new TextEncoder().encode(texte).buffer);
+    const sha=await githubGetSha(fichier);
+    await githubPutFile(fichier,content,`CSV indiv — ${nomFichierIndiv()}`,sha);
+  }catch(err){
+    btn.disabled=false; btn.textContent='✓ Valider l\'import';
+    afficherToast('❌ CSV non enregistré sur GitHub : '+err.message); return;
+  }
+  btn.disabled=false; btn.textContent='✓ Valider l\'import';
+  msIndiv={fichier,nomOrigine,importe:todayKey(),timeline:indivEnAttente.timeline,lignes:indivEnAttente.actions.length,joueurs,nonRelies};
+  const m=matchsData.matchs.find(x=>x.id===msMatchCourant); if(m)m.indiv=msIndiv;
+  saveMatchsToGitHub();
+  fermerCorrespondanceIndiv(); renderBilanMatch();
+  afficherToast(`✓ CSV indiv enregistré (${fichier}) et relié à la feuille.`);
+}
+
+/* ── Bilan PDF : page autonome ouverte dans un nouvel onglet ── */
+function bilanEsc(s){ return escapeHtml(s==null?'':String(s)); }
+// Radar simple : nombre d'actions par type ; vert = positives, gris = neutres, rouge = négatives
+function bilanRadar(actions){
+  const types=Object.keys(actions), n=types.length; if(!n)return '';
+  const tri=types.map(t=>actions[t]), vol=tri.map(t=>t[0]+t[1]+t[2]), mx=Math.max(...vol)||1;
+  const G='#1e9050', N='#9aa5b8', R='#c62828', NAVY='#0d2347';
+  if(n<3){ // trop peu de types pour un radar : barres
+    return '<div class="bl-barres">'+types.map((k,i)=>{ const t=tri[i];
+      return `<div class="bl-barre"><b>${bilanEsc(k)} ${vol[i]}</b><div>${[[t[0],G],[t[1],N],[t[2],R]].map(([v,c])=>v?`<i style="flex:${v};background:${c}">${v}</i>`:'').join('')}</div></div>`; }).join('')+'</div>';
+  }
+  const taille=270, W=taille+110, H=taille+10, cx=W/2, cy=H/2+4, Rr=taille/2-42;
+  const r=v=>Rr*Math.sqrt(v/mx), pt=(i,rr)=>[cx+rr*Math.sin(2*Math.PI*i/n), cy-rr*Math.cos(2*Math.PI*i/n)];
+  const poly=f=>tri.map((t,i)=>pt(i,r(f(t))).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const g=[];
+  for(let k=1;k<=4;k++)g.push(`<polygon points="${types.map((_,i)=>pt(i,Rr*Math.sqrt(k/4)).map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="${k===4?'#f4f8fd':'none'}" stroke="#c9d6ea"/>`);
+  types.forEach((_,i)=>{ const [x,y]=pt(i,Rr); g.push(`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d8e2f0"/>`); });
+  [[t=>t[0]+t[1]+t[2],R],[t=>t[0]+t[1],N],[t=>t[0],G]].forEach(([f,c])=>g.push(`<polygon points="${poly(f)}" fill="${c}" fill-opacity=".85" stroke="#fff" stroke-width="1.2"/>`));
+  g.push(`<polygon points="${poly(t=>t[0]+t[1]+t[2])}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`);
+  types.forEach((k,i)=>{
+    const t=tri[i]; let [lx,ly]=pt(i,Rr+16);
+    const anc=Math.abs(lx-cx)<10?'middle':(lx>cx?'start':'end'), dy=ly<cy-Rr*.6?-6:(ly>cy+Rr*.6?10:2);
+    g.push(`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anc}" font-size="11.5" font-weight="700" fill="${NAVY}">${bilanEsc(k)} ${vol[i]}</text>`
+      +`<text x="${lx.toFixed(1)}" y="${(ly+dy+13).toFixed(1)}" text-anchor="${anc}" font-size="10.8" font-weight="700"><tspan fill="${G}">+${t[0]}</tspan> <tspan fill="#6b778c">=${t[1]}</tspan> <tspan fill="${R}">−${t[2]}</tspan></text>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g.join('')}</svg>`;
+}
+// Frise des faits de jeu (RCV au-dessus, adversaire en dessous, score après chaque point marqué)
+function bilanFrise(evs,duree,adv){
+  const s=[...evs].sort((a,b)=>a.min-b.min); if(!s.length)return '';
+  const sc={rcv:0,adv:0}, W=1290, x0=110, x1=W-20, X=m=>x0+(x1-x0)*Math.min(m,duree)/duree, NAVY='#0d2347', GR='#8a94ab', GREEN='#1e9050';
+  const niv={rcv:[],adv:[]};
+  const items=s.filter(e=>FJ_TYPES[e.type]&&e.type!=='faute').map(e=>{
+    const t=FJ_TYPES[e.type], eq=t.equipe||(e.type==='changement'?'rcv':(e.joueurOuAdv==='__adv'?'adv':'rcv'));
+    let marque=false;
+    if(t.points&&t.equipe){ if(t.transfo){ sc[t.equipe]+=t.points+(e.resultat==='reussie'?2:0); marque=true; } else if(e.resultat==='reussie'){ sc[t.equipe]+=t.points; marque=true; } }
+    let l=0; while(niv[eq].some(([m,ll])=>Math.abs(e.min-m)<6&&ll===l))l++; niv[eq].push([e.min,l]);
+    return {e,eq,l,marque,score:`${sc.rcv}-${sc.adv}`};
+  });
+  const hr=Math.max(0,...items.filter(i=>i.eq==='rcv').map(i=>i.l)), ha=Math.max(0,...items.filter(i=>i.eq==='adv').map(i=>i.l));
+  const ym=60+hr*38+20, H=ym+34+ha*38+40, mt=duree/2;
+  const g=[`<rect x="${x0}" y="${ym-4}" width="${x1-x0}" height="8" rx="4" fill="#c9d6ea"/>`,
+    `<line x1="${X(mt)}" y1="10" x2="${X(mt)}" y2="${H-8}" stroke="${NAVY}" stroke-width="2" stroke-dasharray="5 4"/>`,
+    `<text x="${X(mt)+6}" y="20" font-size="12" font-weight="700" fill="${NAVY}">MI-TEMPS</text>`,
+    `<text x="0" y="${ym-30}" font-size="13" font-weight="700" fill="${NAVY}">RC VANNES</text>`,
+    `<text x="0" y="${ym+40}" font-size="13" font-weight="700" fill="${GR}">${bilanEsc(adv.toUpperCase().slice(0,14))}</text>`,
+    `<text x="${x0}" y="${ym+22}" text-anchor="middle" font-size="10.5" fill="#6a7a99">0'</text><text x="${x1}" y="${ym+22}" text-anchor="middle" font-size="10.5" fill="#6a7a99">${duree}'</text>`];
+  items.forEach(({e,eq,l,marque,score})=>{
+    const haut=eq==='rcv', y=haut?ym-34-l*38:ym+34+l*38, x=X(e.min), c=haut?NAVY:GR;
+    g.push(`<line x1="${x}" y1="${ym}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="1.2" opacity=".5"/>`);
+    const lettre={essai:'E',essai_adv:'E',penalite:'P',penalite_adv:'P',drop:'D',drop_adv:'D'}[e.type];
+    if(e.type==='essai'||e.type==='essai_adv')g.push(`<circle cx="${x}" cy="${y}" r="13" fill="${c}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">E</text>`);
+    else if(lettre){ const ok=e.resultat==='reussie'; g.push(`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="${ok?c:'#fff'}" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ok?'#fff':c}">${lettre}</text>`); }
+    else if(e.type==='carton_jaune'||e.type==='carton_rouge')g.push(`<rect x="${x-7}" y="${y-10}" width="14" height="20" rx="2" fill="${e.type==='carton_jaune'?'#f2c200':'#d32f2f'}" stroke="#00000033"/>`);
+    else if(e.type==='changement')g.push(`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${GREEN}" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${GREEN}">⇄</text>`);
+    const dyl=haut?-18:28;
+    g.push(`<text x="${x}" y="${y+dyl}" text-anchor="middle" font-size="${marque?11.5:10.5}" font-weight="${marque?700:400}" fill="${c}">${e.min}'${marque?' · '+score:''}</text>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g.join('')}</svg>`;
+}
+function construireBilanHTML(){
+  const val=id=>(document.getElementById(id)||{}).value||'';
+  const date=val('ms-match-date'), adv=val('ms-match-adv').trim()||'Adversaire', comp=val('ms-match-comp').trim(), lieu=val('ms-match-lieu');
+  const cond=lireConditionsMatch(), duree=parseInt(val('fj-duree'),10)||80;
+  const evs=msEvenements||[];
+  let score=val('ms-match-score').trim();
+  if(!score&&evs.length){ const s=scoreFaitsDeJeu(evs); score=`${s.rcv}-${s.adv}`; }
+  const m=score.match(/(\d+)\s*[-–:\/]\s*(\d+)/), res=m?(+m[1]>+m[2]?'VICTOIRE':(+m[1]<+m[2]?'DÉFAITE':'MATCH NUL')):'';
+  const mt=evs.length?(()=>{ const s=scoreFaitsDeJeu(evs.filter(e=>e.min<=duree/2)); return `${s.rcv}–${s.adv}`; })():'';
+  const terrain=[cond.surface,cond.etatTerrain?'Terrain '+cond.etatTerrain.toLowerCase():''].filter(Boolean);
+  const meteo=[cond.vent?'Vent '+cond.vent.toLowerCase():'',cond.pluie?(cond.pluie==='Aucune'?'Pas de pluie':'Pluie '+cond.pluie.toLowerCase()):'',cond.temperature||''].filter(Boolean);
+  const boites=[['SCORE',m?`${m[1]}–${m[2]}`:'—',0],mt?['MI-TEMPS',mt,0]:null,terrain.length?['TERRAIN',terrain.join('<br>'),1]:null,meteo.length?['MÉTÉO',meteo.join('<br>'),1]:null].filter(Boolean)
+    .map(([l,v,p])=>`<div class="boite"><div class="l">${l}</div><div class="v${p?' p':''}">${v}</div></div>`).join('');
+  const video=scUrlOk(msBilan.video)?msBilan.video.trim():'';
+  // Contexte : frise des faits de jeu
+  const ctx=evs.length?`<div class="section"><div class="sec-t">CONTEXTE DU MATCH</div><div class="sec-c ctx">${bilanFrise(evs,duree,adv)}
+    <div class="ctx-leg"><span class="lg e">E</span>Essai <span class="lg p">P</span>Pénalité réussie <span class="lg pk">P</span>Pénalité manquée <span class="lg p">D</span>Drop <span class="lg j"></span>Carton <span class="lg c">⇄</span>Remplacement</div>
+    </div></div>`:'';
+  // Joueurs ciblés
+  const temps={}; getMatchSheetSlots().forEach(sl=>{ const c=resolveMatchSheetPlayerFromInput(sl.input), mn=msMinInput(sl); if(c&&c.effId&&mn&&mn.value!=='')temps[c.effId]=mn.value; });
+  const feuille=joueursDeLaFeuille().sort((a,b)=>a.num-b.num).filter(x=>msBilan.cibles.includes(x.card.effId));
+  const blocs=feuille.map(x=>{
+    const eid=x.card.effId, j=effJoueur(eid)||{}, b=msBilan.joueurs[eid]||{}, act=(msIndiv&&msIndiv.joueurs&&msIndiv.joueurs[eid])||{};
+    const poste=x.num<=15?((POSTES_DETAIL.find(p=>p.num===x.num)||{}).label||`n°${x.num}`):`Remplaçant (n°${x.num})`;
+    const retours=BILAN_CRITERES.filter(c=>((b.retours||{})[c.cle]||'').trim())
+      .map(c=>`<li><span class="crit" style="--c:${BILAN_COULEURS[c.cle]}">${bilanEsc(c.label)}</span>${bilanEsc(b.retours[c.cle].trim())}</li>`).join('');
+    const avecRes=Object.fromEntries(Object.entries(act).filter(([,v])=>v[0]+v[1]+v[2]>0).sort((a,b)=>(b[1][0]+b[1][1]+b[1][2])-(a[1][0]+a[1][1]+a[1][2])));
+    const sansRes=Object.entries(act).filter(([,v])=>v[3]>0&&v[0]+v[1]+v[2]===0).map(([k,v])=>`${k} ${v[3]}`);
+    const t=[0,1,2].map(i=>Object.values(avecRes).reduce((s,v)=>s+v[i],0)), tot=t[0]+t[1]+t[2];
+    const radar=tot?`<div class="r-t">Actions du match <span>${tot} actions · <b style="color:#1e9050">${Math.round(100*t[0]/tot)} % +</b> · <b style="color:#6b778c">${Math.round(100*t[1]/tot)} % =</b> · <b style="color:#c62828">${Math.round(100*t[2]/tot)} % −</b></span></div>${bilanRadar(avecRes)}
+      <div class="r-leg"><i style="background:#1e9050"></i>positives<i style="background:#9aa5b8"></i>neutres<i style="background:#c62828"></i>négatives${sansRes.length?' · hors radar : '+bilanEsc(sansRes.join(', ')):''}</div>`
+      :'<div class="r-vide">Pas d’actions dans le CSV indiv</div>';
+    const vj=scUrlOk(b.video)?b.video.trim():'';
+    return `<div class="joueur">
+      <div class="j-gauche"><div class="j-prenom">${bilanEsc((j.prenom||x.card.name).toUpperCase())}</div><div class="j-nom">${bilanEsc(j.nom||'')}</div>
+        <div class="j-poste">${bilanEsc(poste)}</div><div class="j-trait"></div>
+        <div class="j-tps">Temps de jeu</div><div class="j-min">${temps[eid]!=null?bilanEsc(temps[eid])+' min':'—'}</div>
+        ${vj?`<a class="j-video" href="${bilanEsc(vj)}" target="_blank"><span class="pl">▶</span>SES ACTIONS</a>`:''}
+        <div class="j-bless">${bilanEsc((b.etat||'').trim()||'Pas de blessure')}</div></div>
+      <div class="j-texte">${retours?`<ul>${retours}</ul>`:'<div class="j-vide">Pas de commentaire.</div>'}</div>
+      <div class="j-radar">${radar}</div></div>`;
+  }).join('');
+  const comm=(msBilan.commentaire||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<p>${bilanEsc(l)}</p>`).join('');
+  const titre=`BILAN MATCH${comp?' — '+comp.toUpperCase():''}`;
+  const ligne3=[date?formatCritDate(date):'',comp.toUpperCase(),lieu==='ext'?'EXTÉRIEUR':'DOMICILE',res].filter(Boolean).join(' · ');
+  const corps=`<div class="entete"><img src="${LOGO_RCV_SRC}"><div class="sep"></div><div class="e-centre">
+    ${video?`<a class="e-video" href="${bilanEsc(video)}" target="_blank"><span class="pl">▶</span><div><b>RETOUR VIDÉO</b><small>Récap du match</small></div></a>`:''}
+    <div class="e-l1">${bilanEsc(titre)}</div><div class="e-l2">RC VANNES vs ${bilanEsc(adv.toUpperCase())}</div><div class="e-l3">${bilanEsc(ligne3)}</div>
+    <div class="boites">${boites}</div></div></div>
+    ${ctx}
+    ${blocs?`<div class="section"><div class="sec-t">BILAN INDIVIDUEL — JOUEURS CIBLÉS</div>${blocs}</div>`:''}
+    ${comm?`<div class="section"><div class="sec-t">COMMENTAIRE DU MATCH</div><div class="sec-c grand comm">${comm}</div></div>`:''}
+    <div class="pied"><span>${msIndiv?'Actions : '+bilanEsc(msIndiv.fichier):''}</span><span>RC Vannes · Bilan édité le ${formatCritDate(todayKey())}</span></div>`;
+  const nomFichier=`Bilan_RCV_${slugIndiv(adv)}_${date||todayKey()}`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${bilanEsc(nomFichier)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>${BILAN_CSS}</style></head><body>
+<div class="barre-outils"><button onclick="window.print()">🖨 Enregistrer en PDF</button><span>Dans la fenêtre d’impression, choisis « Enregistrer au format PDF ».</span></div>
+<div id="bilan">${corps}</div>
+<script>
+// Page PDF à la hauteur exacte du bilan (une seule longue page, comme les bilans habituels)
+window.addEventListener('load',()=>{ const h=Math.ceil(document.getElementById('bilan').getBoundingClientRect().height)+4;
+  const s=document.createElement('style'); s.textContent='@page{size:1365px '+h+'px;margin:0}'; document.head.appendChild(s); });
+<\/script></body></html>`;
+}
+function ouvrirBilanPDF(){
+  if(!msBilan.cibles.length&&!(msBilan.commentaire||'').trim()&&!msEvenements.length){ afficherToast('Le bilan est vide : choisis des joueurs ciblés ou écris un commentaire.'); return; }
+  const w=window.open('','_blank');
+  if(!w){ afficherToast('Le navigateur a bloqué l\'ouverture du bilan : autorise les fenêtres pour ce site.'); return; }
+  w.document.open(); w.document.write(construireBilanHTML()); w.document.close();
+}
+const BILAN_CSS=`
+*{box-sizing:border-box;}
+body{margin:0;background:#dfe8f3;font-family:'Barlow','DejaVu Sans',sans-serif;color:#0d2347;}
+.barre-outils{display:flex;gap:14px;align-items:center;background:#0a1b38;color:#c9d6ea;padding:10px 20px;font-size:14px;}
+.barre-outils button{background:#c8a840;color:#0d2347;border:0;border-radius:8px;padding:9px 18px;font-weight:700;font-size:15px;cursor:pointer;}
+#bilan{width:1365px;background:linear-gradient(180deg,#eef4fb,#dfeaf7);padding-bottom:4px;}
+@media print{ .barre-outils{display:none;} body{background:#fff;} #bilan{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
+.entete{background:#0d2347;display:flex;align-items:center;padding:22px 26px 26px 46px;gap:30px;}
+.entete img{width:175px;height:210px;object-fit:contain;}
+.sep{width:3px;align-self:stretch;background:#e8eef8;margin:6px 4px;}
+.e-centre{flex:1;}
+.e-l1{color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;letter-spacing:.5px;}
+.e-l2{color:#8cc8f0;font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:800;margin-top:4px;}
+.e-l3{color:#fff;font-size:18px;font-weight:700;margin-top:6px;letter-spacing:.5px;}
+.e-video{float:right;display:flex;align-items:center;gap:26px;text-decoration:none;background:#fff;border:4px solid #e52421;border-radius:16px;padding:12px 34px 12px 14px;}
+.e-video .pl{width:66px;height:66px;border-radius:50%;background:#e52421;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding-left:6px;}
+.e-video b{color:#0d2347;font-family:'Barlow Condensed',sans-serif;font-size:24px;letter-spacing:.5px;}
+.e-video small{display:block;color:#6a7a99;font-size:12px;margin-top:2px;}
+.boites{display:flex;background:#fff;border-radius:14px;margin-top:14px;padding:12px 0;}
+.boite{flex:1;text-align:center;border-right:3px solid #0d2347;}
+.boite:last-child{border-right:0;}
+.boite .l{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;}
+.boite .v{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;margin-top:2px;}
+.boite .v.p{font-size:19px;line-height:1.2;margin-top:4px;}
+.section{margin:16px 26px 0;}
+.sec-t{background:#0d2347;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;padding:6px 18px 4px;border-radius:10px 10px 0 0;}
+.sec-c{background:rgba(255,255,255,.6);border-radius:0 0 12px 12px;padding:12px 18px 14px;font-size:17px;line-height:1.45;}
+.sec-c.ctx{padding:8px 18px 14px;}
+.ctx-leg{display:flex;align-items:center;gap:6px;font-size:13px;color:#4a5a7a;margin:0 0 4px 110px;flex-wrap:wrap;}
+.ctx-leg .lg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:10px;font-weight:700;margin-left:12px;}
+.ctx-leg .lg.e{border-radius:50%;background:#0d2347;color:#fff;}
+.ctx-leg .lg.p{border-radius:4px;background:#0d2347;color:#fff;}
+.ctx-leg .lg.pk{border-radius:4px;border:2px solid #0d2347;color:#0d2347;}
+.ctx-leg .lg.j{width:11px;background:#f2c200;border-radius:2px;}
+.ctx-leg .lg.c{border-radius:50%;border:2px solid #1e9050;color:#1e9050;}
+.comm p{margin:0 0 7px;}
+.sec-c.grand{font-size:18px;}
+.joueur{display:grid;grid-template-columns:265px 1fr 380px;gap:8px;margin-top:8px;break-inside:avoid;}
+.j-gauche{background:#0a1b38;color:#fff;border-radius:10px;padding:12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.j-prenom{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;line-height:1;}
+.j-nom{font-size:15px;font-weight:700;color:#8cc8f0;letter-spacing:2px;margin-top:4px;}
+.j-poste{font-size:17px;font-weight:700;margin-top:6px;}
+.j-trait{width:150px;height:3px;background:#8cc8f0;margin:8px 0 6px;}
+.j-tps{font-size:15px;color:#c9d6ea;}
+.j-min{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;line-height:1.05;}
+.j-video{margin-top:12px;display:flex;align-items:center;gap:9px;text-decoration:none;background:#0061fe;color:#fff;border-radius:22px;padding:6px 16px 6px 6px;font-size:14px;font-weight:700;letter-spacing:1px;}
+.j-video .pl{width:26px;height:26px;border-radius:50%;background:#fff;color:#0061fe;font-size:12px;display:flex;align-items:center;justify-content:center;padding-left:2px;}
+.j-bless{margin-top:auto;width:100%;background:#fff;color:#0d2347;border-radius:10px;padding:6px 0;font-size:14px;font-weight:700;margin-top:14px;}
+.j-texte{background:rgba(255,255,255,.65);border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.45;}
+.j-texte ul{margin:0;padding:0;list-style:none;}
+.j-texte li{margin-bottom:6px;}
+.j-vide,.r-vide{color:#8a94ab;font-style:italic;font-size:14px;}
+.r-vide{padding:40px 10px;}
+.crit{display:inline-block;background:var(--c);color:#fff;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-right:7px;vertical-align:1px;}
+.j-radar{background:#fff;border-radius:10px;padding:8px 6px 6px;text-align:center;}
+.r-t{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
+.r-t span{display:block;font-family:'Barlow',sans-serif;text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;color:#4a5a7a;margin-top:1px;}
+.r-leg{font-size:11px;color:#6a7a99;display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;}
+.r-leg i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px;}
+.bl-barres{padding:30px 16px;text-align:left;}
+.bl-barre{margin-bottom:12px;font-size:13px;}
+.bl-barre div{display:flex;height:18px;margin-top:3px;border-radius:4px;overflow:hidden;}
+.bl-barre i{display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:11px;font-weight:700;}
+.pied{margin:14px 26px 0;padding-bottom:16px;font-size:13px;color:#6a7a99;display:flex;justify-content:space-between;}
+`;
+
 // Numéros (1 à 15) couverts par un poste : poste détaillé → son numéro ; famille → tous ses numéros
 function numerosDuPoste(code){
   if(!code)return [];
@@ -3351,6 +3856,7 @@ function viderFeuilleMatch(){
   const l=document.getElementById('ms-match-lieu'); if(l)l.value='dom';
   renderConditionsMatch(); ecrireConditionsMatch({});
   msEvenements=[]; const du=document.getElementById('fj-duree'); if(du)du.value=80; renderFaitsDeJeu();
+  msBilan=nouveauBilan(); msIndiv=null;
   remplirSelectMatchs(); msEtat('Nouvelle feuille','');
 }
 function choisirFeuilleMatch(id){
@@ -3365,6 +3871,8 @@ function choisirFeuilleMatch(id){
   document.getElementById('ms-match-score').value=m.score||'';
   renderConditionsMatch(); ecrireConditionsMatch(m.conditions);
   msEvenements=JSON.parse(JSON.stringify(m.evenements||[]));
+  msBilan=Object.assign(nouveauBilan(),JSON.parse(JSON.stringify(m.bilan||{})));
+  msIndiv=m.indiv?JSON.parse(JSON.stringify(m.indiv)):null;
   document.getElementById('fj-duree').value=m.duree||80;
   const absents=[];
   getMatchSheetSlots().forEach(sl=>{
@@ -3394,7 +3902,8 @@ function enregistrerFeuilleMatch(){
   const data={date,adversaire:adv,competition:document.getElementById('ms-match-comp').value.trim(),
     lieu:document.getElementById('ms-match-lieu').value,score:document.getElementById('ms-match-score').value.trim(),
     conditions:lireConditionsMatch(),evenements:msEvenements,duree:parseInt(document.getElementById('fj-duree').value,10)||80,
-    compo,temps,maj:todayKey()};
+    compo,temps,bilan:msBilan,maj:todayKey()};
+  if(msIndiv)data.indiv=msIndiv;
   let m=msMatchCourant&&matchsData.matchs.find(x=>x.id===msMatchCourant);
   if(m)Object.assign(m,data);
   else{ m={id:'m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cree:todayKey(),...data}; matchsData.matchs.push(m); msMatchCourant=m.id; }
@@ -3410,15 +3919,23 @@ function supprimerFeuilleMatch(){
   saveMatchsToGitHub(); viderFeuilleMatch(); renderMatchSheetResults(); renderStatsTempsDeJeu();
   afficherToast('Feuille supprimée.');
 }
+// Emplacement des feuilles de match dans le dépôt de données : dossier "matchs" (avec les CSV indiv
+// dans matchs/indiv). Ancien emplacement notes/matchs.json : relu une seule fois si le nouveau fichier
+// n'existe pas encore, puis recopié dans matchs/ (l'ancien fichier n'est ni modifié ni supprimé).
+const MATCHS_FICHIER='matchs/matchs.json';
+const MATCHS_ANCIEN_FICHIER='notes/matchs.json';
 async function loadMatchsFromGitHub(){
   if(!githubCfg.owner||!githubCfg.repo||!githubCfg.token)return;
+  const lire=chemin=>fetch(githubApiUrl(chemin),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}});
   try{
-    const res=await fetch(githubApiUrl(`${githubCfg.notesPath}/matchs.json`),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}});
+    let res=await lire(MATCHS_FICHIER), migration=false;
+    if(res.status===404){ res=await lire(MATCHS_ANCIEN_FICHIER); migration=res.ok; }
     if(res.status===404){ remplirSelectMatchs(); renderStatsTempsDeJeu(); return; }
     if(!res.ok)throw new Error('HTTP '+res.status);
     const d=JSON.parse(await res.text());
-    matchsData={matchs:Array.isArray(d.matchs)?d.matchs:[]};
+    matchsData={matchs:Array.isArray(d.matchs)?d.matchs:[],correspondancesIndiv:d.correspondancesIndiv||{}};
     ghStatus('',`✓ ${matchsData.matchs.length} feuille(s) de match chargée(s).`);
+    if(migration&&!ghLectureSeule){ saveMatchsToGitHub(); console.info(`[Feuilles de match] copiées de ${MATCHS_ANCIEN_FICHIER} vers ${MATCHS_FICHIER}`); }
   }catch(err){ ghStatus('err','❌ Chargement des feuilles de match : '+err.message); }
   remplirSelectMatchs(); renderStatsTempsDeJeu();
 }
@@ -3428,7 +3945,7 @@ function saveMatchsToGitHub(){
   msSaveTimer=setTimeout(async()=>{
     try{
       const content=arrayBufferToBase64(new TextEncoder().encode(JSON.stringify(matchsData)).buffer);
-      const path=`${githubCfg.notesPath}/matchs.json`;
+      const path=MATCHS_FICHIER;
       const sha=await githubGetSha(path);
       await githubPutFile(path,content,'Mise à jour des feuilles de match',sha);
       ghStatus('','✓ Feuilles de match enregistrées sur GitHub.');
