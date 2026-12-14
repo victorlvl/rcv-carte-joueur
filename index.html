@@ -2965,16 +2965,16 @@ function resolveComparePlayer(id){
 // particulier (kind:'physique') : ce n'est pas noté en étoiles mais le score Physique existant
 // (0 à 100), ramené sur la même échelle 0-5 que les autres axes (÷20) pour que toutes les barres
 // du graphique restent comparables entre elles.
+// Colonnes des tableaux et barres du graphique de la Feuille de match
+// (Médical et Dimension mentale retirés : ils restent notés dans l'onglet Scolarité / Extra-rugby)
 const MATCHSHEET_AXES=[
   {label:'Jeu au poste', kind:'group', aspect:'technique', groupKey:null},
   {label:'Ruck', kind:'group', aspect:'technique', groupKey:'ruck'},
   {label:'Attaque', kind:'group', aspect:'technique', groupKey:'attaque'},
   {label:'Défense', kind:'group', aspect:'technique', groupKey:'defense'},
   {label:'Transition', kind:'group', aspect:'technique', groupKey:'transition'},
-  {label:'Médical', kind:'group', aspect:'citoyennete', groupKey:'medical'},
   {label:'Dimension Physique', kind:'physique'},
   {label:'Communication', kind:'group', aspect:'technique', groupKey:'communication'}, // groupe Communication des Compétences rugby
-  {label:'Dimension Mentale', kind:'group', aspect:'citoyennete', groupKey:'mental'},
 ];
 
 // Date de référence des évaluations sur la Feuille de match : la VEILLE du match.
