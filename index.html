@@ -2139,11 +2139,11 @@ const TECHNIQUE_COMMON_GROUPS=[
 // FLANKER et N°8 partagent le même groupe "3ème ligne" (la liste fournie ne donne
 // qu'une seule entrée générique "3eme ligne" pour ces deux postes) — objet partagé
 // intentionnellement (voir reconciliation après chargement GitHub, plus bas).
-const POSTE_GROUP_3EME_LIGNE={key:'poste_3eme_ligne',label:'Jeu au poste (3e Ligne)',criteres:['Support mêlée','Challenge Aérien','QI Touche offensive','Défense de touche']};
+const POSTE_GROUP_3EME_LIGNE={key:'poste_3eme_ligne',label:'Jeu au poste (3e Ligne)',criteres:['Support mêlée',"Réception coup d'envoi",'QI Touche offensive','Défense de touche','Défense Stroll','Stroll Offensif']};
 const TECHNIQUE_POSTE_GROUPS={
-  'PILIER':{key:'poste_pilier',label:'Jeu au poste (Pilier)',criteres:['Posture mêlée','Impact mêlée','Lift','Sacking']},
-  'TALONNEUR':{key:'poste_talonneur',label:'Jeu au poste (Talon)',criteres:['Structure mêlée','Impact mêlée','Lancé','Leadership']},
-  '2ème LIGNE':{key:'poste_2eme_ligne',label:'Jeu au poste (2e Ligne)',criteres:['Transfert mêlée','Jump','Lift','Sacking']},
+  'PILIER':{key:'poste_pilier',label:'Jeu au poste (Pilier)',criteres:['Posture mêlée','Impact mêlée','Lift','Sacking','Défense Stroll','Stroll Offensif']},
+  'TALONNEUR':{key:'poste_talonneur',label:'Jeu au poste (Talon)',criteres:['Structure mêlée','Impact mêlée','Lancé','Leadership','Défense Stroll','Stroll Offensif']},
+  '2ème LIGNE':{key:'poste_2eme_ligne',label:'Jeu au poste (2e Ligne)',criteres:['Transfert mêlée','Jump','Lift','Sacking','Défense Stroll','Stroll Offensif']},
   'FLANKER':POSTE_GROUP_3EME_LIGNE,
   'N°8':POSTE_GROUP_3EME_LIGNE,
   'DEMI':{key:'poste_demi_ml',label:'Jeu au poste (Demi Mêlée)',criteres:['Conduite du match','Communication défense','Lecture opportunités','JAP','Qualité de passe']},
@@ -2157,6 +2157,38 @@ const TECHNIQUE_POSTE_GROUPS={
 // mentales (Médical, Dimension mentale). Les "key" ne doivent pas changer : c'est sous ces clés
 // que les notes sont rangées dans notes/latest.json.
 // Pour ajouter un groupe : un objet {key, label, criteres:[...]} dans ce tableau.
+// ── RENOMMAGES DE SOUS-CRITÈRES (les notes déjà données sont gardées) ──
+// Une note est rangée sous la clé "groupe.sous_critere" (slugCrit du libellé). Renommer un
+// sous-critère change donc sa clé : pour ne pas perdre l'historique, on ajoute ici une ligne
+// [aspect, clé du groupe, ancien libellé, nouveau libellé]. Au chargement des notes, l'historique
+// (staff et auto-évaluation, toutes les dates) est déplacé de l'ancienne clé vers la nouvelle,
+// puis le fichier est réenregistré une fois. Inutile pour un simple changement de majuscules,
+// d'accents ou de ponctuation (la clé reste la même).
+const RENOMMAGES_CRITERES=[
+  ['technique','poste_3eme_ligne','Challenge Aérien',"Réception coup d'envoi"], // déc. 2026
+];
+function appliquerRenommagesCriteres(data){
+  let change=false;
+  RENOMMAGES_CRITERES.forEach(([aspect,groupe,ancien,nouveau])=>{
+    const kA=`${groupe}.${slugCrit(ancien)}`, kN=`${groupe}.${slugCrit(nouveau)}`;
+    if(kA===kN)return;
+    Object.values(data[aspect]||{}).forEach(entry=>{
+      const sc=entry&&entry.scores; if(!sc||sc[kA]===undefined)return;
+      const enObjet=h=>Array.isArray(h)?{staff:h}:(h||{}); // ancien format (tableau) = staff
+      const a=enObjet(sc[kA]), n=enObjet(sc[kN]);
+      const fusion={};
+      new Set([...Object.keys(a),...Object.keys(n)]).forEach(ev=>{
+        const parDate={};
+        (a[ev]||[]).forEach(e=>parDate[e.date]=e);
+        (n[ev]||[]).forEach(e=>parDate[e.date]=e); // même jour : la note sous le nouveau nom gagne
+        fusion[ev]=Object.values(parDate).sort((x,y)=>x.date.localeCompare(y.date));
+      });
+      sc[kN]=fusion; delete sc[kA]; change=true;
+    });
+  });
+  return change;
+}
+
 let CITOYENNE_GROUPS=[
   {key:'scolarité', label:'Scolarité', criteres:['Assiduité','Communication','Engagement','Autonomie','Rigueur']},
   {key:'citoyen', label:'Responsabilité citoyenne', criteres:['Contribution','Organisation','Comportement']},
@@ -7219,7 +7251,8 @@ async function loadNotesFromGitHub(){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const text=await res.text();
     const parsed=JSON.parse(text);
-    const migre=fusionnerMentalDansExtraScolaire(parsed); // ancien onglet Compétences mentales → Extra-scolaire
+    let migre=fusionnerMentalDansExtraScolaire(parsed); // ancien onglet Compétences mentales → Extra-scolaire
+    if(appliquerRenommagesCriteres(parsed))migre=true; // sous-critères renommés : notes déplacées
     aspectsData={technique:parsed.technique||{},citoyennete:parsed.citoyennete||{},infos:parsed.infos||{}};
     ghStatus('','✓ Notes chargées depuis GitHub.');
     if(migre)saveNotesToGitHub(); // enregistre une fois le fichier au nouveau format
