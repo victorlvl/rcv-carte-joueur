@@ -407,6 +407,8 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .btn-ms-clear{font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:1.5px;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:700;background:transparent;border:1px solid #d0a0a0;color:#a05050;white-space:nowrap;transition:all .15s;}
 .btn-ms-clear:hover{background:var(--red);border-color:var(--red);color:#fff;}
 .ms-section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 9px;}
+.ms-notes-date{font-size:.68rem;color:var(--text-dim);margin:-4px 0 8px;}
+.ms-notes-date b{color:var(--navy);}
 .ms-results-title{font-family:'Barlow Condensed',sans-serif;font-size:.64rem;letter-spacing:3px;text-transform:uppercase;border-left:3px solid var(--accent-light);padding-left:8px;font-weight:700;color:var(--navy);margin:18px 0 9px;}
 .ms-score-table{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:.66rem;}
 .ms-score-table th{background:var(--navy);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.5rem;letter-spacing:.5px;text-transform:uppercase;padding:6px 5px;text-align:center;}
@@ -1331,7 +1333,7 @@ body.lecture-seule .sc-ecr{display:none !important;}
       </div>
   <div class="ms-match-bar">
     <label class="ms-mf ms-mf-feuille">Feuille<select id="ms-match-select" onchange="choisirFeuilleMatch(this.value)"></select></label>
-    <label class="ms-mf">Date du match<input type="date" id="ms-match-date" oninput="msModifie()"></label>
+    <label class="ms-mf">Date du match<input type="date" id="ms-match-date" oninput="msModifie()" onchange="renderMatchSheetResults()"></label>
     <label class="ms-mf">Adversaire<input type="text" id="ms-match-adv" maxlength="60" placeholder="Équipe adverse" oninput="msModifie()"></label>
     <label class="ms-mf">Compétition<input type="text" id="ms-match-comp" maxlength="60" placeholder="Championnat, journée…" oninput="msModifie()"></label>
     <label class="ms-mf">Lieu<select id="ms-match-lieu" onchange="msModifie()"><option value="dom">Domicile</option><option value="ext">Extérieur</option></select></label>
@@ -1375,6 +1377,7 @@ body.lecture-seule .sc-ecr{display:none !important;}
   </table>
 
   <div class="ms-results-title">Scores de la composition</div>
+  <div class="ms-notes-date" id="ms-notes-date"></div>
   <table class="ms-score-table" id="ms-score-table">
     <thead><tr id="ms-score-thead-row"></tr></thead>
     <tbody id="ms-score-tbody"></tbody>
@@ -3209,10 +3212,20 @@ const MATCHSHEET_AXES=[
   {label:'Dimension Mentale', kind:'group', aspect:'citoyennete', groupKey:'mental'},
 ];
 
+// Date de référence des évaluations sur la Feuille de match : la VEILLE du match.
+// Seules les notes données avant le jour du match comptent (une évaluation faite le jour du
+// match ou après n'apparaît pas sur la feuille). Sans date de match saisie : aujourd'hui.
+function dateNotesFeuille(){
+  const d=(document.getElementById('ms-match-date')||{}).value;
+  if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return todayKey();
+  const [a,m,j]=d.split('-').map(Number);
+  const v=new Date(a,m-1,j-1); // la veille (gère le changement de mois / d'année)
+  return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+}
 function matchSheetAxisValue(axis,card){
   if(!card)return null;
   if(axis.kind==='physique') return typeof card.score==='number' ? card.score/20 : null;
-  return axisAverage({label:axis.label,aspect:axis.aspect,groupKey:axis.groupKey}, card, 'staff', todayKey());
+  return axisAverage({label:axis.label,aspect:axis.aspect,groupKey:axis.groupKey}, card, 'staff', dateNotesFeuille());
 }
 
 // ── Liste déroulante "composition" : chaque champ joueur a son propre menu (.ms-combo-list)
@@ -3730,8 +3743,8 @@ const MS_NUM_POSTE={1:'pil',2:'tal',3:'pil',4:'l2',5:'l2',6:'l3',7:'l3',8:'l3',9
 
 // Joueurs d'un groupe de postes, triés : statut (ordre), puis note générale, puis nom.
 // Partagé par la Feuille de match (liste d'un poste) et le Plan de succession.
-function joueursDuGroupe(groupe){
-  const today=todayKey();
+function joueursDuGroupe(groupe,dateKey){
+  const today=dateKey||todayKey();
   const ordreStatut=card=>{const st=PLAYER_STATUSES[statutDe(card)];return st&&st.ordre!=null?st.ordre:99;}; // sans statut = en dernier
   const joueurs=cards.filter(c=>groupe.pos.includes(c.pos)).map(card=>({card,ordre:ordreStatut(card),note:noteGeneraleRugby(card,'staff',today)}));
   joueurs.sort((a,b)=>
@@ -3748,9 +3761,9 @@ function ouvrirListePoste(td){
   // Où chaque joueur est déjà placé sur la feuille (n° de maillot)
   const surFeuille={};
   getMatchSheetSlots().forEach(sl=>{const c=resolveMatchSheetPlayerFromInput(sl.input);if(c)surFeuille[c.id]=parseInt(sl.num);});
-  const joueurs=joueursDuGroupe(groupe);
+  const joueurs=joueursDuGroupe(groupe,dateNotesFeuille()); // notes d'avant le match
   document.getElementById('mspl-title').textContent=groupe.titre;
-  document.getElementById('mspl-sub').textContent=`${joueurs.length} joueur${joueurs.length>1?'s':''} · classés par statut puis note générale (Compétences rugby, staff)`;
+  document.getElementById('mspl-sub').textContent=`${joueurs.length} joueur${joueurs.length>1?'s':''} · classés par statut puis note générale (Compétences rugby, staff${document.getElementById('ms-match-date').value?', évaluations d\'avant le '+formatCritDate(document.getElementById('ms-match-date').value):''})`;
   const table=document.getElementById('mspl-table');
   if(!joueurs.length){table.innerHTML='<tr><td style="color:var(--text-dim);font-style:italic;">Aucun joueur à ce poste.</td></tr>';}
   else{
@@ -3990,12 +4003,18 @@ function renderMatchSheetResults(){
   const tbody=document.getElementById('ms-score-tbody');
   const theadRow=document.getElementById('ms-score-thead-row');
   if(!tbody||!theadRow)return;
+  const info=document.getElementById('ms-notes-date');
+  if(info){
+    const d=document.getElementById('ms-match-date').value;
+    info.innerHTML=d?`Évaluations du staff faites <b>avant le ${escapeHtml(formatCritDate(d))}</b> (jour du match exclu) — les notes données ensuite ne sont pas prises en compte.`
+      :'Pas de date de match : toutes les évaluations jusqu\'à aujourd\'hui sont prises en compte.';
+  }
   theadRow.innerHTML='<th>N°</th><th>Poste</th><th>Joueur</th><th class="ms-gen">Note générale</th>'+MATCHSHEET_AXES.map(ax=>`<th>${escapeHtml(ax.label)}</th>`).join('');
   const slots=getMatchSheetSlots();
   const rows=slots.map(slot=>{
     const card=resolveMatchSheetPlayerFromInput(slot.input);
     const values=MATCHSHEET_AXES.map(ax=>matchSheetAxisValue(ax,card));
-    const gen=card?noteGeneraleRugby(card,'staff',todayKey()):null; // note générale Compétences rugby (staff)
+    const gen=card?noteGeneraleRugby(card,'staff',dateNotesFeuille()):null; // note générale Compétences rugby (staff), avant le match
     return {slot,card,values,gen};
   });
   const titulaires=rows.filter(r=>!r.slot.banc), remplacants=rows.filter(r=>r.slot.banc);
