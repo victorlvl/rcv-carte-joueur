@@ -811,7 +811,6 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 .vac-g .e{font-size:.58rem;color:var(--text-dim);font-weight:700;}
 .vac-g .d{padding:5px 0;border-radius:5px;cursor:pointer;color:var(--navy);user-select:none;}
 .vac-g .d:hover{background:#e8eef8;}
-.vac-g .d.dim{color:#b5bccb;}
 .vac-g .d.pose{background:#1e9050;color:#fff;font-weight:700;}
 .vac-g .d.pose.ancien{background:#b9d8c4;}
 .vac-g .d.ajd{outline:2px solid var(--navy);}
@@ -2731,7 +2730,7 @@ function renderEffFiche(){
 /* ── Vacances (fiche Informations, joueurs Espoirs pour l'instant) ──
    Enregistré dans la fiche de l'effectif : j.vacances = {quota, limite:'AAAA-MM-JJ', periodes:[{du,au}]}.
    • Quota et date limite propres à chaque joueur, modifiés à la main (ex. chaque année).
-   • Jours décomptés : du lundi au samedi (le dimanche ne compte pas).
+   • Jours décomptés : tous les jours, du lundi au dimanche (semaines entières).
    • Période de référence : les 12 mois qui précèdent la date limite (une période plus ancienne reste
      affichée mais n'est plus décomptée → changer la date limite d'un an "remet le compteur à zéro").
    • Alerte ⚠ (fiche + liste) : date limite dans 30 jours ou moins (ou dépassée) et jours restant à poser.
@@ -2740,22 +2739,20 @@ const VAC_ALERTE_JOURS=30;
 function vacancesActives(j){ return !!j&&estEspoir(j.categorie); }
 function vacDate(s){ const [a,m,d]=String(s).split('-').map(Number); return new Date(a,(m||1)-1,d||1); }
 function vacCle(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function vacJourCompte(d){ return d.getDay()!==0; } // lundi → samedi
-// Ensemble des jours posés (clés AAAA-MM-JJ, du lundi au samedi), dans la période de référence si "limite" est donnée
+// Ensemble des jours posés (clés AAAA-MM-JJ), dans la période de référence si "limite" est donnée
 function vacJoursPoses(v,dansPeriode){
   const jours=new Set(); if(!v)return jours;
   let debut=null, fin=null;
   if(dansPeriode&&v.limite){ fin=vacDate(v.limite); debut=new Date(fin); debut.setFullYear(debut.getFullYear()-1); debut.setDate(debut.getDate()+1); }
   (v.periodes||[]).forEach(p=>{
     for(let d=vacDate(p.du);d<=vacDate(p.au);d.setDate(d.getDate()+1)){
-      if(!vacJourCompte(d))continue;
       if(debut&&(d<debut||d>fin))continue;
       jours.add(vacCle(d));
     }
   });
   return jours;
 }
-function vacNbJours(du,au){ let n=0; for(let d=vacDate(du);d<=vacDate(au);d.setDate(d.getDate()+1))if(vacJourCompte(d))n++; return n; }
+function vacNbJours(du,au){ return Math.round((vacDate(au)-vacDate(du))/864e5)+1; }
 // État du compteur : {quota, poses, reste, joursAvant (jusqu'à la date limite), alerte}
 function vacEtat(j){
   const v=j&&j.vacances; if(!vacancesActives(j)||!v)return null;
@@ -2787,7 +2784,7 @@ function renderEffVacances(){
       +['L','M','M','J','V','S','D'].map(x=>`<span class="e">${x}</span>`).join('')+'<span></span>'.repeat(dec);
     for(let k=1;k<=n;k++){
       const d=new Date(an,m,k), c=vacCle(d);
-      const cls=['d',d.getDay()===0?'dim':'',posesTous.has(c)?(dansPeriode.has(c)?'pose':'pose ancien'):'',c===ajd?'ajd':'',c===v.limite?'lim':'',c===vacDebut?'sel':''].filter(Boolean).join(' ');
+      const cls=['d',posesTous.has(c)?(dansPeriode.has(c)?'pose':'pose ancien'):'',c===ajd?'ajd':'',c===v.limite?'lim':'',c===vacDebut?'sel':''].filter(Boolean).join(' ');
       h+=`<span class="${cls}"${ghLectureSeule?'':` onclick="vacClicJour('${c}')"`} title="${d.toLocaleDateString('fr-FR')}">${k}</span>`;
     }
     return h+'</div></div>';
