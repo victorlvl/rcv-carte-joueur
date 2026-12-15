@@ -863,6 +863,7 @@ body.lecture-seule .vac-g .d{cursor:default;}
 @media (max-width:700px){ .ef-vid-ajout{grid-template-columns:1fr 1fr;} .ef-vid-ajout input[type=url]{grid-column:1/-1;} }
 .ef-pill.vid{background:#fff;color:#c4302b;cursor:pointer;}
 .ef-sec-title{font-family:'Barlow Condensed',sans-serif;font-size:.66rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--accent-light);margin-bottom:8px;}
+.ef-pile{grid-row:span 2;display:flex;flex-direction:column;gap:8px;}
 .ef-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;}
 .ef-grid.g4{grid-template-columns:minmax(0,1.35fr) minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr);}
 @media (max-width:700px){.ef-grid,.ef-grid.g4{grid-template-columns:1fr 1fr;}}
@@ -2602,7 +2603,7 @@ function blocCategorieHTML(j,pref){
     const mou=estEspoir(j.categorie)
       ?`<label class="ef-coche"><input type="checkbox"${j.mouchiousse?' checked':''}${dis} onchange="${pref}('mouchiousse',this.checked)"><span>Mouchiousse</span></label>`
        +`<label class="ef-coche"><input type="checkbox"${j.assimilePro?' checked':''}${dis} onchange="${pref}('assimilePro',this.checked)"><span>Assimilé PRO</span></label>`:'';
-    return h+statut+fin+entree+mou;
+    return h+statut+`<div class="ef-pile">${entree}${fin}</div>`+mou; // entrée au club au-dessus de la fin de contrat
   }
   return h+`<label class="ef-f">Tendance<select${dis} onchange="${pref}('tendance',this.value)"><option value="">— Aucune —</option>`
     +Object.entries(TENDANCES).map(([k,t])=>`<option value="${k}"${j.tendance===k?' selected':''}>${escapeHtml(t.label)}</option>`).join('')+`</select>
