@@ -3617,14 +3617,23 @@ function bilanRadar(actions){
     return '<div class="bl-barres">'+types.map((k,i)=>{ const t=tri[i];
       return `<div class="bl-barre"><b>${bilanEsc(k)} ${vol[i]}</b><div>${[[t[0],G],[t[1],N],[t[2],R]].map(([v,c])=>v?`<i style="flex:${v};background:${c}">${v}</i>`:'').join('')}</div></div>`; }).join('')+'</div>';
   }
-  const taille=270, W=taille+110, H=taille+10, cx=W/2, cy=H/2+4, Rr=taille/2-42;
-  const r=v=>Rr*Math.sqrt(v/mx), pt=(i,rr)=>[cx+rr*Math.sin(2*Math.PI*i/n), cy-rr*Math.cos(2*Math.PI*i/n)];
-  const poly=f=>tri.map((t,i)=>pt(i,r(f(t))).map(x=>x.toFixed(1)).join(',')).join(' ');
+  // Radar à cercle central : les branches partent d'un petit cercle (nombre total d'actions au milieu).
+  // Longueur d'une branche = nombre d'actions (échelle racine carrée : les petites actions restent visibles).
+  // Sur chaque branche, du centre vers le bord : négatives (rouge), neutres (gris), positives (vert),
+  // chacune selon sa part de l'action → pas de trait isolé quand un joueur a peu de négatif.
+  const taille=290, W=taille+110, H=taille+10, cx=W/2, cy=H/2+4, Rr=taille/2-42, r0=Rr*0.24;
+  const r=v=>r0+(Rr-r0)*Math.sqrt(v/mx), pt=(i,rr)=>[cx+rr*Math.sin(2*Math.PI*i/n), cy-rr*Math.cos(2*Math.PI*i/n)];
+  const poly=f=>types.map((_,i)=>pt(i,f(i)).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const part=(i,cumul)=>r0+(r(vol[i])-r0)*cumul/vol[i];
   const g=[];
-  for(let k=1;k<=4;k++)g.push(`<polygon points="${types.map((_,i)=>pt(i,Rr*Math.sqrt(k/4)).map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="${k===4?'#f4f8fd':'none'}" stroke="#c9d6ea"/>`);
-  types.forEach((_,i)=>{ const [x,y]=pt(i,Rr); g.push(`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d8e2f0"/>`); });
-  [[t=>t[0]+t[1]+t[2],R],[t=>t[0]+t[1],N],[t=>t[0],G]].forEach(([f,c])=>g.push(`<polygon points="${poly(f)}" fill="${c}" fill-opacity=".85" stroke="#fff" stroke-width="1.2"/>`));
-  g.push(`<polygon points="${poly(t=>t[0]+t[1]+t[2])}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`);
+  for(let k=1;k<=4;k++)g.push(`<polygon points="${poly(()=>r0+(Rr-r0)*Math.sqrt(k/4))}" fill="${k===4?'#f4f8fd':'none'}" stroke="#c9d6ea"/>`);
+  types.forEach((_,i)=>{ const [x,y]=pt(i,Rr), [x0,y0]=pt(i,r0); g.push(`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d8e2f0"/>`); });
+  [[i=>part(i,vol[i]),G],[i=>part(i,tri[i][2]+tri[i][1]),N],[i=>part(i,tri[i][2]),R]]
+    .forEach(([f,c])=>g.push(`<polygon points="${poly(f)}" fill="${c}" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>`));
+  g.push(`<polygon points="${poly(i=>r(vol[i]))}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`);
+  g.push(`<polygon points="${poly(()=>r0)}" fill="#fff" stroke="#c9d6ea"/>`
+    +`<text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="17" font-weight="800" fill="${NAVY}">${vol.reduce((a,b)=>a+b,0)}</text>`
+    +`<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="8.5" fill="#6a7a99">actions</text>`);
   types.forEach((k,i)=>{
     const t=tri[i]; let [lx,ly]=pt(i,Rr+16);
     const anc=Math.abs(lx-cx)<10?'middle':(lx>cx?'start':'end'), dy=ly<cy-Rr*.6?-6:(ly>cy+Rr*.6?10:2);
@@ -3696,7 +3705,7 @@ function construireBilanHTML(){
     const sansRes=Object.entries(act).filter(([,v])=>v[3]>0&&v[0]+v[1]+v[2]===0).map(([k,v])=>`${k} ${v[3]}`);
     const t=[0,1,2].map(i=>Object.values(avecRes).reduce((s,v)=>s+v[i],0)), tot=t[0]+t[1]+t[2];
     const radar=tot?`<div class="r-t">Actions du match <span>${tot} actions · <b style="color:#1e9050">${Math.round(100*t[0]/tot)} % +</b> · <b style="color:#6b778c">${Math.round(100*t[1]/tot)} % =</b> · <b style="color:#c62828">${Math.round(100*t[2]/tot)} % −</b></span></div>${bilanRadar(avecRes)}
-      <div class="r-leg"><i style="background:#1e9050"></i>positives<i style="background:#9aa5b8"></i>neutres<i style="background:#c62828"></i>négatives${sansRes.length?' · hors radar : '+bilanEsc(sansRes.join(', ')):''}</div>`
+      <div class="r-leg">du centre au bord :<i style="background:#c62828"></i>négatives<i style="background:#9aa5b8"></i>neutres<i style="background:#1e9050"></i>positives${sansRes.length?' · hors radar : '+bilanEsc(sansRes.join(', ')):''}</div>`
       :'<div class="r-vide">Pas d’actions dans le CSV indiv</div>';
     const vj=scUrlOk(b.video)?b.video.trim():'';
     return `<div class="joueur">
@@ -3792,6 +3801,7 @@ body{margin:0;background:#dfe8f3;font-family:'Barlow','DejaVu Sans',sans-serif;c
 .r-vide{padding:40px 10px;}
 .crit{display:inline-block;background:var(--c);color:#fff;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-right:7px;vertical-align:1px;}
 .j-radar{background:#fff;border-radius:10px;padding:8px 6px 6px;text-align:center;}
+.j-radar svg{max-width:100%;height:auto;}
 .r-t{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
 .r-t span{display:block;font-family:'Barlow',sans-serif;text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;color:#4a5a7a;margin-top:1px;}
 .r-leg{font-size:11px;color:#6a7a99;display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;}
