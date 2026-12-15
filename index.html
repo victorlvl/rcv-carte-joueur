@@ -792,7 +792,6 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 /* Bloc Vacances (fiche Informations) */
 .vac-regles{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;}
 .vac-regles .ef-f{flex:0 0 170px;}
-.vac-info{flex:1 1 220px;align-self:center;}
 .vac-haut{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:8px;margin-bottom:10px;}
 .vac-k{border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:#fff;}
 .vac-k .v{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.05;}
@@ -821,18 +820,14 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 body.lecture-seule .vac-g .d{cursor:default;}
 .vac-aide{font-size:.66rem;color:var(--text-dim);margin:8px 0 6px;}
 .vac-aide a{color:var(--accent-light);cursor:pointer;text-decoration:underline;}
-.vac-lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-left:4px;}
-.vac-lg.lim{background:#c62828;} .vac-lg.ajd{outline:2px solid var(--navy);}
-.vac-per{display:flex;flex-wrap:wrap;gap:6px;}
+.vac-per{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
 .vac-p{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:14px;padding:3px 6px 3px 10px;font-size:.7rem;background:#f4faf6;}
 .vac-p b{color:#1e9050;}
 .vac-p.ancien{opacity:.55;}
 .vac-p button{border:0;background:none;color:var(--text-dim);cursor:pointer;}
-.vac-vide{font-size:.7rem;color:var(--text-dim);font-style:italic;}
 @media (max-width:760px){ .vac-haut{grid-template-columns:1fr 1fr;} .vac-cals{grid-template-columns:auto 1fr auto;} .vac-cals .vac-mois+.vac-mois{display:none;} }
 .ef-coche{display:flex;align-items:center;gap:8px;align-self:end;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem;color:var(--text-main);font-weight:700;}
 .ef-coche input{width:16px;height:16px;accent-color:var(--navy);margin:0;}
-.ef-coche small{display:block;font-weight:400;font-size:.64rem;color:var(--text-dim);}
 .ef-fin.verif{background:#eef2fb;color:var(--accent-light);}
 .ef-vide{font-size:.75rem;color:var(--text-dim);padding:14px 4px;text-align:center;}
 .ef-ign{font-size:.7rem;color:var(--text-sub);margin-top:4px;}
@@ -2594,13 +2589,13 @@ function blocCategorieHTML(j,pref){
         +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="${k}"${j.statut===k?' selected':''}>${escapeHtml(s.label)}</option>`).join('')+`</select></label>`:'';
     const fin=`<label class="ef-f">Fin de contrat<input type="date" value="${escapeHtml(j.finContrat||'')}"${dis} onchange="${pref}('finContrat',this.value)">${a?`<span class="ef-hint warn">⚠ ${a.cls==='exp'?'Contrat expiré':'Expire dans moins de 6 mois'}</span>`:''}</label>`;
     const mou=estEspoir(j.categorie)
-      ?`<label class="ef-coche"><input type="checkbox"${j.mouchiousse?' checked':''}${dis} onchange="${pref}('mouchiousse',this.checked)"><span>Mouchiousse<small>Joue / s'entraîne avec les PRO</small></span></label>`
-       +`<label class="ef-coche"><input type="checkbox"${j.assimilePro?' checked':''}${dis} onchange="${pref}('assimilePro',this.checked)"><span>Assimilé PRO<small>Contrat CDF, effectif permanent PRO</small></span></label>`:'';
+      ?`<label class="ef-coche"><input type="checkbox"${j.mouchiousse?' checked':''}${dis} onchange="${pref}('mouchiousse',this.checked)"><span>Mouchiousse</span></label>`
+       +`<label class="ef-coche"><input type="checkbox"${j.assimilePro?' checked':''}${dis} onchange="${pref}('assimilePro',this.checked)"><span>Assimilé PRO</span></label>`:'';
     return h+statut+fin+mou;
   }
   return h+`<label class="ef-f">Tendance<select${dis} onchange="${pref}('tendance',this.value)"><option value="">— Aucune —</option>`
     +Object.entries(TENDANCES).map(([k,t])=>`<option value="${k}"${j.tendance===k?' selected':''}>${escapeHtml(t.label)}</option>`).join('')+`</select>
-    <span class="ef-hint">Pas de contrat pour cette catégorie</span></label>`;
+    </label>`;
 }
 function renderEffEntete(){
   const z=document.getElementById('ef-entete'); const j=effJoueur(effSel); if(!z||!j)return;
@@ -2657,14 +2652,14 @@ function renderEffVideos(){
     </div>`;
   }).join('');
   z.innerHTML=`<div class="ef-sec-title">Vidéos <span class="sp-sep-nb">${videos.length}</span></div>
-    ${items?`<div class="ef-vids">${items}</div>`:'<div class="ef-aide" style="margin:0 0 6px">Aucune vidéo pour l\'instant.</div>'}
+    ${items?`<div class="ef-vids">${items}</div>`:''}
     <div class="ef-vid-ajout sc-ecr">
       <input type="url" id="ef-vid-url" placeholder="Lien de la vidéo (YouTube, Dropbox, Google Drive…)" onkeydown="if(event.key==='Enter')effAjouterVideo()">
       <input type="text" id="ef-vid-titre" placeholder="Titre (ex : Plaquage vs Bayonne)" maxlength="80" onkeydown="if(event.key==='Enter')effAjouterVideo()">
       <input type="date" id="ef-vid-date" title="Date de l'action ou du match (facultatif)">
       <button class="sc-btn" onclick="effAjouterVideo()">＋ Ajouter</button>
     </div>
-    <div class="ef-aide sc-ecr">Colle un lien de partage. Pour Dropbox ou Google Drive, le partage doit être ouvert (« toute personne disposant du lien ») pour que le staff puisse voir la vidéo.</div>`;
+`;
 }
 function effAjouterVideo(){
   if(!peutEcrire())return;
@@ -2718,7 +2713,7 @@ function renderEffFiche(){
       <label class="ef-f">Poids (kg)<input type="number" min="50" max="170" value="${j.poids||''}"${dis} onchange="effChamp('poids',this.value)">${j.mesureDate?`<span class="ef-hint">Mesure du ${formatCritDate(j.mesureDate)}</span>`:''}</label>
     </div></div>
     <div class="ef-sec"><div class="ef-sec-title">Catégorie ${aContrat(j.categorie)?'et contrat':'et tendance'}</div><div class="ef-grid">${blocCategorieHTML(j,'effChamp')}</div>
-      <div class="ef-aide">Espoirs : statut de contrat, date de fin et cases Mouchiousse / Assimilé PRO. PRO : date de fin de contrat. Autres catégories : tendance (${Object.values(TENDANCES).map(t=>t.label.toLowerCase()).join(', ')}).</div></div>
+      </div>
     <div class="ef-sec" id="ef-videos"></div>
     <div class="ef-sec"><div class="ef-sec-title">Infos complémentaires</div><div class="ef-grid">
       ${INFO_FIELDS.filter(f=>f.key!=='statut'&&f.key!=='annee_naissance').map(f=>`<label class="ef-f">${escapeHtml(f.label)}<input value="${escapeHtml(inf[f.key]||'')}" placeholder="${escapeHtml(f.placeholder||'')}"${dis} onchange="effInfo('${f.key}',this.value)"></label>`).join('')}
@@ -2805,7 +2800,6 @@ function renderEffVacances(){
     <div class="vac-regles">
       <label class="ef-f">Quota (jours)<input type="number" min="0" max="99" value="${e.quota!=null?e.quota:''}" placeholder="ex. 25"${dis} onchange="vacChamp('quota',this.value)"></label>
       <label class="ef-f">À poser avant le<input type="date" value="${escapeHtml(v.limite||'')}"${dis} onchange="vacChamp('limite',this.value)"></label>
-      <span class="ef-hint vac-info">Jours décomptés du lundi au samedi · période de référence : les 12 mois avant la date limite</span>
     </div>
     <div class="vac-haut">
       <div class="vac-k"><div class="v">${e.quota!=null?e.quota:'—'}</div><div class="l">Quota</div></div>
@@ -2816,10 +2810,10 @@ function renderEffVacances(){
     </div>
     <div class="vac-barre"><i style="width:${pct}%"></i></div>
     <div class="vac-cals"><button class="vac-nav" onclick="vacNaviguer(-1)" title="Mois précédent">‹</button>${mois(vacMois)}${mois(m2)}<button class="vac-nav" onclick="vacNaviguer(1)" title="Mois suivant">›</button></div>
-    <div class="vac-aide">${ghLectureSeule?'Consultation : lecture seule.':(vacDebut?`<b>Du ${fmt(vacDebut)} au …</b> clique sur le dernier jour des vacances · <a onclick="vacAnnuler()">annuler</a>`:'Clique sur le 1er jour puis sur le dernier jour des vacances pour ajouter une période.')} Dimanches non décomptés · <span class="vac-lg lim"></span> date limite · <span class="vac-lg ajd"></span> aujourd'hui</div>
+    ${vacDebut&&!ghLectureSeule?`<div class="vac-aide"><b>Du ${fmt(vacDebut)} au …</b> · <a onclick="vacAnnuler()">annuler</a></div>`:''}
     <div class="vac-per">${per.length?per.map((p,i)=>{ const ancien=v.limite&&![...vacJoursPoses({periodes:[p],limite:v.limite},true)].length;
       return `<span class="vac-p${ancien?' ancien':''}" title="${ancien?'Hors de la période de référence : non décomptée':''}">du ${fmt(p.du)} au ${fmt(p.au)} · <b>${vacNbJours(p.du,p.au)} j</b><button class="sc-ecr" onclick="vacSupprimer('${p.du}','${p.au}')" title="Supprimer">✕</button></span>`; }).join('')
-      :'<span class="vac-vide">Aucune période posée.</span>'}</div>`;
+      :''}</div>`;
 }
 function vacNaviguer(n){ vacMois=new Date(vacMois.getFullYear(),vacMois.getMonth()+n,1); renderEffVacances(); }
 function vacAnnuler(){ vacDebut=null; renderEffVacances(); }
@@ -3865,10 +3859,9 @@ function construireBilanHTML(){
     const retours=BILAN_CRITERES.filter(c=>((b.retours||{})[c.cle]||'').trim())
       .map(c=>`<li><span class="crit" style="--c:${BILAN_COULEURS[c.cle]}">${bilanEsc(c.label)}</span>${bilanEsc(b.retours[c.cle].trim())}</li>`).join('');
     const avecRes=Object.fromEntries(Object.entries(act).filter(([,v])=>v[0]+v[1]+v[2]>0).sort((a,b)=>(b[1][0]+b[1][1]+b[1][2])-(a[1][0]+a[1][1]+a[1][2])));
-    const sansRes=Object.entries(act).filter(([,v])=>v[3]>0&&v[0]+v[1]+v[2]===0).map(([k,v])=>`${k} ${v[3]}`);
     const t=[0,1,2].map(i=>Object.values(avecRes).reduce((s,v)=>s+v[i],0)), tot=t[0]+t[1]+t[2];
     const radar=tot?`<div class="r-t">Actions du match <span>${tot} actions · <b style="color:#1e9050">${Math.round(100*t[0]/tot)} % +</b> · <b style="color:#6b778c">${Math.round(100*t[1]/tot)} % =</b> · <b style="color:#c62828">${Math.round(100*t[2]/tot)} % −</b></span></div>${bilanRadar(avecRes)}
-      <div class="r-leg">du centre au bord :<i style="background:#c62828"></i>négatives<i style="background:#9aa5b8"></i>neutres<i style="background:#1e9050"></i>positives${sansRes.length?' · hors radar : '+bilanEsc(sansRes.join(', ')):''}</div>`
+      <div class="r-leg"><i style="background:#1e9050"></i>positives<i style="background:#9aa5b8"></i>neutres<i style="background:#c62828"></i>négatives</div>`
       :'<div class="r-vide">Pas d’actions dans le CSV indiv</div>';
     const vj=scUrlOk(b.video)?b.video.trim():'';
     return `<div class="joueur">
