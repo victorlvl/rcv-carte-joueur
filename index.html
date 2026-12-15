@@ -786,6 +786,50 @@ body[data-aspect="infos"] .cards-grid{display:none !important;}
 .ef-fin.apro{background:#fff;color:#0F1D45;border:1px solid #0F1D45;margin-left:auto;}
 .ef-fin.mou + .ef-fin, .ef-fin.apro + .ef-fin{margin-left:4px;}
 .ef-pill.apro{background:#fff;color:#0F1D45;}
+.ef-fin.vac{background:#fff3cd;color:#8a6100;border:1px solid #e0a100;margin-left:auto;}
+.ef-fin + .ef-fin.vac, .ef-fin.vac + .ef-fin{margin-left:4px;}
+.ef-pill.vac{background:#ffe08a;color:#5c4100;cursor:pointer;}
+/* Bloc Vacances (fiche Informations) */
+.vac-regles{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;}
+.vac-regles .ef-f{flex:0 0 170px;}
+.vac-info{flex:1 1 220px;align-self:center;}
+.vac-haut{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:8px;margin-bottom:10px;}
+.vac-k{border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:#fff;}
+.vac-k .v{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.05;}
+.vac-k .v.vac-petit{font-size:1.05rem;}
+.vac-k .l{font-size:.58rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-top:2px;}
+.vac-k.ok .v{color:#1e9050;}
+.vac-k.reste .v{color:#c62828;}
+.vac-k.alerte{border:2px solid #e0a100;background:#fff8e1;}
+.vac-k.alerte .v{color:#9a6b00;font-size:1.1rem;}
+.vac-barre{height:10px;border-radius:5px;background:#eef1f6;overflow:hidden;margin:2px 0 12px;}
+.vac-barre i{display:block;height:100%;background:#1e9050;}
+.vac-cals{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:12px;align-items:start;}
+.vac-nav{border:1px solid var(--border);background:#fff;border-radius:6px;width:28px;height:28px;cursor:pointer;margin-top:28px;color:var(--navy);}
+.vac-mois{border:1px solid var(--border);border-radius:8px;padding:8px;background:#fff;}
+.vac-mois h4{margin:0 0 6px;font-family:'Barlow Condensed',sans-serif;font-size:.85rem;letter-spacing:1.5px;text-transform:uppercase;text-align:center;color:var(--navy);}
+.vac-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.7rem;}
+.vac-g .e{font-size:.58rem;color:var(--text-dim);font-weight:700;}
+.vac-g .d{padding:5px 0;border-radius:5px;cursor:pointer;color:var(--navy);user-select:none;}
+.vac-g .d:hover{background:#e8eef8;}
+.vac-g .d.dim{color:#b5bccb;}
+.vac-g .d.pose{background:#1e9050;color:#fff;font-weight:700;}
+.vac-g .d.pose.ancien{background:#b9d8c4;}
+.vac-g .d.ajd{outline:2px solid var(--navy);}
+.vac-g .d.lim{background:#c62828;color:#fff;font-weight:700;}
+.vac-g .d.sel{background:#2f6fc4;color:#fff;font-weight:700;}
+body.lecture-seule .vac-g .d{cursor:default;}
+.vac-aide{font-size:.66rem;color:var(--text-dim);margin:8px 0 6px;}
+.vac-aide a{color:var(--accent-light);cursor:pointer;text-decoration:underline;}
+.vac-lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-left:4px;}
+.vac-lg.lim{background:#c62828;} .vac-lg.ajd{outline:2px solid var(--navy);}
+.vac-per{display:flex;flex-wrap:wrap;gap:6px;}
+.vac-p{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:14px;padding:3px 6px 3px 10px;font-size:.7rem;background:#f4faf6;}
+.vac-p b{color:#1e9050;}
+.vac-p.ancien{opacity:.55;}
+.vac-p button{border:0;background:none;color:var(--text-dim);cursor:pointer;}
+.vac-vide{font-size:.7rem;color:var(--text-dim);font-style:italic;}
+@media (max-width:760px){ .vac-haut{grid-template-columns:1fr 1fr;} .vac-cals{grid-template-columns:auto 1fr auto;} .vac-cals .vac-mois+.vac-mois{display:none;} }
 .ef-coche{display:flex;align-items:center;gap:8px;align-self:end;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem;color:var(--text-main);font-weight:700;}
 .ef-coche input{width:16px;height:16px;accent-color:var(--navy);margin:0;}
 .ef-coche small{display:block;font-weight:400;font-size:.64rem;color:var(--text-dim);}
@@ -2474,7 +2518,7 @@ function remplirFiltresEff(){
     +autres.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')+'<option value="__aucune">Sans catégorie</option>');
   garder(fs,'<option value="">Tous statuts / tendances</option><optgroup label="Statut de contrat">'
     +Object.entries(PLAYER_STATUSES).map(([k,s])=>`<option value="s:${k}">${escapeHtml(s.label)}</option>`).join('')
-    +'</optgroup><option value="mouchiousse">Mouchiousse (Espoirs avec les PRO)</option><option value="assimilePro">Assimilé PRO (Espoirs dans l\'effectif PRO)</option><optgroup label="Tendance">'+Object.entries(TENDANCES).map(([k,t])=>`<option value="t:${k}">${escapeHtml(t.label)}</option>`).join('')+'</optgroup>');
+    +'</optgroup><option value="mouchiousse">Mouchiousse (Espoirs avec les PRO)</option><option value="assimilePro">Assimilé PRO (Espoirs dans l\'effectif PRO)</option><option value="vacances">⚠ Vacances à poser (date limite proche)</option><optgroup label="Tendance">'+Object.entries(TENDANCES).map(([k,t])=>`<option value="t:${k}">${escapeHtml(t.label)}</option>`).join('')+'</optgroup>');
 }
 function effCouleur(j){
   if(aStatutContrat(j.categorie))return PLAYER_STATUSES[j.statut]?.color||'var(--text-dim)';
@@ -2501,6 +2545,7 @@ function renderEffListe(){
     if(fs.startsWith('s:')&&!(aStatutContrat(j.categorie)&&j.statut===fs.slice(2)))return false;
     if(fs==='mouchiousse'&&!estMouchiousse(j))return false;
     if(fs==='assimilePro'&&!estAssimilePro(j))return false;
+    if(fs==='vacances'&&!(vacEtat(j)||{}).alerte)return false;
     if(fs.startsWith('t:')&&!(!aContrat(j.categorie)&&j.tendance===fs.slice(2)))return false;
     return true;
   }).sort((a,b)=>effNomComplet(a).localeCompare(effNomComplet(b),'fr',{sensitivity:'base'}));
@@ -2511,7 +2556,7 @@ function renderEffListe(){
     const sub=[[labelPosteCourt(j.poste),labelPosteCourt(j.poste2)].filter(Boolean).join(' / '),libelleCategorie(j.categorie)].filter(Boolean).map(escapeHtml).join(' · ');
     return `<div class="ef-item${j.id===effSel?' sel':''}" style="--c:${effCouleur(j)}" onclick="choisirEffJoueur('${j.id}')">
       <div class="ef-it-txt"><div class="ef-it-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div><div class="ef-it-sub">${sub||'&nbsp;'}</div></div>
-      ${estMouchiousse(j)?'<span class="ef-fin mou">Mouchiousse</span>':''}${estAssimilePro(j)?'<span class="ef-fin apro">Assimilé PRO</span>':''}${j.aVerifier?'<span class="ef-fin verif">À vérifier</span>':a?`<span class="ef-fin ${a.cls}">${a.txt}</span>`:''}
+      ${estMouchiousse(j)?'<span class="ef-fin mou">Mouchiousse</span>':''}${estAssimilePro(j)?'<span class="ef-fin apro">Assimilé PRO</span>':''}${(vacEtat(j)||{}).alerte?`<span class="ef-fin vac" title="${vacEtat(j).reste} jours de vacances à poser · ${vacTexteAlerte(vacEtat(j))}">⚠ Vac.</span>`:''}${j.aVerifier?'<span class="ef-fin verif">À vérifier</span>':a?`<span class="ef-fin ${a.cls}">${a.txt}</span>`:''}
     </div>`;
   }).join('')||'<div class="ef-vide">Aucun joueur ne correspond.</div>';
   renderEffIgnores();
@@ -2568,7 +2613,7 @@ function renderEffEntete(){
       <div class="ef-nom">${escapeHtml(j.nom)} <span>${escapeHtml(j.prenom||'')}</span></div>
       <div class="ef-meta">${[labelPoste(j.poste)||'Poste non renseigné',j.poste2?'2nd : '+labelPoste(j.poste2):''].filter(Boolean).map(escapeHtml).join(' · ')}</div>
       <div class="ef-meta">${[libelleCategorie(j.categorie),age,j.taille?j.taille+' cm':'',j.poids?j.poids+' kg':''].filter(Boolean).map(escapeHtml).join(' · ')||'&nbsp;'}</div>
-      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${estMouchiousse(j)?'<span class="ef-pill mou">Mouchiousse</span>':''}${estAssimilePro(j)?'<span class="ef-pill apro">Assimilé PRO</span>':''}${(j.videos||[]).length?`<span class="ef-pill vid" onclick="document.getElementById('ef-videos').scrollIntoView({behavior:'smooth',block:'center'})" title="Voir les vidéos">▶ ${j.videos.length} vidéo${j.videos.length>1?'s':''}</span>`:''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
+      ${st?`<span class="ef-pill" style="color:${st.color}">${escapeHtml(st.label)}</span>`:''}${td?`<span class="ef-pill" style="color:${td.color}">Tendance : ${escapeHtml(td.label)}</span>`:''}${estMouchiousse(j)?'<span class="ef-pill mou">Mouchiousse</span>':''}${estAssimilePro(j)?'<span class="ef-pill apro">Assimilé PRO</span>':''}${(()=>{ const e=vacEtat(j); return e&&e.alerte?`<span class="ef-pill vac" onclick="document.getElementById('ef-vac').scrollIntoView({behavior:'smooth',block:'center'})" title="Voir les vacances">⚠ Vacances : ${e.reste} j à poser · ${vacTexteAlerte(e)}</span>`:''; })()}${(j.videos||[]).length?`<span class="ef-pill vid" onclick="document.getElementById('ef-videos').scrollIntoView({behavior:'smooth',block:'center'})" title="Voir les vidéos">▶ ${j.videos.length} vidéo${j.videos.length>1?'s':''}</span>`:''}${a?`<span class="ef-pill alerte">⚠ ${a.txt}</span>`:''}
     </div>
     <div class="ef-head-act sc-ecr"><button class="sc-btn" onclick="document.getElementById('ef-photo-input').click()">📷 Photo</button></div>`;
 }
@@ -2675,21 +2720,139 @@ function renderEffFiche(){
     <div class="ef-sec"><div class="ef-sec-title">Catégorie ${aContrat(j.categorie)?'et contrat':'et tendance'}</div><div class="ef-grid">${blocCategorieHTML(j,'effChamp')}</div>
       <div class="ef-aide">Espoirs : statut de contrat, date de fin et cases Mouchiousse / Assimilé PRO. PRO : date de fin de contrat. Autres catégories : tendance (${Object.values(TENDANCES).map(t=>t.label.toLowerCase()).join(', ')}).</div></div>
     <div class="ef-sec" id="ef-videos"></div>
-    <div class="ef-sec"><div class="ef-sec-title">Carte joueur</div><div class="ef-grid">
-      ${champ('maillot','N° maillot',j.maillot,'number',' min="1" max="99"')}
-      ${champ('club','Club',j.club)}
-      <label class="ef-f">Pays<select${dis} onchange="effChamp('pays',this.value)">${PAYS_OPTIONS.map(([v,l])=>`<option value="${v}"${v===(j.pays||'fr')?' selected':''}>${escapeHtml(l)}</option>`).join('')}</select></label>
-    </div></div>
     <div class="ef-sec"><div class="ef-sec-title">Infos complémentaires</div><div class="ef-grid">
       ${INFO_FIELDS.filter(f=>f.key!=='statut'&&f.key!=='annee_naissance').map(f=>`<label class="ef-f">${escapeHtml(f.label)}<input value="${escapeHtml(inf[f.key]||'')}" placeholder="${escapeHtml(f.placeholder||'')}"${dis} onchange="effInfo('${f.key}',this.value)"></label>`).join('')}
+      <label class="ef-f">Pays<select${dis} onchange="effChamp('pays',this.value)">${PAYS_OPTIONS.map(([v,l])=>`<option value="${v}"${v===(j.pays||'fr')?' selected':''}>${escapeHtml(l)}</option>`).join('')}</select></label>
     </div></div>
+    <div class="ef-sec vac-sec" id="ef-vac"></div>
     <div class="ef-actions">
       <button class="sc-btn dang sc-ecr" onclick="demanderSupprEff()">✕ Supprimer le joueur</button>
       <span class="ef-note">${ghLectureSeule?'Mode consultation : lecture seule':'Enregistrement automatique à chaque modification'}</span>
     </div>`;
   renderEffEntete();
   renderEffVideos();
+  renderEffVacances();
 }
+/* ── Vacances (fiche Informations, joueurs Espoirs pour l'instant) ──
+   Enregistré dans la fiche de l'effectif : j.vacances = {quota, limite:'AAAA-MM-JJ', periodes:[{du,au}]}.
+   • Quota et date limite propres à chaque joueur, modifiés à la main (ex. chaque année).
+   • Jours décomptés : du lundi au samedi (le dimanche ne compte pas).
+   • Période de référence : les 12 mois qui précèdent la date limite (une période plus ancienne reste
+     affichée mais n'est plus décomptée → changer la date limite d'un an "remet le compteur à zéro").
+   • Alerte ⚠ (fiche + liste) : date limite dans 30 jours ou moins (ou dépassée) et jours restant à poser.
+   Pour l'étendre à toutes les catégories : modifier vacancesActives(). */
+const VAC_ALERTE_JOURS=30;
+function vacancesActives(j){ return !!j&&estEspoir(j.categorie); }
+function vacDate(s){ const [a,m,d]=String(s).split('-').map(Number); return new Date(a,(m||1)-1,d||1); }
+function vacCle(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function vacJourCompte(d){ return d.getDay()!==0; } // lundi → samedi
+// Ensemble des jours posés (clés AAAA-MM-JJ, du lundi au samedi), dans la période de référence si "limite" est donnée
+function vacJoursPoses(v,dansPeriode){
+  const jours=new Set(); if(!v)return jours;
+  let debut=null, fin=null;
+  if(dansPeriode&&v.limite){ fin=vacDate(v.limite); debut=new Date(fin); debut.setFullYear(debut.getFullYear()-1); debut.setDate(debut.getDate()+1); }
+  (v.periodes||[]).forEach(p=>{
+    for(let d=vacDate(p.du);d<=vacDate(p.au);d.setDate(d.getDate()+1)){
+      if(!vacJourCompte(d))continue;
+      if(debut&&(d<debut||d>fin))continue;
+      jours.add(vacCle(d));
+    }
+  });
+  return jours;
+}
+function vacNbJours(du,au){ let n=0; for(let d=vacDate(du);d<=vacDate(au);d.setDate(d.getDate()+1))if(vacJourCompte(d))n++; return n; }
+// État du compteur : {quota, poses, reste, joursAvant (jusqu'à la date limite), alerte}
+function vacEtat(j){
+  const v=j&&j.vacances; if(!vacancesActives(j)||!v)return null;
+  const quota=Number.isFinite(v.quota)?v.quota:null;
+  const poses=vacJoursPoses(v,true).size;
+  const reste=quota!=null?quota-poses:null;
+  const joursAvant=v.limite?Math.round((vacDate(v.limite)-vacDate(todayKey()))/864e5):null;
+  const alerte=reste!=null&&reste>0&&joursAvant!=null&&joursAvant<=VAC_ALERTE_JOURS;
+  return {quota,poses,reste,joursAvant,alerte,limite:v.limite||''};
+}
+function vacTexteAlerte(e){
+  return e.joursAvant<0?`date limite dépassée de ${-e.joursAvant} j`:(e.joursAvant===0?'date limite aujourd\'hui':`date limite dans ${e.joursAvant} j`);
+}
+let vacMois=null;     // 1er mois affiché dans le calendrier (Date)
+let vacDebut=null;    // 1er jour cliqué d'une nouvelle période (clé AAAA-MM-JJ)
+let vacJoueurAffiche=null;
+function vacancesDe(j){ return j.vacances||(j.vacances={quota:null,limite:'',periodes:[]}); }
+function vacEnregistrer(j){ j.maj=todayKey(); saveEffectifToGitHub(); renderEffVacances(); renderEffEntete(); renderEffListe(); }
+function renderEffVacances(){
+  const z=document.getElementById('ef-vac'), j=effJoueur(effSel); if(!z||!j)return;
+  if(!vacancesActives(j)){ z.style.display='none'; z.innerHTML=''; return; }
+  z.style.display='';
+  if(vacJoueurAffiche!==j.id){ vacJoueurAffiche=j.id; vacDebut=null; const a=vacDate(todayKey()); vacMois=new Date(a.getFullYear(),a.getMonth(),1); }
+  const v=j.vacances||{quota:null,limite:'',periodes:[]}, e=vacEtat(j)||{}, dis=ghLectureSeule?' disabled':'';
+  const posesTous=vacJoursPoses(v,false), dansPeriode=vacJoursPoses(v,true), ajd=todayKey();
+  const mois=(d0)=>{
+    const an=d0.getFullYear(), m=d0.getMonth(), dec=(new Date(an,m,1).getDay()+6)%7, n=new Date(an,m+1,0).getDate();
+    let h=`<div class="vac-mois"><h4>${escapeHtml(new Date(an,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</h4><div class="vac-g">`
+      +['L','M','M','J','V','S','D'].map(x=>`<span class="e">${x}</span>`).join('')+'<span></span>'.repeat(dec);
+    for(let k=1;k<=n;k++){
+      const d=new Date(an,m,k), c=vacCle(d);
+      const cls=['d',d.getDay()===0?'dim':'',posesTous.has(c)?(dansPeriode.has(c)?'pose':'pose ancien'):'',c===ajd?'ajd':'',c===v.limite?'lim':'',c===vacDebut?'sel':''].filter(Boolean).join(' ');
+      h+=`<span class="${cls}"${ghLectureSeule?'':` onclick="vacClicJour('${c}')"`} title="${d.toLocaleDateString('fr-FR')}">${k}</span>`;
+    }
+    return h+'</div></div>';
+  };
+  const m2=new Date(vacMois.getFullYear(),vacMois.getMonth()+1,1);
+  const pct=e.quota?Math.min(100,100*e.poses/e.quota):0;
+  const fmt=s=>vacDate(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const per=[...(v.periodes||[])].sort((a,b)=>a.du.localeCompare(b.du));
+  z.innerHTML=`<div class="ef-sec-title">Vacances</div>
+    <div class="vac-regles">
+      <label class="ef-f">Quota (jours)<input type="number" min="0" max="99" value="${e.quota!=null?e.quota:''}" placeholder="ex. 25"${dis} onchange="vacChamp('quota',this.value)"></label>
+      <label class="ef-f">À poser avant le<input type="date" value="${escapeHtml(v.limite||'')}"${dis} onchange="vacChamp('limite',this.value)"></label>
+      <span class="ef-hint vac-info">Jours décomptés du lundi au samedi · période de référence : les 12 mois avant la date limite</span>
+    </div>
+    <div class="vac-haut">
+      <div class="vac-k"><div class="v">${e.quota!=null?e.quota:'—'}</div><div class="l">Quota</div></div>
+      <div class="vac-k ok"><div class="v">${e.poses||0}</div><div class="l">Posés</div></div>
+      <div class="vac-k reste"><div class="v">${e.reste!=null?e.reste:'—'}</div><div class="l">Reste à poser</div></div>
+      ${e.alerte?`<div class="vac-k alerte"><div class="v">⚠ ${vacTexteAlerte(e).replace(/^./,c=>c.toUpperCase())}</div><div class="l">${e.reste} jour${e.reste>1?'s':''} encore à poser avant le ${fmt(v.limite)}</div></div>`
+        :`<div class="vac-k"><div class="v vac-petit">${v.limite?(e.joursAvant>=0?`Date limite dans ${e.joursAvant} j`:'Date limite passée'):'Pas de date limite'}</div><div class="l">${v.limite?'le '+fmt(v.limite):'à renseigner'}</div></div>`}
+    </div>
+    <div class="vac-barre"><i style="width:${pct}%"></i></div>
+    <div class="vac-cals"><button class="vac-nav" onclick="vacNaviguer(-1)" title="Mois précédent">‹</button>${mois(vacMois)}${mois(m2)}<button class="vac-nav" onclick="vacNaviguer(1)" title="Mois suivant">›</button></div>
+    <div class="vac-aide">${ghLectureSeule?'Consultation : lecture seule.':(vacDebut?`<b>Du ${fmt(vacDebut)} au …</b> clique sur le dernier jour des vacances · <a onclick="vacAnnuler()">annuler</a>`:'Clique sur le 1er jour puis sur le dernier jour des vacances pour ajouter une période.')} Dimanches non décomptés · <span class="vac-lg lim"></span> date limite · <span class="vac-lg ajd"></span> aujourd'hui</div>
+    <div class="vac-per">${per.length?per.map((p,i)=>{ const ancien=v.limite&&![...vacJoursPoses({periodes:[p],limite:v.limite},true)].length;
+      return `<span class="vac-p${ancien?' ancien':''}" title="${ancien?'Hors de la période de référence : non décomptée':''}">du ${fmt(p.du)} au ${fmt(p.au)} · <b>${vacNbJours(p.du,p.au)} j</b><button class="sc-ecr" onclick="vacSupprimer('${p.du}','${p.au}')" title="Supprimer">✕</button></span>`; }).join('')
+      :'<span class="vac-vide">Aucune période posée.</span>'}</div>`;
+}
+function vacNaviguer(n){ vacMois=new Date(vacMois.getFullYear(),vacMois.getMonth()+n,1); renderEffVacances(); }
+function vacAnnuler(){ vacDebut=null; renderEffVacances(); }
+function vacChamp(cle,val){
+  if(!peutEcrire())return; const j=effJoueur(effSel); if(!j)return;
+  const v=vacancesDe(j);
+  if(cle==='quota'){ const n=parseInt(val,10); v.quota=isNaN(n)?null:Math.max(0,n); }
+  else v.limite=val||'';
+  vacEnregistrer(j);
+}
+function vacClicJour(c){
+  if(!peutEcrire())return; const j=effJoueur(effSel); if(!j)return;
+  if(!vacDebut){ vacDebut=c; renderEffVacances(); return; }
+  let du=vacDebut, au=c; if(au<du)[du,au]=[au,du];
+  vacDebut=null;
+  const v=vacancesDe(j);
+  // fusion avec les périodes qui se chevauchent ou se touchent
+  const lendemain=s=>{ const d=vacDate(s); d.setDate(d.getDate()+1); return vacCle(d); };
+  let fusion={du,au};
+  v.periodes=(v.periodes||[]).filter(p=>{
+    if(p.au>=du&&p.du<=au||lendemain(p.au)===du||lendemain(au)===p.du){ fusion={du:p.du<fusion.du?p.du:fusion.du,au:p.au>fusion.au?p.au:fusion.au}; return false; }
+    return true;
+  });
+  v.periodes.push(fusion); v.periodes.sort((a,b)=>a.du.localeCompare(b.du));
+  vacEnregistrer(j);
+  afficherToast(`✓ Vacances du ${vacDate(fusion.du).toLocaleDateString('fr-FR')} au ${vacDate(fusion.au).toLocaleDateString('fr-FR')} (${vacNbJours(fusion.du,fusion.au)} j)`);
+}
+function vacSupprimer(du,au){
+  if(!peutEcrire())return; const j=effJoueur(effSel); if(!j||!j.vacances)return;
+  j.vacances.periodes=(j.vacances.periodes||[]).filter(p=>!(p.du===du&&p.au===au));
+  vacEnregistrer(j);
+}
+
 // Modification d'un champ de la fiche (enregistrée aussitôt)
 function effChamp(cle,val){
   const j=effJoueur(effSel); if(!j)return;
