@@ -826,7 +826,11 @@ body.lecture-seule .vac-g .d{cursor:default;}
 .vac-p button{border:0;background:none;color:var(--text-dim);cursor:pointer;}
 @media (max-width:760px){ .vac-haut{grid-template-columns:1fr 1fr;} .vac-cals{grid-template-columns:auto 1fr auto;} .vac-cals .vac-mois+.vac-mois{display:none;} }
 .ef-coche{display:flex;align-items:center;gap:8px;align-self:end;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-size:.8rem;color:var(--text-main);font-weight:700;}
-.ef-coche input{width:16px;height:16px;accent-color:var(--navy);margin:0;}
+.ef-coche input[type=checkbox]{width:16px;height:16px;accent-color:var(--navy);margin:0;}
+.ef-jiff{cursor:default;padding:4px 10px;min-height:34px;}
+.ef-jiff>label{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.ef-jiff-date{margin-left:auto;font-family:inherit;font-size:.74rem;padding:2px 6px;border:1px solid var(--border);border-radius:4px;color:var(--text-main);min-width:0;}
+.ef-jiff-date.manque{border-color:#c62828;background:#fff5f5;}
 .ef-fin.verif{background:#eef2fb;color:var(--accent-light);}
 .ef-vide{font-size:.75rem;color:var(--text-dim);padding:14px 4px;text-align:center;}
 .ef-ign{font-size:.7rem;color:var(--text-sub);margin-top:4px;}
@@ -2603,7 +2607,10 @@ function blocCategorieHTML(j,pref){
     const mou=estEspoir(j.categorie)
       ?`<label class="ef-coche"><input type="checkbox"${j.mouchiousse?' checked':''}${dis} onchange="${pref}('mouchiousse',this.checked)"><span>Mouchiousse</span></label>`
        +`<label class="ef-coche"><input type="checkbox"${j.assimilePro?' checked':''}${dis} onchange="${pref}('assimilePro',this.checked)"><span>Assimilé PRO</span></label>`:'';
-    return h+statut+`<div class="ef-pile">${entree}${fin}</div>`+mou; // entrée au club au-dessus de la fin de contrat
+    // JIFF (Joueur Issu des Filières de Formation) : case + date quand elle est cochée
+    const jiff=`<div class="ef-coche ef-jiff"${aStatutContrat(j.categorie)?'':' style="grid-column:1"'}><label><input type="checkbox"${j.jiff?' checked':''}${dis} onchange="${pref}('jiff',this.checked)"><span>JIFF</span></label>`
+      +(j.jiff?`<input type="date" class="ef-jiff-date${j.jiffDate?'':' manque'}" title="Date JIFF" value="${escapeHtml(j.jiffDate||'')}"${dis} onchange="${pref}('jiffDate',this.value)">`:'')+`</div>`;
+    return h+statut+`<div class="ef-pile">${entree}${fin}</div>`+mou+jiff; // entrée au club au-dessus de la fin de contrat
   }
   return h+`<label class="ef-f">Tendance<select${dis} onchange="${pref}('tendance',this.value)"><option value="">— Aucune —</option>`
     +Object.entries(TENDANCES).map(([k,t])=>`<option value="${k}"${j.tendance===k?' selected':''}>${escapeHtml(t.label)}</option>`).join('')+`</select>
@@ -2740,7 +2747,7 @@ function renderEffFiche(){
   renderEffVideos();
   renderEffVacances();
 }
-/* ── Vacances (fiche Informations, joueurs Espoirs pour l'instant) ──
+/* ── Vacances (fiche Informations, joueurs sous contrat : PRO + Espoirs CDF) ──
    Enregistré dans la fiche de l'effectif : j.vacances = {quota, limite:'AAAA-MM-JJ', periodes:[{du,au}]}.
    • Quota et date limite propres à chaque joueur, modifiés à la main (ex. chaque année).
    • Jours décomptés : tous les jours, du lundi au dimanche (semaines entières).
@@ -2749,7 +2756,12 @@ function renderEffFiche(){
    • Alerte ⚠ (fiche + liste) : date limite dans 30 jours ou moins (ou dépassée) et jours restant à poser.
    Pour l'étendre à toutes les catégories : modifier vacancesActives(). */
 const VAC_ALERTE_JOURS=30;
-function vacancesActives(j){ return !!j&&estEspoir(j.categorie); }
+// Joueurs sous contrat : tous les PRO + les Espoirs avec un statut CDF (Contrat Espoirs ou Conventionné)
+function vacancesActives(j){
+  if(!j)return false;
+  if(normName(j.categorie||'')==='PRO')return true;
+  return estEspoir(j.categorie)&&PLAYER_STATUSES[j.statut]?.groupe==='CDF';
+}
 function vacDate(s){ const [a,m,d]=String(s).split('-').map(Number); return new Date(a,(m||1)-1,d||1); }
 function vacCle(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // Ensemble des jours posés (clés AAAA-MM-JJ), dans la période de référence si "limite" est donnée
@@ -2873,6 +2885,7 @@ function effChamp(cle,val){
     case 'aVerifier': delete j.aVerifier; break;
     case 'mouchiousse': j.mouchiousse=!!val; if(val)j.assimilePro=false; break;
     case 'assimilePro': j.assimilePro=!!val; if(val)j.mouchiousse=false; break;
+    case 'jiff': j.jiff=!!val; break;
     default: j[cle]=val;
   }
   if(cle==='nom'||cle==='prenom'){
@@ -2884,7 +2897,7 @@ function effChamp(cle,val){
   saveEffectifToGitHub();
   if(['nom','prenom','poste','taille','poids','maillot','club','pays'].includes(cle))majCarteJoueur(j);
   if(['statut','tendance','categorie','finContrat','mouchiousse','assimilePro'].includes(cle)){ applyPosFilter(); renderAspectPlayerRow(); }
-  if(['categorie','aVerifier','poste','mouchiousse','assimilePro','dateEntree'].includes(cle))renderEffFiche(); else renderEffEntete();
+  if(['categorie','statut','aVerifier','poste','mouchiousse','assimilePro','dateEntree','jiff','jiffDate'].includes(cle))renderEffFiche(); else renderEffEntete();
   renderEffListe();
 }
 function effInfo(cle,val){
@@ -2908,10 +2921,10 @@ function ouvrirNouveauJoueur(){
   setTimeout(()=>{ if(!document.getElementById('eff-new-overlay').contains(document.activeElement))document.getElementById('efn-nom').focus(); },50);
 }
 function effNouveauChamp(cle,val){
-  effNouveau[cle]=(cle==='mouchiousse'||cle==='assimilePro')?!!val:String(val).trim();
+  effNouveau[cle]=(cle==='mouchiousse'||cle==='assimilePro'||cle==='jiff')?!!val:String(val).trim();
   if(cle==='mouchiousse'&&val)effNouveau.assimilePro=false;
   if(cle==='assimilePro'&&val)effNouveau.mouchiousse=false;
-  if(['categorie','mouchiousse','assimilePro','dateEntree'].includes(cle))document.getElementById('efn-cat').innerHTML=blocCategorieHTML(effNouveau,'effNouveauChamp');
+  if(['categorie','mouchiousse','assimilePro','dateEntree','jiff','jiffDate'].includes(cle))document.getElementById('efn-cat').innerHTML=blocCategorieHTML(effNouveau,'effNouveauChamp');
 }
 function fermerNouveauJoueur(){ document.getElementById('eff-new-overlay').classList.remove('show'); }
 function validerNouveauJoueur(){
@@ -2929,7 +2942,7 @@ function validerNouveauJoueur(){
   const entier=id=>{const n=parseInt(document.getElementById(id).value,10);return isNaN(n)?null:n;};
   const j={id:effNouvelId(),nom,prenom,annee:entier('efn-annee'),poste,poste2:document.getElementById('efn-poste2').value,
     taille:entier('efn-taille'),poids:entier('efn-poids'),mesureDate:'',maillot:null,club:'RCV',pays:'fr',
-    categorie:effNouveau.categorie||'',statut:effNouveau.statut||'',tendance:effNouveau.tendance||'',finContrat:effNouveau.finContrat||'',dateEntree:effNouveau.dateEntree||'',mouchiousse:!!effNouveau.mouchiousse,assimilePro:!!effNouveau.assimilePro,
+    categorie:effNouveau.categorie||'',statut:effNouveau.statut||'',tendance:effNouveau.tendance||'',finContrat:effNouveau.finContrat||'',dateEntree:effNouveau.dateEntree||'',jiff:!!effNouveau.jiff,jiffDate:effNouveau.jiff?(effNouveau.jiffDate||''):'',mouchiousse:!!effNouveau.mouchiousse,assimilePro:!!effNouveau.assimilePro,
     aliases:[],cree:todayKey(),origine:'manuel'};
   if(j.taille||j.poids)j.mesureDate=todayKey();
   effAjouterAlias(j,effNomComplet(j));
@@ -7442,6 +7455,7 @@ function buildFichePage1(card){
   if(jEff){
     lignesInfo.push(['Année de naissance',jEff.annee||'—'],['Poste secondaire',jEff.poste2?labelPoste(jEff.poste2):'—'],['Catégorie',libelleCategorie(jEff.categorie)||'—']);
     if(aContrat(jEff.categorie))lignesInfo.push(['Fin de contrat',jEff.finContrat?formatCritDate(jEff.finContrat):'—']);
+    if(aContrat(jEff.categorie)&&jEff.jiff)lignesInfo.push(['JIFF','Oui'+(jEff.jiffDate?' — '+formatCritDate(jEff.jiffDate):'')]);
     if(jEff.dateEntree)lignesInfo.push(['Entrée au club',formatCritDate(jEff.dateEntree)+' ('+effAnciennete(jEff.dateEntree).replace(/ au club$/,'')+')']);
     if(estEspoir(jEff.categorie))lignesInfo.push(['Mouchiousse',jEff.mouchiousse?'Oui — joue / s\'entraîne avec les PRO':'Non'],['Assimilé PRO',jEff.assimilePro?'Oui — effectif permanent PRO':'Non']);
     else lignesInfo.push(['Tendance',TENDANCES[jEff.tendance]?.label||'—']);
