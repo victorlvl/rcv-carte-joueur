@@ -333,8 +333,9 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-combo-empty{padding:6px 9px;font-size:.74rem;font-family:'Barlow Condensed',sans-serif;color:var(--text-dim);}
 .ms-match-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;background:var(--off-white);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;}
 .ms-mf{display:flex;flex-direction:column;gap:3px;font-family:'Barlow Condensed',sans-serif;font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-sub);font-weight:700;flex:1 1 130px;}
-.ms-mf-feuille{flex:2 1 230px;}
+.ms-mf-feuille{flex:2 1 200px;}
 .ms-mf-court{flex:0 1 90px;}
+.ms-mf-moyen{flex:0 1 112px;}
 .ms-mf input,.ms-mf select{border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:'Barlow',sans-serif;font-size:.78rem;color:var(--text-main);background:#fff;text-transform:none;letter-spacing:0;font-weight:400;min-width:0;}
 .ms-cond{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;border-top:1px dashed var(--border);padding-top:8px;}
 .ms-cond-titre{flex:1 1 100%;font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--accent-light);}
@@ -1312,10 +1313,11 @@ body.lecture-seule .sc-ecr{display:none !important;}
       </div>
   <div class="ms-match-bar">
     <label class="ms-mf ms-mf-feuille">Feuille<select id="ms-match-select" onchange="choisirFeuilleMatch(this.value)"></select></label>
+    <label class="ms-mf ms-mf-moyen">Catégorie<select id="ms-match-cat" onchange="changerCategorieFeuille()"></select></label>
     <label class="ms-mf">Date du match<input type="date" id="ms-match-date" oninput="msModifie()" onchange="renderMatchSheetResults()"></label>
     <label class="ms-mf">Adversaire<input type="text" id="ms-match-adv" maxlength="60" placeholder="Équipe adverse" oninput="msModifie()"></label>
     <label class="ms-mf">Compétition<input type="text" id="ms-match-comp" maxlength="60" placeholder="Championnat, journée…" oninput="msModifie()"></label>
-    <label class="ms-mf">Lieu<select id="ms-match-lieu" onchange="msModifie()"><option value="dom">Domicile</option><option value="ext">Extérieur</option></select></label>
+    <label class="ms-mf ms-mf-moyen">Lieu<select id="ms-match-lieu" onchange="msModifie()"><option value="dom">Domicile</option><option value="ext">Extérieur</option></select></label>
     <label class="ms-mf ms-mf-court">Score<input type="text" id="ms-match-score" maxlength="15" placeholder="ex. 24-17" oninput="msModifie()"></label>
     <div class="ms-cond" id="ms-cond"></div>
     <div class="ms-match-actions">
@@ -3288,6 +3290,8 @@ function msComboRenderList(listEl, filterText){
   const inp=listEl.previousElementSibling;
   const m=/^ms-player-(\d+)$/.exec(inp&&inp.id||'');
   const num=m?parseInt(m[1]):0;
+  // Feuille de match : seulement les joueurs de la catégorie choisie pour la feuille
+  if(num)matches=matches.filter(msDansCategorie);
   // Feuille de match, titulaires (1 à 15) : seulement les joueurs dont c'est le poste principal ou secondaire
   if(num>=1&&num<=15)matches=matches.filter(c=>peutJouerAuNumero(c,num));
   // Joueurs déjà placés ailleurs sur la feuille : indiqués (les choisir ici les retire de l'autre ligne)
@@ -3297,7 +3301,7 @@ function msComboRenderList(listEl, filterText){
     ? matches.map(c=>`<div class="ms-combo-option" data-name="${escapeHtml(c.fullName||c.name)}" onclick="msComboPick(this)">${escapeHtml(c.fullName||c.name)}`
         +(num?`<span class="ms-combo-poste">${escapeHtml(postesCourtsCarte(c))}</span>`:'')
         +(places[c.id]?`<span class="ms-combo-pris">n°${places[c.id]}</span>`:'')+`</div>`).join('')
-    : `<div class="ms-combo-empty">${num>=1&&num<=15&&!filterText?'Aucun joueur avec ce poste (principal ou secondaire) — à renseigner dans l\'onglet Informations':'Aucun joueur trouvé'}</div>`;
+    : `<div class="ms-combo-empty">${num>=1&&num<=15&&!filterText?'Aucun joueur à ce poste'+(msCategorieFeuille()?' en '+escapeHtml(msCategorieFeuille()):''):'Aucun joueur trouvé'}</div>`;
 }
 
 function msComboOpen(inp){
@@ -3367,7 +3371,7 @@ function resolveMatchSheetPlayerFromInput(inp){
      Remplaçants (16 à 23) : tous les joueurs.
    • Un joueur ne peut être qu'à un seul numéro : le placer ailleurs le retire de son ancienne ligne.
    • Les feuilles sont enregistrées dans matchs/matchs.json (même dépôt privé ; CSV indiv dans matchs/indiv/) :
-       {matchs:[{id, date, adversaire, competition, lieu, score, compo:{"1":idJoueur,…}, temps:{idJoueur:minutes},
+       {matchs:[{id, date, adversaire, categorie, competition, lieu, score, compo:{"1":idJoueur,…}, temps:{idJoueur:minutes},
                  conditions, evenements, duree, bilan, indiv}], correspondancesIndiv:{NOM DU CSV:idJoueur}}
      → on peut rouvrir une feuille et saisir le temps de jeu de chaque joueur après le match.
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -4027,12 +4031,33 @@ function msModifie(){
   const e=document.getElementById('ms-match-etat');
   if(e){ e.textContent='● Modifications non enregistrées'; e.className='ms-match-etat modif'; }
 }
+// ── Catégorie de la feuille : limite les joueurs proposés dans les champs (et dans la liste d'un poste).
+// PRO = PRO + Espoirs Assimilés PRO + Mouchiousse ; Espoirs = Espoirs sauf Assimilés PRO ; "" = toutes.
+function msCategorieFeuille(){ const el=document.getElementById('ms-match-cat'); return el?el.value:''; }
+function remplirCategorieFeuille(val){
+  const el=document.getElementById('ms-match-cat'); if(!el)return;
+  el.innerHTML=optionsCategories(val,'Toutes'); el.value=val||'';
+}
+function dansCategorieJoueur(j,cat){
+  if(!cat)return true; if(!j)return false;
+  const n=normName(cat);
+  if(n==='PRO')return normName(j.categorie||'')==='PRO'||(estEspoir(j.categorie)&&(j.assimilePro||j.mouchiousse));
+  if(n==='ESPOIRS')return estEspoir(j.categorie)&&!j.assimilePro;
+  return normName(j.categorie||'')===n;
+}
+function msDansCategorie(card){ return dansCategorieJoueur(joueurDeCarte(card),msCategorieFeuille()); }
+function changerCategorieFeuille(){
+  msModifie();
+  const hors=getMatchSheetSlots().filter(sl=>{ const c=resolveMatchSheetPlayerFromInput(sl.input); return c&&!msDansCategorie(c); }).map(sl=>sl.num);
+  if(hors.length)afficherToast(`⚠ Joueur(s) hors de cette catégorie sur la feuille : n°${hors.join(', ')}`);
+}
 function msEtat(txt,cls){ const e=document.getElementById('ms-match-etat'); if(e){ e.textContent=txt; e.className='ms-match-etat'+(cls?' '+cls:''); } }
 function libelleMatch(m){
   return `${formatCritDate(m.date)} · ${m.lieu==='ext'?'à':'vs'} ${m.adversaire||'?'}${m.competition?' · '+m.competition:''}${m.score?' ('+m.score+')':''}`;
 }
 function remplirSelectMatchs(){
   const sel=document.getElementById('ms-match-select'); if(!sel)return;
+  const cat=document.getElementById('ms-match-cat'); if(cat&&!cat.options.length)remplirCategorieFeuille('');
   const liste=[...matchsData.matchs].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   sel.innerHTML='<option value="">— Nouvelle feuille —</option>'+liste.map(m=>`<option value="${m.id}">${escapeHtml(libelleMatch(m))}</option>`).join('');
   sel.value=msMatchCourant||'';
@@ -4056,6 +4081,7 @@ function choisirFeuilleMatch(id){
   document.getElementById('ms-match-date').value=m.date||'';
   document.getElementById('ms-match-adv').value=m.adversaire||'';
   document.getElementById('ms-match-comp').value=m.competition||'';
+  remplirCategorieFeuille(m.categorie||'');
   document.getElementById('ms-match-lieu').value=m.lieu||'dom';
   document.getElementById('ms-match-score').value=m.score||'';
   renderConditionsMatch(); ecrireConditionsMatch(m.conditions);
@@ -4088,7 +4114,7 @@ function enregistrerFeuilleMatch(){
     if(!isNaN(v))temps[c.effId]=Math.max(0,Math.min(120,v));
   });
   if(!Object.keys(compo).length){ afficherToast('La feuille est vide : place au moins un joueur.'); return; }
-  const data={date,adversaire:adv,competition:document.getElementById('ms-match-comp').value.trim(),
+  const data={date,adversaire:adv,categorie:msCategorieFeuille(),competition:document.getElementById('ms-match-comp').value.trim(),
     lieu:document.getElementById('ms-match-lieu').value,score:document.getElementById('ms-match-score').value.trim(),
     conditions:lireConditionsMatch(),evenements:msEvenements,duree:parseInt(document.getElementById('fj-duree').value,10)||80,
     compo,temps,bilan:msBilan,maj:todayKey()};
@@ -4233,7 +4259,7 @@ function ouvrirListePoste(td){
   // Où chaque joueur est déjà placé sur la feuille (n° de maillot)
   const surFeuille={};
   getMatchSheetSlots().forEach(sl=>{const c=resolveMatchSheetPlayerFromInput(sl.input);if(c)surFeuille[c.id]=parseInt(sl.num);});
-  const joueurs=joueursDuGroupe(groupe,dateNotesFeuille()); // notes d'avant le match
+  const joueurs=joueursDuGroupe(groupe,dateNotesFeuille()).filter(x=>msDansCategorie(x.card)); // notes d'avant le match, catégorie de la feuille
   document.getElementById('mspl-title').textContent=groupe.titre;
   document.getElementById('mspl-sub').textContent=`${joueurs.length} joueur${joueurs.length>1?'s':''} · classés par statut puis note générale (Compétences rugby, staff${document.getElementById('ms-match-date').value?', évaluations d\'avant le '+formatCritDate(document.getElementById('ms-match-date').value):''})`;
   const table=document.getElementById('mspl-table');
