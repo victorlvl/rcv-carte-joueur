@@ -880,7 +880,6 @@ body.lecture-seule .vac-g .d{cursor:default;}
 .ef-hint{font-family:'Barlow',sans-serif;text-transform:none;letter-spacing:0;font-weight:500;font-size:.66rem;color:var(--text-dim);}
 .ef-hint.warn{color:#a8661a;}
 .ef-req{color:var(--red);}
-.ef-aide{font-size:.66rem;color:var(--text-dim);margin-top:6px;}
 .ef-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
 .ef-note{font-size:.68rem;color:var(--text-dim);}
 .drill-box.ef-box{width:min(640px,94vw);max-height:92vh;overflow-y:auto;}
@@ -2149,18 +2148,6 @@ function ensurePlayerAspectEntry(aspect,key){
   return aspectsData[aspect][key];
 }
 
-// ── INFORMATIONS JOUEUR : liste des champs texte libre de l'onglet Informations. Contrairement
-// aux groupes de critères notés en étoiles (TECHNIQUE_..._GROUPS, CITOYENNE_GROUPS), ces champs ne
-// gardent PAS d'historique daté : juste la valeur actuelle, écrasée à chaque modification (même
-// principe que les champs Poids/Taille dans Physique).
-// Pour ajouter un champ plus tard : ajoute un objet {key, label} dans ce tableau.
-//   - key : identifiant interne (sans espace/accent), sert de clé de stockage — à choisir une
-//     fois pour toutes, ne pas le changer après coup sinon les anciennes valeurs enregistrées
-//     sous l'ancienne clé ne seront plus retrouvées.
-//   - label : le texte affiché au-dessus du champ.
-//   - type (optionnel, par défaut 'text') : 'number' pour un champ numérique (ex: une année).
-//   - min / max (optionnel, avec type:'number') : bornes du champ.
-//   - placeholder (optionnel) : texte d'exemple affiché en grisé quand le champ est vide.
 // ordre : place du statut dans la liste des joueurs d'un poste (Feuille de match) — le plus petit
 // en premier ; deux statuts avec le même ordre sont mélangés et départagés par la note générale.
 // Les joueurs sans statut passent toujours en dernier.
@@ -3105,13 +3092,9 @@ function buildStatutFilterOptions(){
   sel.value=statutFilter;
 }
 
-// Anciens champs de notes/latest.json (aspectsData.infos) : seulement relus pour reprendre l'année de
-// naissance et le statut des joueurs créés avant l'effectif. Les infos complémentaires (logement,
+// Anciennes infos de notes/latest.json (aspectsData.infos) : on n'y garde que l'année de naissance et le
+// statut (relus pour les joueurs créés avant l'effectif). Les infos complémentaires (logement,
 // établissement scolaire, club double licence) ont été supprimées (protection des données).
-let INFO_FIELDS=[
-  {key:'annee_naissance', label:'Année de naissance', type:'number', min:1990, max:2026, placeholder:'Ex: 2004'},
-  {key:'statut', label:'Statut', type:'select', options:PLAYER_STATUSES}
-];
 const INFOS_SUPPRIMEES=['logement','etablissement','double_licence'];
 // Efface des notes les valeurs des infos complémentaires supprimées (retourne true si quelque chose a été effacé)
 function purgerInfosComplementaires(data){
@@ -7495,7 +7478,7 @@ function buildFichePage1(card){
     if(estEspoir(jEff.categorie))lignesInfo.push(['Mouchiousse',jEff.mouchiousse?'Oui — joue / s\'entraîne avec les PRO':'Non'],['Assimilé PRO',jEff.assimilePro?'Oui — effectif permanent PRO':'Non']);
     else lignesInfo.push(['Tendance',TENDANCES[jEff.tendance]?.label||'—']);
   }
-  INFO_FIELDS.filter(f=>f.key!=='statut'&&!(jEff&&f.key==='annee_naissance')).forEach(f=>lignesInfo.push([f.label,infos[f.key]||'—']));
+  if(!jEff)lignesInfo.push(['Année de naissance',infos.annee_naissance||'—']); // ancienne carte sans fiche dans l'effectif
   if(lignesInfo.length){
     html+=`<div class="fiche-sec"><div class="fiche-sec-title">Informations</div><div class="fiche-infos">`
       +lignesInfo.map(([l,v])=>`<div class="fiche-info"><b>${escapeHtml(l)} :</b> ${escapeHtml(String(v))}</div>`).join('')
