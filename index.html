@@ -1667,6 +1667,7 @@ body.lecture-seule .sc-ecr{display:none !important;}
       <label class="ef-f"><span>Nom <span class="ef-req">*</span></span><input id="efn-nom" maxlength="40" placeholder="NOM" autocomplete="off"></label>
       <label class="ef-f"><span>Prénom <span class="ef-req">*</span></span><input id="efn-prenom" maxlength="40" placeholder="Prénom" autocomplete="off"></label>
       <label class="ef-f">Année de naissance<input id="efn-annee" type="number" min="1970" max="2030" placeholder="ex. 2006"></label>
+      <label class="ef-f">Pays<select id="efn-pays"></select></label>
     </div>
     <div class="ef-sec-title">Profil</div>
     <div class="ef-grid">
@@ -2180,7 +2181,7 @@ const PLAYER_STATUSES = {
        (nom exact, anciens noms connus, puis tolérance aux fautes de frappe) ;
      • un nom inconnu dans le Feuille 1 → une fiche est créée automatiquement (modifiable ensuite) ;
      • l'appli ne réécrit plus jamais les fichiers Excel du dépôt.
-   Les notes, commentaires et infos complémentaires sont rangés sous l'identifiant du joueur
+   Les notes et commentaires sont rangés sous l'identifiant du joueur
    (eff_…) et plus sous son nom : renommer un joueur ne fait plus rien perdre.
    ══════════════════════════════════════════════════════════════════════════════════════ */
 
@@ -2726,7 +2727,6 @@ function renderEffFiche(){
   const j=effJoueur(effSel);
   if(!j){ z.innerHTML=`<div class="ef-vide" style="padding:60px 10px;">${effectif.joueurs.length?'Sélectionne un joueur dans la liste.':'Clique sur « ＋ Nouveau joueur » pour créer la première fiche.'}</div>`; return; }
   const dis=ghLectureSeule?' disabled':'';
-  const inf=(aspectsData.infos||{})[j.id]||{};
   const age=j.annee?`${new Date().getFullYear()-j.annee} ans en ${new Date().getFullYear()}`:'';
   const champ=(cle,label,val,type='text',extra='')=>`<label class="ef-f">${label}<input type="${type}" value="${escapeHtml(val==null?'':String(val))}"${extra}${dis} onchange="effChamp('${cle}',this.value)"></label>`;
   z.innerHTML=`
@@ -2737,6 +2737,7 @@ function renderEffFiche(){
       ${champ('nom','<span>Nom <span class="ef-req">*</span></span>',j.nom)}
       ${champ('prenom','<span>Prénom <span class="ef-req">*</span></span>',j.prenom)}
       <label class="ef-f">Année de naissance<input type="number" min="1970" max="2030" value="${j.annee||''}"${dis} onchange="effChamp('annee',this.value)">${age?`<span class="ef-hint">${age}</span>`:''}</label>
+      <label class="ef-f">Pays<select${dis} onchange="effChamp('pays',this.value)">${PAYS_OPTIONS.map(([v,l])=>`<option value="${v}"${v===(j.pays||'fr')?' selected':''}>${escapeHtml(l)}</option>`).join('')}</select></label>
     </div></div>
     <div class="ef-sec"><div class="ef-sec-title">Profil</div><div class="ef-grid g4">
       <label class="ef-f"><span>Poste principal <span class="ef-req">*</span></span><select${dis} onchange="effChamp('poste',this.value)">${optionsPostes(j.poste,j.poste?null:'— Choisir —')}</select><span class="ef-hint">Noté et calculé comme : ${escapeHtml(posLabel(familleDe(j.poste))||'—')}</span></label>
@@ -2747,10 +2748,7 @@ function renderEffFiche(){
     <div class="ef-sec"><div class="ef-sec-title">Catégorie ${aContrat(j.categorie)?'et contrat':'et tendance'}</div><div class="ef-grid">${blocCategorieHTML(j,'effChamp')}</div>
       </div>
     <div class="ef-sec" id="ef-videos"></div>
-    <div class="ef-sec"><div class="ef-sec-title">Infos complémentaires</div><div class="ef-grid">
-      ${INFO_FIELDS.filter(f=>f.key!=='statut'&&f.key!=='annee_naissance').map(f=>`<label class="ef-f">${escapeHtml(f.label)}<input value="${escapeHtml(inf[f.key]||'')}" placeholder="${escapeHtml(f.placeholder||'')}"${dis} onchange="effInfo('${f.key}',this.value)"></label>`).join('')}
-      <label class="ef-f">Pays<select${dis} onchange="effChamp('pays',this.value)">${PAYS_OPTIONS.map(([v,l])=>`<option value="${v}"${v===(j.pays||'fr')?' selected':''}>${escapeHtml(l)}</option>`).join('')}</select></label>
-    </div></div>
+    
     <div class="ef-sec vac-sec" id="ef-vac"></div>
     <div class="ef-actions">
       <button class="sc-btn dang sc-ecr" onclick="demanderSupprEff()">✕ Supprimer le joueur</button>
@@ -2913,12 +2911,6 @@ function effChamp(cle,val){
   if(['categorie','statut','aVerifier','poste','mouchiousse','assimilePro','dateEntreeCdf','jiff','jiffDate'].includes(cle))renderEffFiche(); else renderEffEntete();
   renderEffListe();
 }
-function effInfo(cle,val){
-  const j=effJoueur(effSel); if(!j)return;
-  if(!peutEcrire()){ renderEffFiche(); return; }
-  ensurePlayerInfoEntry(j.id)[cle]=String(val).trim();
-  saveNotesToGitHub();
-}
 
 /* ── Nouveau joueur ── */
 let effNouveau={};
@@ -2928,6 +2920,7 @@ function ouvrirNouveauJoueur(){
   ['efn-nom','efn-prenom','efn-annee','efn-taille','efn-poids'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('efn-poste').innerHTML=optionsPostes('','— Choisir —');
   document.getElementById('efn-poste2').innerHTML=optionsPostes('','— Aucun —');
+  document.getElementById('efn-pays').innerHTML=PAYS_OPTIONS.map(([v,l])=>`<option value="${v}"${v==='fr'?' selected':''}>${escapeHtml(l)}</option>`).join('');
   document.getElementById('efn-cat').innerHTML=blocCategorieHTML(effNouveau,'effNouveauChamp');
   document.getElementById('efn-err').textContent='';
   document.getElementById('eff-new-overlay').classList.add('show');
@@ -2954,7 +2947,7 @@ function validerNouveauJoueur(){
   if(existe&&existe.j&&existe.mode==='exact'){err.textContent='Ce joueur existe déjà.';return;}
   const entier=id=>{const n=parseInt(document.getElementById(id).value,10);return isNaN(n)?null:n;};
   const j={id:effNouvelId(),nom,prenom,annee:entier('efn-annee'),poste,poste2:document.getElementById('efn-poste2').value,
-    taille:entier('efn-taille'),poids:entier('efn-poids'),mesureDate:'',maillot:null,club:'RCV',pays:'fr',
+    taille:entier('efn-taille'),poids:entier('efn-poids'),mesureDate:'',maillot:null,club:'RCV',pays:document.getElementById('efn-pays').value||'fr',
     categorie:effNouveau.categorie||'',statut:effNouveau.statut||'',tendance:effNouveau.tendance||'',finContrat:effNouveau.finContrat||'',dateEntreeCdf:effNouveau.dateEntreeCdf||'',jiff:!!effNouveau.jiff,jiffDate:effNouveau.jiff?(effNouveau.jiffDate||''):'',mouchiousse:!!effNouveau.mouchiousse,assimilePro:!!effNouveau.assimilePro,
     aliases:[],cree:todayKey(),origine:'manuel'};
   if(j.taille||j.poids)j.mesureDate=todayKey();
@@ -3111,21 +3104,23 @@ function buildStatutFilterOptions(){
   sel.value=statutFilter;
 }
 
+// Anciens champs de notes/latest.json (aspectsData.infos) : seulement relus pour reprendre l'année de
+// naissance et le statut des joueurs créés avant l'effectif. Les infos complémentaires (logement,
+// établissement scolaire, club double licence) ont été supprimées (protection des données).
 let INFO_FIELDS=[
   {key:'annee_naissance', label:'Année de naissance', type:'number', min:1990, max:2026, placeholder:'Ex: 2004'},
-  {key:'logement', label:'Logement', placeholder:'Ex: Chez ses parents, en coloc, appart seul'},
-  {key:'etablissement', label:'Établissement scolaire / Entreprise', placeholder:'Ex: Lycée Jean-Moulin, ou nom de l\'entreprise'},
-  {key:'double_licence', label:'Club double licence', placeholder:'Ex: REC, Quimper, etc'},
   {key:'statut', label:'Statut', type:'select', options:PLAYER_STATUSES}
 ];
-
-// Retourne (en la créant si besoin) l'objet {champKey:valeur} d'un joueur pour l'onglet
-// Informations — structure volontairement plate (pas de {scores:{...}} daté comme pour les
-// autres onglets), puisqu'on ne garde que la valeur actuelle de chaque champ.
-function ensurePlayerInfoEntry(key){
-  if(!aspectsData.infos)aspectsData.infos={};
-  if(!aspectsData.infos[key])aspectsData.infos[key]={};
-  return aspectsData.infos[key];
+const INFOS_SUPPRIMEES=['logement','etablissement','double_licence'];
+// Efface des notes les valeurs des infos complémentaires supprimées (retourne true si quelque chose a été effacé)
+function purgerInfosComplementaires(data){
+  let change=false;
+  Object.keys(data.infos||{}).forEach(k=>{
+    const e=data.infos[k]; if(!e||typeof e!=='object')return;
+    INFOS_SUPPRIMEES.forEach(c=>{ if(c in e){ delete e[c]; change=true; } });
+    if(!Object.keys(e).length){ delete data.infos[k]; change=true; }
+  });
+  return change;
 }
 
 
@@ -7438,6 +7433,7 @@ async function loadNotesFromGitHub(){
     const parsed=JSON.parse(text);
     let migre=fusionnerMentalDansExtraScolaire(parsed); // ancien onglet Compétences mentales → Extra-scolaire
     if(appliquerRenommagesCriteres(parsed))migre=true; // sous-critères renommés : notes déplacées
+    if(purgerInfosComplementaires(parsed))migre=true; // logement, établissement, double licence : effacés
     aspectsData={technique:parsed.technique||{},citoyennete:parsed.citoyennete||{},infos:parsed.infos||{}};
     ghStatus('','✓ Notes chargées depuis GitHub.');
     if(migre)saveNotesToGitHub(); // enregistre une fois le fichier au nouveau format
@@ -7487,7 +7483,7 @@ function buildFichePage1(card){
     <div class="fiche-date">Fiche éditée le<br>${formatCritDate(todayKey())}</div>
   </div>`;
 
-  // Informations : fiche de l'effectif (onglet Informations) + infos complémentaires
+  // Informations : fiche de l'effectif (onglet Informations)
   const lignesInfo=[];
   if(jEff){
     lignesInfo.push(['Année de naissance',jEff.annee||'—'],['Poste secondaire',jEff.poste2?labelPoste(jEff.poste2):'—'],['Catégorie',libelleCategorie(jEff.categorie)||'—']);
