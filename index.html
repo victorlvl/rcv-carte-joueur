@@ -192,6 +192,7 @@ body[data-aspect="classement"] .classement-panel{background:var(--white);border:
 .cls-table td.cls-low{color:var(--red);font-weight:700;}
 .cls-table td.cls-high{color:var(--gold);font-weight:700;}
 .cls-table th.cls-gen{background:#c8a840;color:#0F1D45;}
+.cls-table th.cls-phys{border-left:2px solid #fff;}
 .cls-table th.cls-gen.cls-active,.cls-table th.cls-gen:hover{background:#b8962e;}
 .cls-table td.cls-gen{font-weight:800;color:var(--navy);background:rgba(200,168,64,.10);}
 .cls-table td.cls-gen.cls-low{color:var(--red);}
@@ -450,6 +451,13 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-score-table tr:nth-child(even) td{background:var(--off-white);}
 .ms-score-table tfoot td{background:var(--navy);color:#fff;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
 .ms-chart-wrap{background:var(--off-white);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.ms-cmp-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-bottom:10px;}
+.ms-cmp-bar .ms-mf{flex:0 1 auto;}
+.ms-cmp-bar select{min-width:260px;}
+.ms-cmp-seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#fff;}
+.ms-cmp-seg button{border:0;border-right:1px solid var(--border);background:#fff;color:var(--text-sub);font-family:'Barlow Condensed',sans-serif;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:6px 12px;cursor:pointer;}
+.ms-cmp-seg button:last-child{border-right:0;}
+.ms-cmp-seg button.on{background:var(--navy);color:#fff;}
 
 /* TOOLBAR */
 .toolbar{width:100%;max-width:1080px;margin-bottom:12px;}
@@ -1368,6 +1376,12 @@ body.lecture-seule .sc-ecr{display:none !important;}
 
   <div class="ms-results-title">Moyenne du groupe sélectionné</div>
   <div class="ms-chart-wrap">
+    <div class="ms-cmp-bar">
+      <label class="ms-mf">Comparer avec<select id="ms-cmp-feuille" onchange="choisirComparaisonFeuille(this.value)"></select></label>
+      <div class="ms-mf" id="ms-cmp-groupe-wrap" style="display:none">Groupe<div class="ms-cmp-seg" id="ms-cmp-groupe">
+        <button data-g="tit" onclick="choisirGroupeComparaison('tit')">Titulaires</button><button data-g="remp" onclick="choisirGroupeComparaison('remp')">Remplaçants</button><button data-g="tous" onclick="choisirGroupeComparaison('tous')">Groupe des 23</button>
+      </div></div>
+    </div>
     <canvas id="ms-chart" width="900" height="260" style="width:100%;height:260px;"></canvas>
   </div>
 
@@ -3243,17 +3257,20 @@ const MATCHSHEET_AXES=[
 // Date de référence des évaluations sur la Feuille de match : la VEILLE du match.
 // Seules les notes données avant le jour du match comptent (une évaluation faite le jour du
 // match ou après n'apparaît pas sur la feuille). Sans date de match saisie : aujourd'hui.
-function dateNotesFeuille(){
-  const d=(document.getElementById('ms-match-date')||{}).value;
+function dateNotesFeuille(){ return veilleDuMatch((document.getElementById('ms-match-date')||{}).value); }
+function veilleDuMatch(d){
   if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return todayKey();
   const [a,m,j]=d.split('-').map(Number);
   const v=new Date(a,m-1,j-1); // la veille (gère le changement de mois / d'année)
   return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
 }
-function matchSheetAxisValue(axis,card){
+function matchSheetAxisValue(axis,card,dateKey){
   if(!card)return null;
-  if(axis.kind==='physique') return typeof card.score==='number' ? card.score/20 : null;
-  return axisAverage({label:axis.label,aspect:axis.aspect,groupKey:axis.groupKey}, card, 'staff', dateNotesFeuille());
+  if(axis.kind==='physique'){ // pas de mesure physique (aucun Excel de scores pour ce joueur) → pas de valeur, et non 0
+    const mesure=(card.history&&card.history.length)||card.score>0;
+    return mesure&&typeof card.score==='number' ? card.score/20 : null;
+  }
+  return axisAverage({label:axis.label,aspect:axis.aspect,groupKey:axis.groupKey}, card, 'staff', dateKey||dateNotesFeuille());
 }
 
 // ── Liste déroulante "composition" : chaque champ joueur a son propre menu (.ms-combo-list)
@@ -4053,6 +4070,7 @@ function remplirSelectMatchs(){
   sel.innerHTML='<option value="">— Nouvelle feuille —</option>'+liste.map(m=>`<option value="${m.id}">${escapeHtml(libelleMatch(m))}</option>`).join('');
   sel.value=msMatchCourant||'';
   const sup=document.getElementById('ms-match-suppr'); if(sup)sup.style.display=msMatchCourant?'':'none';
+  remplirComparaisonFeuilles();
 }
 function viderFeuilleMatch(){
   msMatchCourant=null; msModifs=false;
@@ -4529,23 +4547,60 @@ function renderMatchSheetResults(){
     ligneTotal('ms-total-row','MOYENNE TITULAIRES (15)',moyGen(titulaires),totT)
     +ligneTotal('ms-total-banc','MOYENNE REMPLAÇANTS (8)',moyGen(remplacants),totB)
     +ligneTotal('ms-total-groupe','MOYENNE GROUPE (23)',moyGen(rows),totG);
-  drawMatchSheetChart(MATCHSHEET_AXES,totT,totB);
+  const cmp=msCmpFeuille&&matchsData.matchs.find(m=>m.id===msCmpFeuille);
+  if(cmp){
+    const g=msCmpGroupe, nomG={tit:'Titulaires',remp:'Remplaçants',tous:'Groupe des 23'}[g];
+    const d=document.getElementById('ms-match-date').value, adv=document.getElementById('ms-match-adv').value.trim();
+    const nomA=(d||adv)?`${d?formatCritDate(d):''}${adv?' · vs '+adv:''} (feuille affichée)`:'Feuille affichée';
+    drawMatchSheetChart(MATCHSHEET_AXES,[
+      {vals:{tit:totT,remp:totB,tous:totG}[g],color:'#3a60b8',texte:'#0F1D45',label:`${nomA} — ${nomG}`},
+      {vals:moyennesFeuilleEnregistree(cmp,g),color:'#9aa5b8',texte:'#5a6a8a',label:`${formatCritDate(cmp.date)} · vs ${cmp.adversaire||'?'} — ${nomG}`}],true);
+  }else drawMatchSheetChart(MATCHSHEET_AXES,[
+      {vals:totT,color:'#3a60b8',texte:'#0F1D45',label:'Titulaires (1–15)'},
+      {vals:totB,color:'#c8a840',texte:'#9a7a20',label:'Remplaçants (16–23)'}],false);
 }
 
-// Graphique des moyennes : pour chaque critère, une barre bleue (titulaires) et une barre dorée
-// (remplaçants) côte à côte, avec la valeur au-dessus, et une légende en haut à gauche.
-function drawMatchSheetChart(axes,moyTitulaires,moyRemplacants){
+// ── Comparaison avec une autre feuille enregistrée (graphique des moyennes par critère)
+// Chaque feuille utilise les évaluations d'avant SON match (la veille de sa date).
+let msCmpFeuille='', msCmpGroupe='tit';
+function moyennesFeuilleEnregistree(m,groupe){
+  const ref=veilleDuMatch(m.date);
+  const cartes=Object.entries(m.compo||{})
+    .filter(([num])=>groupe==='tous'||(groupe==='tit'?parseInt(num,10)<=15:parseInt(num,10)>15))
+    .map(([,eid])=>cards.find(c=>c.effId===eid)).filter(Boolean);
+  return MATCHSHEET_AXES.map(ax=>{
+    const vals=cartes.map(c=>matchSheetAxisValue(ax,c,ref)).filter(v=>v!=null);
+    return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  });
+}
+function remplirComparaisonFeuilles(){
+  const sel=document.getElementById('ms-cmp-feuille'); if(!sel)return;
+  const liste=matchsData.matchs.filter(m=>m.id!==msMatchCourant).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(msCmpFeuille&&!liste.some(m=>m.id===msCmpFeuille))msCmpFeuille='';
+  sel.innerHTML='<option value="">Aucune (titulaires / remplaçants)</option>'+liste.map(m=>`<option value="${m.id}">${escapeHtml(libelleMatch(m))}</option>`).join('');
+  sel.value=msCmpFeuille;
+  majBarreComparaison();
+}
+function majBarreComparaison(){
+  const w=document.getElementById('ms-cmp-groupe-wrap'); if(w)w.style.display=msCmpFeuille?'':'none';
+  document.querySelectorAll('#ms-cmp-groupe button').forEach(b=>b.classList.toggle('on',b.dataset.g===msCmpGroupe));
+}
+function choisirComparaisonFeuille(id){ msCmpFeuille=id||''; majBarreComparaison(); renderMatchSheetResults(); }
+function choisirGroupeComparaison(g){ msCmpGroupe=g; majBarreComparaison(); renderMatchSheetResults(); }
+
+// Graphique des moyennes : pour chaque critère, deux barres côte à côte (series[0] et series[1] :
+// titulaires / remplaçants, ou feuille affichée / feuille comparée), avec la valeur au-dessus et une
+// légende en haut à gauche. ecarts=true : pastille de l'écart (série 1 − série 2) au-dessus de chaque critère.
+function drawMatchSheetChart(axes,series,ecarts){
   const canvas=document.getElementById('ms-chart');
   if(!canvas)return;
   const W=canvas.clientWidth||900, H=260;
   canvas.width=W; canvas.height=H;
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,W,H);
-  const padL=26,padR=10,padT=30,padB=78;
+  const padL=26,padR=10,padT=ecarts?50:30,padB=78; // plus de place en haut pour les pastilles d'écart
   const plotW=W-padL-padR, plotH=H-padT-padB;
   const n=axes.length, barSlot=plotW/n, barW=Math.min(30,barSlot*0.32), maxVal=5;
-  const series=[{vals:moyTitulaires,color:'#3a60b8',texte:'#0F1D45',label:'Titulaires (1–15)'},
-                {vals:moyRemplacants,color:'#c8a840',texte:'#9a7a20',label:'Remplaçants (16–23)'}];
   // Grille 0 → 5
   ctx.strokeStyle='rgba(15,29,69,.08)'; ctx.lineWidth=1; ctx.font='600 9px "Barlow Condensed",sans-serif'; ctx.fillStyle='#5a6a8a'; ctx.textAlign='right';
   for(let g=0; g<=5; g++){
@@ -4561,6 +4616,11 @@ function drawMatchSheetChart(axes,moyTitulaires,moyRemplacants){
     ctx.fillStyle='#4a5a80'; ctx.fillText(s.label,lx+14,17);
     lx+=ctx.measureText(s.label).width+34;
   });
+  if(ecarts){ // légende des écarts
+    ctx.fillStyle='#4a5a80'; ctx.fillText('écart :',lx,17); lx+=ctx.measureText('écart : ').width;
+    ctx.fillStyle='#1e9050'; ctx.fillText('+ mieux',lx,17); lx+=ctx.measureText('+ mieux  ').width;
+    ctx.fillStyle='#c62828'; ctx.fillText('− moins bien',lx,17);
+  }
   // Barres
   axes.forEach((ax,i)=>{
     const centre=padL+i*barSlot+barSlot/2;
@@ -4572,6 +4632,18 @@ function drawMatchSheetChart(axes,moyTitulaires,moyRemplacants){
       ctx.fillStyle=s.texte; ctx.font='700 10px "Barlow Condensed",sans-serif'; ctx.textAlign='center';
       ctx.fillText(v.toFixed(1),x+barW/2,y-4);
     });
+    // Écart feuille affichée − autre feuille (arrondi au dixième), en pastille au-dessus des barres
+    const a=series[0].vals[i], b=series[1].vals[i];
+    if(ecarts&&a!=null&&b!=null){
+      const d=Math.round((a-b)*10)/10, col=d>0?'#1e9050':(d<0?'#c62828':'#6b778c');
+      const txt=(d>0?'+':(d<0?'−':'±'))+Math.abs(d).toFixed(1), yTop=padT+plotH-(Math.max(a,b)/maxVal)*plotH-22;
+      ctx.font='800 10px "Barlow Condensed",sans-serif'; ctx.textAlign='center';
+      const w=ctx.measureText(txt).width+12;
+      ctx.globalAlpha=.13; ctx.fillStyle=col; ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(centre-w/2,yTop-10,w,14,7); else ctx.rect(centre-w/2,yTop-10,w,14);
+      ctx.fill(); ctx.globalAlpha=1;
+      ctx.fillStyle=col; ctx.fillText(txt,centre,yTop+1);
+    }
     ctx.save();
     ctx.translate(centre, padT+plotH+14);
     ctx.rotate(-Math.PI/5);
@@ -4872,7 +4944,7 @@ function physiqueValues(card){
 }
 
 /* ══ ONGLET CLASSEMENT ══ */
-// col = 'nom' ou l'index d'un critère (0, 1, 2...) ; dir = 'asc' ou 'desc'
+// col = 'nom', 'rugby' (note générale), 'physique' (Dimension Physique) ou l'index d'un critère (0, 1, 2...) ; dir = 'asc' ou 'desc'
 let classementSort={col:'nom',dir:'asc'};
 
 // Construit le tableau : un joueur par ligne, une colonne par critère (mêmes critères que le
@@ -4887,7 +4959,8 @@ function renderClassement(){
   // 1) Joueurs filtrés + leurs notes (calculées une seule fois, avant le tri)
   const rows=cards
     .filter(c=>passeFiltres(c))
-    .map(card=>({card, gen:noteGeneraleRugby(card,currentEvaluator,today), notes:axes.map(ax=>axisAverage(ax,card,currentEvaluator,today))}));
+    .map(card=>({card, gen:noteGeneraleRugby(card,currentEvaluator,today), notes:axes.map(ax=>axisAverage(ax,card,currentEvaluator,today)),
+      phys:matchSheetAxisValue({kind:'physique'},card)})); // Dimension Physique : même calcul que la Feuille de match (score physique ÷ 20)
 
   // 2) Tri
   const {col,dir}=classementSort;
@@ -4895,7 +4968,8 @@ function renderClassement(){
   const parNom=(a,b)=>nomDeFamille(a.card).localeCompare(nomDeFamille(b.card),'fr',{sensitivity:'base'});
   rows.sort((a,b)=>{
     if(col==='nom')return parNom(a,b)*sens;
-    const va=col==='rugby'?a.gen:a.notes[col], vb=col==='rugby'?b.gen:b.notes[col]; // 'rugby' = note générale
+    const val=r=>col==='rugby'?r.gen:(col==='physique'?r.phys:r.notes[col]); // 'rugby' = note générale
+    const va=val(a), vb=val(b);
     // Les joueurs non notés finissent TOUJOURS en bas, quel que soit le sens du tri
     if(va==null&&vb==null)return parNom(a,b);
     if(va==null)return 1;
@@ -4907,17 +4981,17 @@ function renderClassement(){
   const fleche=c=>c===col?(dir==='asc'?' ▲':' ▼'):'';
   const th=(c,label,cls='')=>`<th class="${c===col?'cls-active':''} ${cls}" onclick="trierClassement(${typeof c==='string'?`'${c}'`:c})">${escapeHtml(label)}${fleche(c)}</th>`;
   head.innerHTML='<tr>'+th('nom','Joueur')+'<th class="cls-nosort">Poste</th><th class="cls-nosort">Statut</th>'
-    +th('rugby','Note rugby','cls-gen')+axes.map((ax,i)=>th(i,ax.label)).join('')+'</tr>';
+    +th('rugby','Note rugby','cls-gen')+axes.map((ax,i)=>th(i,ax.label)).join('')+th('physique','Dimension Physique','cls-phys')+'</tr>';
 
   // 4) Lignes
   if(!rows.length){
-    body.innerHTML=`<tr><td class="cls-nodata" colspan="${axes.length+4}">Aucun joueur pour ce filtre.</td></tr>`;
+    body.innerHTML=`<tr><td class="cls-nodata" colspan="${axes.length+5}">Aucun joueur pour ce filtre.</td></tr>`;
     return;
   }
-  body.innerHTML=rows.map(({card,gen,notes})=>{
+  body.innerHTML=rows.map(({card,gen,notes,phys})=>{
     const st=PLAYER_STATUSES[statutDe(card)];
     const statutHtml=st?`<span style="color:${st.color};font-weight:700;">${escapeHtml(st.label)}</span>`:'<span style="color:var(--text-dim)">—</span>';
-    const cells=notes.map(v=>{
+    const cells=[...notes,phys].map(v=>{
       if(v==null)return '<td class="cls-empty">—</td>';
       const cls=v<=1?'cls-low':(v>=4.5?'cls-high':'');
       return `<td class="${cls}">${v.toFixed(1)}</td>`;
@@ -4947,7 +5021,7 @@ async function exportClassementPNG(){
       :statutFilter===''?'Sans statut'
       :statutFilter.startsWith('groupe:')?'Tous les '+statutFilter.slice(7)
       :(PLAYER_STATUSES[statutFilter]?.label||statutFilter);
-    const tri=classementSort.col==='nom'?'Joueur':classementSort.col==='rugby'?'Note rugby':(axes[classementSort.col]?.label||'');
+    const tri=classementSort.col==='nom'?'Joueur':classementSort.col==='rugby'?'Note rugby':classementSort.col==='physique'?'Dimension Physique':(axes[classementSort.col]?.label||'');
     const sens=classementSort.dir==='asc'?'croissant':'décroissant';
     const sousTitre=[
       currentEvaluator==='staff'?'Éval. staff':'Auto-évaluation',
