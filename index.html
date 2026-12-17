@@ -3267,8 +3267,7 @@ function veilleDuMatch(d){
 function matchSheetAxisValue(axis,card,dateKey){
   if(!card)return null;
   if(axis.kind==='physique'){ // pas de mesure physique (aucun Excel de scores pour ce joueur) → pas de valeur, et non 0
-    const mesure=(card.history&&card.history.length)||card.score>0;
-    return mesure&&typeof card.score==='number' ? card.score/20 : null;
+    return typeof card.score==='number'&&card.score>0 ? card.score/20 : null;
   }
   return axisAverage({label:axis.label,aspect:axis.aspect,groupKey:axis.groupKey}, card, 'staff', dateKey||dateNotesFeuille());
 }
@@ -6289,6 +6288,17 @@ function buildDrillLegend(tests,rubColor){
 const norm=s=>String(s).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const get=(row,...keys)=>{for(const rk of Object.keys(row)){if(keys.some(k=>norm(rk)===norm(k)))return String(row[rk]).trim();}return '';};
 const numCl=(row,...keys)=>Math.min(100,Math.max(0,parseInt(get(row,...keys))||0));
+// Scores physiques d'une ligne Excel (Feuille 1). Un joueur sans aucun des 5 scores (SCORE1 à SCORE5 vides
+// ou à 0) n'a pas été testé : son score global est mis à 0, même si l'Excel affiche une valeur par
+// défaut (ex : 70) dans la colonne SCORE.
+function scoresPhysiquesLigne(row){
+  const s1=numCl(row,'SCORE1','S1','SCORE 1'), s2=numCl(row,'SCORE2','S2','SCORE 2'), s3=numCl(row,'SCORE3','S3','SCORE 3'),
+        s4=numCl(row,'SCORE4','S4','SCORE 4'), s5=numCl(row,'SCORE5','S5','SCORE 5','ENERGIE','ENERGETIQUE');
+  const teste=s1||s2||s3||s4||s5;
+  return {score:teste?numCl(row,'SCORE','SCORE GLOBAL','GLOBAL'):0, s1,s2,s3,s4,s5};
+}
+// Une ligne compte dans l'historique physique seulement si elle contient au moins un score
+function mesurePhysiqueReelle(p){ return !!(p.score||p.s1||p.s2||p.s3||p.s4||p.s5); }
 
 // \u2500\u2500 Table de correspondance POSTE : ram\u00e8ne les libell\u00e9s bruts de la colonne POSTE de l'Excel
 // (quelle que soit leur orthographe/accentuation exacte) vers les 10 valeurs canoniques
@@ -6419,11 +6429,8 @@ function handleScoresWorkbook(arrayBuffer,opts={}){
     const paysRaw=norm(get(meta,'PAYS','COUNTRY','NATION'));
     const country=COUNTRY_CODES[paysRaw]||'fr';
     const history=prows.map(row=>{
-      return {date:extractDateKey(row),
-        score:numCl(row,'SCORE','SCORE GLOBAL','GLOBAL'),
-        s1:numCl(row,'SCORE1','S1','SCORE 1'),s2:numCl(row,'SCORE2','S2','SCORE 2'),
-        s3:numCl(row,'SCORE3','S3','SCORE 3'),s4:numCl(row,'SCORE4','S4','SCORE 4'),s5:numCl(row,'SCORE5','S5','SCORE 5','ENERGIE','ENERGETIQUE')};
-    }).filter(p=>p.date).sort((a,b)=>parseDate(a.date).localeCompare(parseDate(b.date)));
+      return {date:extractDateKey(row),...scoresPhysiquesLigne(row)};
+    }).filter(p=>p.date&&mesurePhysiqueReelle(p)).sort((a,b)=>parseDate(a.date).localeCompare(parseDate(b.date)));
     const latest=history.length?history[history.length-1]:null;
     const existing=cards.find(c=>c.name===name);
     return {
@@ -6435,7 +6442,7 @@ function handleScoresWorkbook(arrayBuffer,opts={}){
       country,
       poids:parseInt(get(meta,'POIDS','WEIGHT'))||0,
       taille:parseInt(get(meta,'TAILLE','HEIGHT'))||0,
-      score:latest?latest.score:numCl(meta,'SCORE','SCORE GLOBAL'),
+      score:latest?latest.score:scoresPhysiquesLigne(meta).score,
       s1:latest?latest.s1:numCl(meta,'SCORE1','S1'),
       s2:latest?latest.s2:numCl(meta,'SCORE2','S2'),
       s3:latest?latest.s3:numCl(meta,'SCORE3','S3'),
@@ -6517,14 +6524,11 @@ function rattacherExcelEffectif(playerMap,opts){
   noms.forEach(n=>{ const j=lien[n]; if(j)(lignes[j.id]=lignes[j.id]||[]).push(...playerMap[n].rows); });
   Object.entries(lignes).forEach(([id,prows])=>{
     const meta=prows[prows.length-1];
-    const history=prows.map(row=>({date:extractDateKey(row),
-        score:numCl(row,'SCORE','SCORE GLOBAL','GLOBAL'),
-        s1:numCl(row,'SCORE1','S1','SCORE 1'),s2:numCl(row,'SCORE2','S2','SCORE 2'),
-        s3:numCl(row,'SCORE3','S3','SCORE 3'),s4:numCl(row,'SCORE4','S4','SCORE 4'),s5:numCl(row,'SCORE5','S5','SCORE 5','ENERGIE','ENERGETIQUE')}))
-      .filter(p=>p.date).sort((a,b)=>parseDate(a.date).localeCompare(parseDate(b.date)));
+    const history=prows.map(row=>({date:extractDateKey(row),...scoresPhysiquesLigne(row)}))
+      .filter(p=>p.date&&mesurePhysiqueReelle(p)).sort((a,b)=>parseDate(a.date).localeCompare(parseDate(b.date)));
     const latest=history.length?history[history.length-1]:null;
     physParEff[id]={history,
-      score:latest?latest.score:numCl(meta,'SCORE','SCORE GLOBAL'),
+      score:latest?latest.score:scoresPhysiquesLigne(meta).score,
       s1:latest?latest.s1:numCl(meta,'SCORE1','S1'), s2:latest?latest.s2:numCl(meta,'SCORE2','S2'),
       s3:latest?latest.s3:numCl(meta,'SCORE3','S3'), s4:latest?latest.s4:numCl(meta,'SCORE4','S4','ENERGIE'),
       s5:latest?latest.s5:numCl(meta,'SCORE5','S5'),
