@@ -501,6 +501,7 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-stats table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.76rem;}
 .ms-stats th{background:var(--navy);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.58rem;letter-spacing:1.2px;text-transform:uppercase;padding:6px 8px;text-align:center;}
 .ms-stats th:first-child,.ms-stats td:first-child{text-align:left;}
+.ms-stats-export{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
 .ms-stats th.ms-st-tri{cursor:pointer;user-select:none;white-space:nowrap;}
 .ms-stats th.ms-st-tri:hover,.ms-stats th.ms-st-tri.on{background:var(--accent-light);}
 .ms-stats td{border-bottom:1px solid var(--light-gray);padding:4px 8px;text-align:center;}
@@ -4321,6 +4322,77 @@ function trierStatsJoueurs(col){
   msStatsTri=msStatsTri.col===col?{col,dir:msStatsTri.dir==='asc'?'desc':'asc'}:{col,dir:col==='nom'?'asc':'desc'};
   renderStatsTempsDeJeu();
 }
+// Rappel des réglages du tableau (sous-titre des exports)
+function sousTitreStatsJoueurs(){
+  const n=matchsData.matchs.length, def=MS_STATS_COLS.find(c=>c[0]===msStatsTri.col)||MS_STATS_COLS[11];
+  const lib={jaunes:'Cartons jaunes',blancs:'Cartons blancs',rouges:'Cartons rouges'}[def[0]]||def[1];
+  return [`${n} feuille${n>1?'s':''} de match`,`Tri : ${lib} (${msStatsTri.dir==='asc'?'croissant':'décroissant'})`,`Édité le ${formatCritDate(todayKey())}`].join('  ·  ');
+}
+const MS_STATS_AIDE='Points : essai 5 au marqueur, transformation 2 au buteur, pénalité / drop réussis 3 au buteur. Transfos / pénalités / drops : réussis / tentés. « Par match » = par match joué (temps de jeu > 0), ou par sélection si les minutes ne sont pas saisies.';
+// Export PNG : bandeau titre + tableau capturé (html2canvas, résolution ×2,5)
+async function exportStatsJoueursPNG(){
+  const z=document.getElementById('ms-stats'); if(!z)return;
+  const ouvert=z.open; z.open=true;
+  const table=z.querySelector('table'); if(!table){ z.open=ouvert; return; }
+  showExpOverlay('Export des statistiques…');
+  const scroll=table.parentElement, ancien=scroll.style.overflow; scroll.style.overflow='visible';
+  try{
+    const SCALE=2.5;
+    const tc=await html2canvas(table,{backgroundColor:'#FFFFFF',scale:SCALE,useCORS:true,allowTaint:false,logging:false,width:table.scrollWidth,windowWidth:Math.max(document.documentElement.clientWidth,table.scrollWidth+80)});
+    const pad=16*SCALE, bandeau=58*SCALE, pied=26*SCALE;
+    const W=tc.width+2*pad, H=bandeau+pad+tc.height+pied;
+    const c=document.createElement('canvas'); c.width=W; c.height=H;
+    const ctx=c.getContext('2d');
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0F1D45'; ctx.fillRect(0,0,W,bandeau);
+    ctx.fillStyle='#c8a840'; ctx.fillRect(0,bandeau-3*SCALE,W,3*SCALE);
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#FFFFFF'; ctx.font=`800 ${20*SCALE}px "Barlow Condensed",sans-serif`;
+    ctx.fillText('RC VANNES — STATISTIQUES JOUEURS',pad,25*SCALE);
+    ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font=`600 ${11*SCALE}px "Barlow Condensed",sans-serif`;
+    ctx.fillText(sousTitreStatsJoueurs(),pad,44*SCALE);
+    ctx.drawImage(tc,pad,bandeau+pad);
+    ctx.fillStyle='#6a7a99'; ctx.font=`500 ${9*SCALE}px "Barlow",sans-serif`;
+    ctx.fillText(MS_STATS_AIDE,pad,bandeau+pad+tc.height+16*SCALE,W-2*pad);
+    const link=document.createElement('a');
+    link.download=`RCV_Statistiques_joueurs_${todayKey()}.png`;
+    link.href=c.toDataURL('image/png'); link.click();
+  }catch(e){ afficherToast('❌ Export PNG : '+e.message); }
+  finally{ scroll.style.overflow=ancien; z.open=ouvert; hideExpOverlay(); }
+}
+// Export PDF : page autonome (texte vectoriel, net à toutes les tailles) ouverte dans un nouvel onglet,
+// format A4 paysage, prête à « Enregistrer au format PDF » depuis la fenêtre d'impression.
+function exportStatsJoueursPDF(){
+  const table=document.querySelector('#ms-stats table'); if(!table)return;
+  const t=table.cloneNode(true); t.querySelectorAll('th').forEach(th=>{ th.removeAttribute('onclick'); th.removeAttribute('title'); });
+  const logo=document.querySelector('#header-logo-zone img')?.src||'';
+  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>RCV — Statistiques joueurs ${todayKey()}</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 landscape;margin:10mm;}
+*{box-sizing:border-box;} body{margin:0;font-family:'Barlow','DejaVu Sans',sans-serif;color:#0d2347;background:#dfe8f3;}
+.outils{display:flex;gap:14px;align-items:center;background:#0a1b38;color:#c9d6ea;padding:10px 20px;font-size:14px;}
+.outils button{background:#c8a840;color:#0d2347;border:0;border-radius:8px;padding:9px 18px;font-weight:700;font-size:15px;cursor:pointer;}
+.page{background:#fff;max-width:1200px;margin:16px auto;padding:0 0 14px;}
+.bandeau{background:#0F1D45;color:#fff;display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:4px solid #c8a840;}
+.bandeau img{height:56px;} .t1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px;}
+.t2{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;color:rgba(255,255,255,.75);letter-spacing:.5px;}
+table{width:calc(100% - 40px);margin:14px 20px 0;border-collapse:collapse;font-size:11.5px;}
+th{background:#0d2347;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding:6px 5px;text-align:center;}
+th.on{background:#3a60b8;} td{border-bottom:1px solid #e3e9f3;padding:4px 5px;text-align:center;}
+th:first-child,td:first-child{text-align:left;white-space:nowrap;} tr:nth-child(even) td{background:#f6f8fc;}
+thead{display:table-header-group;} tr{page-break-inside:avoid;}
+.aide{margin:10px 20px 0;font-size:10px;color:#6a7a99;}
+@media print{ .outils{display:none;} body{background:#fff;} .page{margin:0;max-width:none;} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
+</style></head><body>
+<div class="outils"><button onclick="window.print()">🖨 Enregistrer en PDF</button><span>Dans la fenêtre d'impression, choisis « Enregistrer au format PDF » (paysage).</span></div>
+<div class="page"><div class="bandeau">${logo?`<img src="${escapeHtml(logo)}" alt="">`:''}<div><div class="t1">RC VANNES — STATISTIQUES JOUEURS</div><div class="t2">${escapeHtml(sousTitreStatsJoueurs())}</div></div></div>
+${t.outerHTML}<div class="aide">${escapeHtml(MS_STATS_AIDE)}</div></div></body></html>`;
+  const w=window.open('','_blank');
+  if(!w){ afficherToast('Le navigateur a bloqué l\'ouverture : autorise les fenêtres pour ce site.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
 function renderStatsTempsDeJeu(){
   const z=document.getElementById('ms-stats'); if(!z)return;
   const ouvert=z.open, st=statsTempsDeJeu(), n=matchsData.matchs.length;
@@ -4337,13 +4409,16 @@ function renderStatsTempsDeJeu(){
   const entete=MS_STATS_COLS.map(([cle,lab])=>`<th class="ms-st-tri${cle===def[0]?' on':''}" onclick="trierStatsJoueurs('${cle}')" title="Trier par ${escapeHtml(lab)}">${escapeHtml(lab)}${cle===def[0]?(msStatsTri.dir==='asc'?' ▲':' ▼'):''}</th>`).join('');
   const tirs=(r,t)=>t?`${r}/${t}`:'—';
   const parMatch=(v,s)=>{ const nb=s.joues||s.selections; return nb?(v/nb).toFixed(1).replace('.',','):'—'; };
-  z.innerHTML=`<summary>Statistiques joueurs — ${n} feuille${n>1?'s':''} enregistrée${n>1?'s':''}</summary>`+(lignes.length?`<div class="ms-stats-scroll"><table>
+  z.innerHTML=`<summary>Statistiques joueurs — ${n} feuille${n>1?'s':''} enregistrée${n>1?'s':''}</summary>`+(lignes.length?`<div class="ms-stats-export">
+      <button class="sc-btn" onclick="exportStatsJoueursPDF()" title="Qualité maximale (texte net, à imprimer ou envoyer)">📄 Export PDF</button>
+      <button class="sc-btn" onclick="exportStatsJoueursPNG()" title="Image à partager (WhatsApp, mail…)">⬇ Export PNG</button></div>
+    <div class="ms-stats-scroll"><table>
     <thead><tr>${entete}</tr></thead>
     <tbody>${lignes.map(({eid,s,j})=>`<tr><td>${escapeHtml(j?effNomComplet(j):'(joueur supprimé)')}</td><td>${s.selections}</td><td>${s.titulaire}</td><td>${s.remplacant}</td>
       <td>${s.joues}</td><td>${s.minutesSaisies?s.minutes:'—'}</td><td>${s.joues?Math.round(s.minutes/s.joues):'—'}</td>
       <td>${s.essais||'—'}</td><td>${tirs(s.transfos,s.transfosTentees)}</td><td>${tirs(s.penalites,s.penalitesTentees)}</td><td>${tirs(s.drops,s.dropsTentes)}</td>
       <td><b>${s.points||'—'}</b></td><td>${s.points?parMatch(s.points,s):'—'}</td><td>${s.jaunes||'—'}</td><td>${s.blancs||'—'}</td><td>${s.rouges||'—'}</td><td>${s.fautes||'—'}</td></tr>`).join('')}</tbody></table></div>
-    <div class="ms-stats-aide">Points : essai 5 au marqueur, transformation 2 au buteur, pénalité / drop réussis 3 au buteur. Transfos / pénalités / drops : réussis / tentés. « Par match » = par match joué (temps de jeu &gt; 0), ou par sélection si les minutes ne sont pas saisies.</div>`
+    <div class="ms-stats-aide">${escapeHtml(MS_STATS_AIDE)}</div>`
     :'<div class="ms-stats-vide">Aucune feuille enregistrée pour l\'instant. Remplis la feuille, indique la date et l\'adversaire, puis « Enregistrer la feuille ».</div>');
   z.open=ouvert;
   if(currentAspect==='stats')renderStatistiques(); // feuilles chargées / enregistrées → onglet Statistiques à jour
