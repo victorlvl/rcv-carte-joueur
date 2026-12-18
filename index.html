@@ -501,6 +501,8 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-stats table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.76rem;}
 .ms-stats th{background:var(--navy);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.58rem;letter-spacing:1.2px;text-transform:uppercase;padding:6px 8px;text-align:center;}
 .ms-stats th:first-child,.ms-stats td:first-child{text-align:left;}
+.ms-stats th.ms-st-tri{cursor:pointer;user-select:none;white-space:nowrap;}
+.ms-stats th.ms-st-tri:hover,.ms-stats th.ms-st-tri.on{background:var(--accent-light);}
 .ms-stats td{border-bottom:1px solid var(--light-gray);padding:4px 8px;text-align:center;}
 .ms-stats tr:nth-child(even) td{background:var(--off-white);}
 .ms-stats .ms-stats-vide{font-size:.74rem;color:var(--text-dim);padding:8px 2px;}
@@ -4306,16 +4308,37 @@ function statsTempsDeJeu(){
   });
   return st;
 }
+// Colonnes du tableau « Statistiques joueurs » : libellé + valeur servant au tri (clic sur l'en-tête)
+const MS_STATS_COLS=[
+  ['nom','Joueur',x=>x.j?effNomComplet(x.j):''],
+  ['selections','Sélections',x=>x.s.selections],['titulaire','Titulaire',x=>x.s.titulaire],['remplacant','Remplaçant',x=>x.s.remplacant],
+  ['joues','Matchs joués',x=>x.s.joues],['minutes','Minutes',x=>x.s.minutesSaisies?x.s.minutes:null],['minMatch','Min. / match',x=>x.s.joues?x.s.minutes/x.s.joues:null],
+  ['essais','Essais',x=>x.s.essais],['transfos','Transfos',x=>x.s.transfosTentees?x.s.transfos:null],['penalites','Pénalités',x=>x.s.penalitesTentees?x.s.penalites:null],
+  ['drops','Drops',x=>x.s.dropsTentes?x.s.drops:null],['points','Points',x=>x.s.points],['ptsMatch','Points / match',x=>{ const nb=x.s.joues||x.s.selections; return x.s.points&&nb?x.s.points/nb:null; }],
+  ['jaunes','🟨',x=>x.s.jaunes],['blancs','⬜',x=>x.s.blancs],['rouges','🟥',x=>x.s.rouges],['fautes','Fautes',x=>x.s.fautes]];
+let msStatsTri={col:'points',dir:'desc'};
+function trierStatsJoueurs(col){
+  msStatsTri=msStatsTri.col===col?{col,dir:msStatsTri.dir==='asc'?'desc':'asc'}:{col,dir:col==='nom'?'asc':'desc'};
+  renderStatsTempsDeJeu();
+}
 function renderStatsTempsDeJeu(){
   const z=document.getElementById('ms-stats'); if(!z)return;
   const ouvert=z.open, st=statsTempsDeJeu(), n=matchsData.matchs.length;
+  const def=MS_STATS_COLS.find(c=>c[0]===msStatsTri.col)||MS_STATS_COLS[11], sens=msStatsTri.dir==='asc'?1:-1;
+  const parDefaut=(a,b)=>b.s.points-a.s.points||b.s.minutes-a.s.minutes||b.s.selections-a.s.selections;
   const lignes=Object.entries(st).map(([eid,s])=>({eid,s,j:effJoueur(eid)}))
-    .sort((a,b)=>b.s.points-a.s.points||b.s.minutes-a.s.minutes||b.s.selections-a.s.selections);
+    .sort((a,b)=>{
+      const va=def[2](a), vb=def[2](b);
+      if(def[0]==='nom')return String(va).localeCompare(String(vb),'fr',{sensitivity:'base'})*sens;
+      if(va==null&&vb==null)return parDefaut(a,b);
+      if(va==null)return 1; if(vb==null)return -1;     // valeur absente (—) : toujours en bas
+      return (va-vb)*sens||parDefaut(a,b);
+    });
+  const entete=MS_STATS_COLS.map(([cle,lab])=>`<th class="ms-st-tri${cle===def[0]?' on':''}" onclick="trierStatsJoueurs('${cle}')" title="Trier par ${escapeHtml(lab)}">${escapeHtml(lab)}${cle===def[0]?(msStatsTri.dir==='asc'?' ▲':' ▼'):''}</th>`).join('');
   const tirs=(r,t)=>t?`${r}/${t}`:'—';
   const parMatch=(v,s)=>{ const nb=s.joues||s.selections; return nb?(v/nb).toFixed(1).replace('.',','):'—'; };
   z.innerHTML=`<summary>Statistiques joueurs — ${n} feuille${n>1?'s':''} enregistrée${n>1?'s':''}</summary>`+(lignes.length?`<div class="ms-stats-scroll"><table>
-    <thead><tr><th>Joueur</th><th>Sélections</th><th>Titulaire</th><th>Remplaçant</th><th>Matchs joués</th><th>Minutes</th><th>Min. / match</th>
-      <th>Essais</th><th>Transfos</th><th>Pénalités</th><th>Drops</th><th>Points</th><th>Points / match</th><th>🟨</th><th>⬜</th><th>🟥</th><th>Fautes</th></tr></thead>
+    <thead><tr>${entete}</tr></thead>
     <tbody>${lignes.map(({eid,s,j})=>`<tr><td>${escapeHtml(j?effNomComplet(j):'(joueur supprimé)')}</td><td>${s.selections}</td><td>${s.titulaire}</td><td>${s.remplacant}</td>
       <td>${s.joues}</td><td>${s.minutesSaisies?s.minutes:'—'}</td><td>${s.joues?Math.round(s.minutes/s.joues):'—'}</td>
       <td>${s.essais||'—'}</td><td>${tirs(s.transfos,s.transfosTentees)}</td><td>${tirs(s.penalites,s.penalitesTentees)}</td><td>${tirs(s.drops,s.dropsTentes)}</td>
