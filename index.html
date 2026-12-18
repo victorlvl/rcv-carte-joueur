@@ -3470,7 +3470,7 @@ let msSaveTimer=null;
 /* Conditions du match (enregistrées avec la feuille, champ "conditions") — listes modifiables ici.
    La "cle" sert à l'enregistrement : ne pas la changer une fois des feuilles enregistrées. */
 const MS_CONDITIONS=[
-  {cle:'surface',     label:'Terrain',            options:['Herbe','Synthétique']},
+  {cle:'surface',     label:'Terrain',            options:['Herbe','Synthétique','Hybride']},
   {cle:'etatTerrain', label:'Qualité du terrain', options:['Bon','Moyen','Mauvais']},
   {cle:'vent',        label:'Vent',               options:['Nul','Faible','Moyen','Fort']},
   {cle:'pluie',       label:'Pluie',              options:['Aucune','Faible','Moyenne','Forte']},
@@ -3534,6 +3534,16 @@ function optionsJoueursFeuille(filtre,avecAdv){
   return '<option value="">—</option>'+(avecAdv?'<option value="__adv">Joueur adverse</option>':'')
     +l.map(x=>`<option value="${x.card.effId}">n°${x.num} — ${escapeHtml(x.card.fullName||x.card.name)}</option>`).join('');
 }
+// Joueur entrant d'un changement : les remplaçants (16 à 23) et les titulaires déjà sortis lors d'un
+// changement précédent (retour sur le terrain, ex. protocole commotion ou saignement).
+function titulairesSortis(){ return new Set(msEvenements.filter(e=>e.type==='changement'&&e.sortant).map(e=>e.sortant)); }
+function optionsEntrants(){
+  const l=joueursDeLaFeuille(), sortis=titulairesSortis();
+  const opt=x=>`<option value="${x.card.effId}">n°${x.num} — ${escapeHtml(x.card.fullName||x.card.name)}</option>`;
+  const remp=l.filter(x=>x.num>15), retour=l.filter(x=>x.num<=15&&sortis.has(x.card.effId));
+  return '<option value="">—</option>'+(remp.length?`<optgroup label="Remplaçants">${remp.map(opt).join('')}</optgroup>`:'')
+    +(retour.length?`<optgroup label="Titulaires sortis (retour sur le terrain)">${retour.map(opt).join('')}</optgroup>`:'');
+}
 function ouvrirFaitsDeJeu(){
   const sel=document.getElementById('fj-type');
   if(!sel.options.length)sel.innerHTML=Object.entries(FJ_TYPES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
@@ -3554,7 +3564,7 @@ function renderFormFaitDeJeu(){
     if(c==='joueurOuAdv')return select('joueurOuAdv',lib(c)||'Joueur',optionsJoueursFeuille(null,true));
     if(c==='buteur')return select('buteur',lib(c)||'Buteur',optionsJoueursFeuille());
     if(c==='sortant')return select('sortant',lib(c),optionsJoueursFeuille());
-    if(c==='entrant')return select('entrant',lib(c),optionsJoueursFeuille(x=>x.num>15));
+    if(c==='entrant')return select('entrant',lib(c),optionsEntrants());
     if(c==='origine')return select('origine','Origine','<option value="">—</option>'+FJ_ORIGINES.map(o=>`<option>${escapeHtml(o)}</option>`).join(''));
     if(c==='zone')return select('zone',lib(c)||'Position','<option value="">—</option>'+Object.entries(FJ_ZONES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
     if(c==='resultat')return select('resultat',lib(c)||'Résultat','<option value="">—</option>'+Object.entries(FJ_RESULTATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
@@ -3573,6 +3583,10 @@ function ajouterFaitDeJeu(){
   if(type==='changement'){
     if(!ev.sortant||!ev.entrant){ afficherToast('Choisis le joueur sortant et le joueur entrant.'); return; }
     if(ev.sortant===ev.entrant){ afficherToast('Le joueur sortant et le joueur entrant sont identiques.'); return; }
+    // Un titulaire ne peut revenir que s'il est sorti avant (ou à) cette minute
+    const tit=joueursDeLaFeuille().find(x=>x.card.effId===ev.entrant&&x.num<=15);
+    if(tit&&!msEvenements.some(e=>e.type==='changement'&&e.sortant===ev.entrant&&e.min<=min)){
+      afficherToast(`${nomEff(ev.entrant)} n'est sorti qu'après la ${min}e minute : il ne peut pas revenir avant.`); return; }
   }
   if(type==='faute'&&!ev.commentaire){ afficherToast('Ajoute un commentaire pour expliquer la faute.'); document.getElementById('fj-commentaire').focus(); return; }
   msEvenements.push(ev);
