@@ -259,6 +259,13 @@ body[data-aspect="succession"] .succession-panel{background:var(--white);border:
 .sp-vide{font-size:.74rem;color:var(--text-dim);font-style:italic;padding:20px 4px;text-align:center;}
 .sp-sep{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-sub);margin:10px 0 4px;border-bottom:1px solid var(--border);padding-bottom:2px;}
 .sp-joueur{display:flex;align-items:center;gap:9px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:6px 9px;margin-bottom:5px;cursor:pointer;transition:all .15s;}
+.sp-sep-clic{cursor:pointer;user-select:none;display:flex;align-items:center;gap:2px;}
+.sp-sep-clic:hover{color:var(--navy);}
+.sp-chev{display:inline-block;width:14px;font-size:.8rem;line-height:1;transition:transform .15s;}
+.sp-sep-clic.replie .sp-chev{transform:rotate(-90deg);}
+.sp-sep-clic.replie{margin-bottom:6px;}
+.sp-replier-tout{font-size:.62rem;color:var(--text-dim);margin:-6px 0 4px;}
+.sp-replier-tout a{color:var(--accent-light);cursor:pointer;text-decoration:underline;}
 .sp-sep-nb{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:8px;background:var(--border);color:var(--navy);font-size:.6rem;text-align:center;letter-spacing:0;}
 .sp-sec{display:inline-block;padding:0 4px;margin-right:4px;border-radius:4px;background:#eef1f7;border:1px solid var(--border);color:var(--text-dim);font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
 .sp-joueur.secondaire .sp-nom{opacity:.9;}
@@ -877,6 +884,8 @@ body.lecture-seule .vac-g .d{cursor:default;}
 @media (max-width:700px){ .ef-vid-ajout{grid-template-columns:1fr 1fr;} .ef-vid-ajout input[type=url]{grid-column:1/-1;} }
 .ef-pill.vid{background:#fff;color:#c4302b;cursor:pointer;}
 .ef-sec-title{font-family:'Barlow Condensed',sans-serif;font-size:.66rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--accent-light);margin-bottom:8px;}
+.vac-info-lien{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:7px;border-radius:50%;border:1.5px solid var(--accent-light);color:var(--accent-light);font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:.68rem;letter-spacing:0;text-transform:none;text-decoration:none;vertical-align:1px;}
+.vac-info-lien:hover{background:var(--accent-light);color:#fff;}
 .ef-pile{grid-row:span 2;display:flex;flex-direction:column;gap:8px;}
 .ef-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;}
 .ef-grid.g4{grid-template-columns:minmax(0,1.35fr) minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr);}
@@ -2769,6 +2778,8 @@ function renderEffFiche(){
    • Alerte ⚠ (fiche + liste) : date limite dans 30 jours ou moins (ou dépassée) et jours restant à poser.
    Pour l'étendre à toutes les catégories : modifier vacancesActives(). */
 const VAC_ALERTE_JOURS=30;
+// Règles de prise des congés (bouton (i) à côté du titre « Vacances »)
+const VAC_LIEN_REGLES='https://www.techxv.org/Les-periodes-de-conges-en-TOP-14-et-PRO-D2-2026-2027';
 // Joueurs sous contrat : tous les PRO + les Espoirs avec un statut CDF (Contrat Espoirs ou Conventionné)
 function vacancesActives(j){
   if(!j)return false;
@@ -2831,7 +2842,7 @@ function renderEffVacances(){
   const pct=e.quota?Math.min(100,100*e.poses/e.quota):0;
   const fmt=s=>vacDate(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
   const per=[...(v.periodes||[])].sort((a,b)=>a.du.localeCompare(b.du));
-  z.innerHTML=`<div class="ef-sec-title">Vacances</div>
+  z.innerHTML=`<div class="ef-sec-title">Vacances<a class="vac-info-lien" href="${VAC_LIEN_REGLES}" target="_blank" rel="noopener noreferrer" title="Comment et quand prendre les vacances (périodes de congés TOP 14 / PRO D2) — s'ouvre dans un nouvel onglet">i</a></div>
     <div class="vac-regles">
       <label class="ef-f">Quota (jours)<input type="number" min="0" max="99" value="${e.quota!=null?e.quota:''}" placeholder="ex. 25"${dis} onchange="vacChamp('quota',this.value)"></label>
       <label class="ef-f">À poser avant le<input type="date" value="${escapeHtml(v.limite||'')}"${dis} onchange="vacChamp('limite',this.value)"></label>
@@ -4334,6 +4345,23 @@ function scoutsSuccession(num){
 }
 function ouvrirScoutDepuisSuccession(id){ setMainTab('scouting'); choisirScJoueur(id); }
 
+// Blocs de catégorie repliés dans la liste d'un poste (PRO, Espoirs… et « Joueurs scoutés ») :
+// clic sur le titre d'un bloc pour le replier / déplier. Le choix vaut pour tous les postes et
+// est retenu dans ce navigateur (préférence d'affichage seulement).
+const SP_CLE_REPLIES='rcv_sp_replies';
+let spBlocsReplies=new Set();
+try{ spBlocsReplies=new Set(JSON.parse(localStorage.getItem(SP_CLE_REPLIES)||'[]')); }catch(e){}
+function enregistrerBlocsReplies(){ try{ localStorage.setItem(SP_CLE_REPLIES,JSON.stringify([...spBlocsReplies])); }catch(e){} }
+function basculerBlocSuccession(titre){
+  if(spBlocsReplies.has(titre))spBlocsReplies.delete(titre); else spBlocsReplies.add(titre);
+  enregistrerBlocsReplies(); renderListeSuccession();
+}
+function replierToutSuccession(replier){
+  const titres=[...SP_ORDRE_CATEGORIES,'Autres / sans catégorie','Joueurs scoutés'];
+  titres.forEach(t=>replier?spBlocsReplies.add(t):spBlocsReplies.delete(t));
+  enregistrerBlocsReplies(); renderListeSuccession();
+}
+
 // Ordre des blocs de catégorie dans le Plan de succession (les autres / sans catégorie à la fin)
 const SP_ORDRE_CATEGORIES=['PRO','Espoirs','Crabos','Alamercery','Gauderman'];
 function rangCategorieSuccession(cat){ const i=SP_ORDRE_CATEGORIES.indexOf(cat||''); return i<0?SP_ORDRE_CATEGORIES.length:i; }
@@ -4394,15 +4422,18 @@ function renderListeSuccession(){
   let html=`<div class="sp-liste-titre">N°${num} · ${escapeHtml(SP_LIBELLES[num])}</div>
     <div class="sp-liste-sub">${joueurs.length} joueur${joueurs.length>1?'s':''} (poste principal ou secondaire) · par catégorie, puis note générale</div>`;
   if(!joueurs.length)html+='<div class="sp-vide">Aucun joueur n\'a ce poste en principal ou en secondaire.</div>';
-  let rangPrec=null, iBloc=0;
+  else html+=`<div class="sp-replier-tout"><a onclick="replierToutSuccession(false)">Tout déplier</a> · <a onclick="replierToutSuccession(true)">Tout replier</a></div>`;
+  let rangPrec=null, iBloc=0, replie=false;
   joueurs.forEach(x=>{
     if(x.rang!==rangPrec){
       const nb=joueurs.filter(y=>y.rang===x.rang).length;
       const titre=x.rang<SP_ORDRE_CATEGORIES.length?x.categorie:'Autres / sans catégorie';
-      html+=`<div class="sp-sep">${escapeHtml(titre)} <span class="sp-sep-nb">${nb}</span></div>`;
+      replie=spBlocsReplies.has(titre);
+      html+=`<div class="sp-sep sp-sep-clic${replie?' replie':''}" onclick="basculerBlocSuccession(this.dataset.bloc)" data-bloc="${escapeHtml(titre)}" title="${replie?'Déplier':'Replier'} ce bloc"><span class="sp-chev">▾</span>${escapeHtml(titre)} <span class="sp-sep-nb">${nb}</span></div>`;
       rangPrec=x.rang; iBloc=0;
     }
     iBloc++;
+    if(replie)return; // bloc replié : seuls son titre et son nombre de joueurs restent visibles
     const st=PLAYER_STATUSES[statutDe(x.card)];
     const photo=photoDataURLs[x.card.id];
     const codePoste=x.j?(x.principal?x.j.poste:x.j.poste2):x.card.pos;
@@ -4422,8 +4453,10 @@ function renderListeSuccession(){
 // Section "Joueurs scoutés" sous la liste du poste (clic → fiche du joueur dans l'onglet Scouting)
 function htmlScoutsSuccession(num){
   const scouts=scoutsSuccession(num);
-  let h=`<div class="sp-scouts"><div class="sp-scouts-titre">Joueurs scoutés <span class="sp-sep-nb">${scouts.length}</span></div>
-    <div class="sp-scouts-sub">Onglet Scouting · note globale des rapports (moyenne des critères, sur 5)</div>`;
+  const replie=spBlocsReplies.has('Joueurs scoutés');
+  let h=`<div class="sp-scouts"><div class="sp-scouts-titre sp-sep-clic${replie?' replie':''}" onclick="basculerBlocSuccession('Joueurs scoutés')" title="${replie?'Déplier':'Replier'} ce bloc"><span class="sp-chev">▾</span>Joueurs scoutés <span class="sp-sep-nb">${scouts.length}</span></div>`;
+  if(replie)return h+'</div>';
+  h+=`<div class="sp-scouts-sub">Onglet Scouting · note globale des rapports (moyenne des critères, sur 5)</div>`;
   if(!scouts.length)return h+'<div class="sp-vide" style="padding:8px 4px">Aucun joueur scouté à ce poste.</div></div>';
   scouts.forEach(({j,syn},i)=>{
     const stt=SC_STATUTS[j.statut];
