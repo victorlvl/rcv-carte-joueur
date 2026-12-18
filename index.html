@@ -233,6 +233,20 @@ body[data-aspect="stats"] .stats-panel{display:block;background:var(--white);bor
 .st-vide{font-size:.8rem;color:var(--text-dim);font-style:italic;padding:26px 6px;text-align:center;}
 .st-grid{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start;}
 @media (max-width:900px){.st-grid{grid-template-columns:1fr;}}
+.st-grid.detail{grid-template-columns:270px minmax(360px,1.05fr) minmax(380px,1fr);}
+@media (max-width:1200px){.st-grid.detail{grid-template-columns:270px 1fr;}.st-grid.detail .st-stats{grid-column:1 / -1;}}
+.st-grid.detail .st-ar{grid-template-columns:110px 1fr 92px 16px;gap:10px;}
+.st-grid.detail .st-det{margin-left:0;}
+.st-grid.detail .st-dr{grid-template-columns:minmax(100px,1.2fr) minmax(70px,1fr) 150px;}
+.st-radar{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px;}
+.st-rphs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:4px;}
+.st-rph{border-left:6px solid;padding:2px 8px;font-weight:700;font-size:.85rem;}.st-rph small{font-weight:400;color:var(--text-dim);}
+.st-rleg{text-align:center;font-size:.74rem;color:var(--text-sub);margin-top:2px;}
+.st-chip.st-opt{border-style:dashed;}
+.st-rech{width:220px;}
+.st-rech input{width:100%;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:.74rem;color:var(--text-main);background:#fff;}
+.st-rech input:focus{outline:none;border-color:var(--navy);}
+.st-chip.st-vue{background:#c8a840;border-color:#c8a840;color:var(--navy);font-weight:700;}
 .st-carte{background:linear-gradient(160deg,#0d2347,#1b3a6e);color:#fff;border-radius:16px;padding:16px;text-align:center;}
 .st-num{font-size:3.2rem;font-weight:900;color:#c8a840;line-height:1;font-family:'Barlow Condensed',sans-serif;}
 .st-nom{font-size:1.3rem;margin-top:2px;}.st-poste{color:#b9c6df;font-size:.8rem;margin-bottom:10px;}
@@ -4366,38 +4380,6 @@ async function exportStatsJoueursPNG(){
   }catch(e){ afficherToast('❌ Export PNG : '+e.message); }
   finally{ scroll.style.overflow=ancien; z.open=ouvert; hideExpOverlay(); }
 }
-// Export PDF : page autonome (texte vectoriel, net à toutes les tailles) ouverte dans un nouvel onglet,
-// format A4 paysage, prête à « Enregistrer au format PDF » depuis la fenêtre d'impression.
-function exportStatsJoueursPDF(){
-  const table=document.querySelector('#ms-stats table'); if(!table)return;
-  const t=table.cloneNode(true); t.querySelectorAll('th').forEach(th=>{ th.removeAttribute('onclick'); th.removeAttribute('title'); });
-  const logo=document.querySelector('#header-logo-zone img')?.src||'';
-  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>RCV — Statistiques joueurs ${todayKey()}</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-@page{size:A4 landscape;margin:10mm;}
-*{box-sizing:border-box;} body{margin:0;font-family:'Barlow','DejaVu Sans',sans-serif;color:#0d2347;background:#dfe8f3;}
-.outils{display:flex;gap:14px;align-items:center;background:#0a1b38;color:#c9d6ea;padding:10px 20px;font-size:14px;}
-.outils button{background:#c8a840;color:#0d2347;border:0;border-radius:8px;padding:9px 18px;font-weight:700;font-size:15px;cursor:pointer;}
-.page{background:#fff;max-width:1200px;margin:16px auto;padding:0 0 14px;}
-.bandeau{background:#0F1D45;color:#fff;display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:4px solid #c8a840;}
-.bandeau img{height:56px;} .t1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px;}
-.t2{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;color:rgba(255,255,255,.75);letter-spacing:.5px;}
-table{width:calc(100% - 40px);margin:14px 20px 0;border-collapse:collapse;font-size:11.5px;}
-th{background:#0d2347;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding:6px 5px;text-align:center;}
-th.on{background:#3a60b8;} td{border-bottom:1px solid #e3e9f3;padding:4px 5px;text-align:center;}
-th:first-child,td:first-child{text-align:left;white-space:nowrap;} tr:nth-child(even) td{background:#f6f8fc;}
-thead{display:table-header-group;} tr{page-break-inside:avoid;}
-.aide{margin:10px 20px 0;font-size:10px;color:#6a7a99;}
-@media print{ .outils{display:none;} body{background:#fff;} .page{margin:0;max-width:none;} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
-</style></head><body>
-<div class="outils"><button onclick="window.print()">🖨 Enregistrer en PDF</button><span>Dans la fenêtre d'impression, choisis « Enregistrer au format PDF » (paysage).</span></div>
-<div class="page"><div class="bandeau">${logo?`<img src="${escapeHtml(logo)}" alt="">`:''}<div><div class="t1">RC VANNES — STATISTIQUES JOUEURS</div><div class="t2">${escapeHtml(sousTitreStatsJoueurs())}</div></div></div>
-${t.outerHTML}<div class="aide">${escapeHtml(MS_STATS_AIDE)}</div></div></body></html>`;
-  const w=window.open('','_blank');
-  if(!w){ afficherToast('Le navigateur a bloqué l\'ouverture : autorise les fenêtres pour ce site.'); return; }
-  w.document.open(); w.document.write(html); w.document.close();
-}
 function renderStatsTempsDeJeu(){
   const z=document.getElementById('ms-stats'); if(!z)return;
   const ouvert=z.open, st=statsTempsDeJeu(), n=matchsData.matchs.filter(matchJoue).length, sansScore=matchsData.matchs.length-n;
@@ -4415,7 +4397,6 @@ function renderStatsTempsDeJeu(){
   const tirs=(r,t)=>t?`${r}/${t}`:'—';
   const parMatch=(v,s)=>{ const nb=s.joues||s.selections; return nb?(v/nb).toFixed(1).replace('.',','):'—'; };
   z.innerHTML=`<summary>Statistiques joueurs — ${n} match${n>1?'s':''} joué${n>1?'s':''}${sansScore?` <span class="ms-st-sans">(${sansScore} feuille${sansScore>1?'s':''} sans score non comptée${sansScore>1?'s':''})</span>`:''}</summary>`+(lignes.length?`<div class="ms-stats-export">
-      <button class="sc-btn" onclick="exportStatsJoueursPDF()" title="Qualité maximale (texte net, à imprimer ou envoyer)">📄 Export PDF</button>
       <button class="sc-btn" onclick="exportStatsJoueursPNG()" title="Image à partager (WhatsApp, mail…)">⬇ Export PNG</button></div>
     <div class="ms-stats-scroll"><table>
     <thead><tr>${entete}</tr></thead>
@@ -4450,7 +4431,7 @@ const ST_PHASES=[['Attaque','#2b6cd4'],['Défense','#7b3fa0'],['Transition','#17
 const ST_NN=['PB','CLEAN','PLACAGE'];                       // positif ET neutre = réussi
 const ST_SEUIL=75, ST_SEUIL2=50, ST_MIN=5;
 const ST_GROUPES=[['Équipe',null],['1re ligne',[1,2,3]],['2e ligne',[4,5]],['3e ligne',[6,7,8]],['Charnière',[9,10]],['Centres',[12,13]],['Ailiers / Arrière',[11,14,15]]];
-let stEtat={groupe:'Équipe',periode:'saison',journee:'',categorie:'',joueur:null,ouvert:null,toutDeplier:false};
+let stEtat={groupe:'Équipe',periode:'saison',journee:'',categorie:'',joueur:null,ouvert:null,toutDeplier:false,vue:'simple',refPerf:true,refPoste:true};
 const stDetails={};      // id de match → {idJoueur:{action:{détail:[+,=,−,∅]}}}
 const stChargement={};   // id de match → promesse de lecture du CSV (en cours ou terminée)
 
@@ -4501,9 +4482,9 @@ function stNumero(eid,per,j){
   return stNumerosJoueur(j)[0]||null;
 }
 // Joueurs affichés (bande du bas) : ont au moins une action dans la période, dans le groupe choisi
-function stJoueurs(ms){
+function stJoueurs(ms,tousGroupes){
   const ids=new Set(); stPeriodeRef(ms).forEach(m=>Object.keys(m.indiv.joueurs||{}).forEach(id=>ids.add(id)));
-  return [...ids].map(eid=>({eid,j:effJoueur(eid)})).filter(x=>x.j&&stDansGroupe(x.j)&&stTotalActions(x.eid,stPeriode(x.eid,ms))>0)
+  return [...ids].map(eid=>({eid,j:effJoueur(eid)})).filter(x=>x.j&&(tousGroupes||stDansGroupe(x.j))&&stTotalActions(x.eid,stPeriode(x.eid,ms))>0)
     .map(x=>({...x,num:stNumerosJoueur(x.j)[0]||99}))
     .sort((a,b)=>a.num-b.num||(a.j.nom||'').localeCompare(b.j.nom||'','fr',{sensitivity:'base'}));
 }
@@ -4557,6 +4538,52 @@ function stDetailsMatch(m){
   stChargerDetails(m).then(()=>{ if(currentAspect==='stats')renderStatistiques(); });
   return null;
 }
+// ── Vue détaillée : repères « Sa meilleure perf » (son meilleur match sur la saison, au moins 3 actions)
+// et « Meilleur du poste » (meilleur joueur de la même famille de poste sur les mêmes matchs, au moins 5 actions)
+function stMeilleurePerf(eid,ms){
+  const siens=stMatchsDuJoueur(eid,ms);
+  return ST_ACTIONS.map(x=>{ let best=null;
+    siens.forEach(m=>{ const r=stResultat(stCompte(eid,x.a,[m]),x.a); if(r&&r.n>=3&&(!best||r.p>best.p||(r.p===best.p&&r.n>best.n)))best={p:r.p,n:r.n,who:stLabelMatch(m)}; });
+    return best; });
+}
+function stMeilleurPoste(eid,j,ms){
+  const msRef=stPeriodeRef(ms), ids=new Set(); msRef.forEach(m=>Object.keys(m.indiv.joueurs||{}).forEach(id=>ids.add(id)));
+  const tous=[...ids].map(id=>({id,j:effJoueur(id)})).filter(x=>x.j), fam=familleDe(j.poste), nums=stNumerosJoueur(j);
+  let cand=fam?tous.filter(x=>familleDe(x.j.poste)===fam):[], label='Meilleur du poste';
+  if(cand.length<2){ const g=ST_GROUPES.find(x=>x[1]&&nums.some(n=>x[1].includes(n))); if(g){ cand=tous.filter(x=>stNumerosJoueur(x.j).some(n=>g[1].includes(n))); label='Meilleur du groupe'; } }
+  const vals=ST_ACTIONS.map(x=>{ let best=null;
+    cand.forEach(o=>{ const r=stResultat(stCompte(o.id,x.a,msRef),x.a); if(r&&r.n>=ST_MIN&&(!best||r.p>best.p||(r.p===best.p&&r.n>best.n)))best={p:r.p,n:r.n,who:o.j.nom||''}; });
+    return best; });
+  return {label,vals};
+}
+// Toile (radar) des 9 actions : anneaux 25/50/75/100 (seuils 50 et 75 en pointillés), arcs de couleur par phase,
+// le joueur (trait plein, point plus gros = plus d'actions, point creux = peu d'actions) et les repères en pointillés
+function stRadarSVG(rows,marques){
+  const n=ST_ACTIONS.length, size=440, cx=size/2, cy=size/2, R=size*.31, pad=Math.round(size*.19);
+  const pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; };
+  const f=v=>v.toFixed(1);
+  let g='';
+  [25,50,75,100].forEach(v=>{ const c=v===ST_SEUIL?'#1f7a4d':(v===ST_SEUIL2?'#b36b00':'#d5dfee');
+    g+=`<polygon points="${ST_ACTIONS.map((_,i)=>pt(i,R*v/100).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${v===ST_SEUIL||v===ST_SEUIL2?1.2:.8}"${v===ST_SEUIL||v===ST_SEUIL2?' stroke-dasharray="4 3"':''}/>`; });
+  [50,75].forEach(v=>{ const q=pt(0,R*v/100); g+=`<text x="${f(q[0]+4)}" y="${f(q[1]+3)}" font-size="9" fill="#7d8bab">${v}</text>`; });
+  ST_ACTIONS.forEach((_,i)=>{ const q=pt(i,R); g+=`<line x1="${cx}" y1="${cy}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="#d5dfee" stroke-width=".8"/>`; });
+  ST_PHASES.forEach(([ph,col])=>{ const idx=ST_ACTIONS.map((x,i)=>x.ph===ph?i:-1).filter(i=>i>=0);
+    const a0=-Math.PI/2+(idx[0]-.5)*2*Math.PI/n+.03, a1=-Math.PI/2+(idx[idx.length-1]+.5)*2*Math.PI/n-.03, r=R+9;
+    g+=`<path d="M${f(cx+r*Math.cos(a0))},${f(cy+r*Math.sin(a0))} A${r},${r} 0 ${(a1-a0)>Math.PI?1:0} 1 ${f(cx+r*Math.cos(a1))},${f(cy+r*Math.sin(a1))}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`; });
+  const poly=(vals,stroke,dash,fill)=>{ const pts=[]; vals.forEach((v,i)=>{ if(v&&v.p!=null)pts.push(pt(i,R*Math.min(100,v.p)/100).map(f).join(',')); });
+    return pts.length<2?'':`<polygon points="${pts.join(' ')}" fill="${fill||'none'}"${fill?' fill-opacity=".18"':''} stroke="${stroke}" stroke-width="2"${dash?` stroke-dasharray="${dash}"`:''} stroke-linejoin="round"/>`; };
+  marques.forEach(m=>{ g+=poly(m.vals,m.color,m.dash); });
+  const mv=rows.map(x=>x.r&&x.r.n>=3?x.r:null);
+  g+=poly(mv,'#0d2347',null,'#3a60b8');
+  const nmax=Math.max(1,...rows.map(x=>x.r?x.r.n:0));
+  mv.forEach((v,i)=>{ if(!v)return; const q=pt(i,R*Math.min(100,v.p)/100), low=v.n<ST_MIN, rr=3.5+4.5*Math.sqrt(v.n/nmax);
+    g+=`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(rr)}" fill="${low?'#fff':stCouleur(v.p)}" stroke="${low?stCouleur(v.p):'#fff'}" stroke-width="${low?2:1.5}"/>`; });
+  rows.forEach((x,i)=>{ const q=pt(i,R+22), r=x.r, anc=Math.abs(q[0]-cx)<6?'middle':(q[0]>cx?'start':'end'), dy=q[1]>cy+R*.8?10:(q[1]<cy-R*.8?-2:4);
+    const txt=r&&r.n>=3?`${Math.round(r.p)} % · ${r.n}`:(r?`trop peu (${r.n})`:'–');
+    g+=`<text x="${f(q[0])}" y="${f(q[1]+dy)}" text-anchor="${anc}" font-size="12.5" font-weight="800" fill="#0d2347">${escapeHtml(x.a)}</text>`
+      +`<text x="${f(q[0])}" y="${f(q[1]+dy+14)}" text-anchor="${anc}" font-size="11.5" font-weight="700" fill="${r&&r.n>=3?stCouleur(r.p):'#7d8bab'}">${txt}</text>`; });
+  return `<svg viewBox="${-pad} 0 ${size+2*pad} ${size}" width="100%" style="max-width:${size+2*pad}px;display:block;margin:0 auto" role="img" aria-label="Toile des actions">${g}</svg>`;
+}
 function stDetailHTML(eid,x,per){
   const parDetail={}; let attente=false;
   per.forEach(m=>{ const d=stDetailsMatch(m); if(!d){ attente=true; return; }
@@ -4583,6 +4610,9 @@ function renderStatistiques(){
     <button class="st-chip${stEtat.periode==='3'?' on':''}" onclick="stFiltre('periode','3')">3 derniers matchs</button>
     <select class="st-sel${stEtat.periode==='journee'?' on':''}" onchange="stFiltre('journee',this.value)"><option value="">Journée…</option>${jr}</select>
     <span class="st-sep"></span><select class="st-sel" onchange="stFiltre('categorie',this.value)">${optionsCategories(stEtat.categorie,'Toutes catégories')}</select>
+    <span class="st-sep"></span><button class="st-chip st-vue" onclick="stFiltre('vue',stEtat.vue==='detail'?'simple':'detail')" title="${stEtat.vue==='detail'?'Revenir aux barres de stats seules':'Afficher le graphique radar avec les barres de stats'}">${stEtat.vue==='detail'?'Vue simple':'Voir le détail'}</button>
+    ${stEtat.vue==='detail'?`<button class="st-chip st-opt${stEtat.refPerf?' on':''}" onclick="stFiltre('refPerf',!stEtat.refPerf)">Sa meilleure perf</button><button class="st-chip st-opt${stEtat.refPoste?' on':''}" onclick="stFiltre('refPoste',!stEtat.refPoste)">Meilleur du poste</button>`:''}
+    <div class="ms-combo-wrap st-rech"><input type="text" id="st-recherche" autocomplete="off" placeholder="🔍 Rechercher un joueur…" oninput="stRechercher(this)" onfocus="stRechercher(this)" onblur="setTimeout(()=>{ const l=document.getElementById('st-rech-liste'); if(l)l.classList.remove('show'); },150)" onkeydown="if(event.key==='Enter'){ const o=document.querySelector('#st-rech-liste .ms-combo-option'); if(o)o.click(); }"><div class="ms-combo-list" id="st-rech-liste"></div></div>
     <button class="sc-btn st-exp" onclick="exportFicheStatsPNG()" title="Fiche du joueur affiché, avec les filtres en place et le détail de chaque action">⬇ Export PNG</button>`;
   if(!ms.length){ z.innerHTML='<div class="st-vide">Aucune feuille de match avec un CSV indiv'+(stEtat.categorie?' pour cette catégorie':'')+'. Importe un CSV dans Feuille de match › 📝 Bilan du match.</div>'; document.getElementById('st-bande').innerHTML=''; return; }
   const L=stJoueurs(ms);
@@ -4614,14 +4644,21 @@ function renderStatistiques(){
     <div class="st-box"><b>${total} actions</b>${tM?`<span>${tN} match${tN>1?'s':''} · ${tM} min jouées = ${(tA/tM).toFixed(2).replace('.',',')} action / minute</span>`:'<span>temps de jeu non saisi sur la feuille</span>'}</div>
     <div class="st-box st-ess${essais.n?'':' zero'}"><div class="l">Essais</div><div class="v">${essais.n}</div><div class="s">${essais.n?escapeHtml(essais.ou.join(' · ')):'aucun sur la période'}</div></div>
     ${autres.length?`<div class="st-meta">${escapeHtml(autres.join(' · '))}</div>`:''}</div>`;
+  // Repères sur les barres : vue simple = moyenne du poste ; vue détaillée = sa meilleure perf + meilleur du poste
+  const detaillee=stEtat.vue==='detail';
+  const marques=[];
+  if(detaillee){
+    if(stEtat.refPerf)marques.push({label:'Sa meilleure perf',color:'#7b3fa0',dash:'2 3',vals:stMeilleurePerf(eid,ms)});
+    if(stEtat.refPoste){ const mp=stMeilleurPoste(eid,j,ms); marques.push({label:mp.label,color:'#c47f00',dash:'7 3',vals:mp.vals}); }
+  }else marques.push({label:ref.label,color:'#c8a840',vals:ref.vals.map(v=>v==null?null:{p:v,who:ref.label})});
   // Actions (droite)
-  let droite=`<div class="st-stats"><div class="st-leg"><span><s></s>${escapeHtml(ref.label)} (mêmes matchs)</span><span><u></u>Seuil ${ST_SEUIL} %</span>
+  let droite=`<div class="st-stats"><div class="st-leg">${marques.map(m=>`<span><s style="background:${m.color}"></s>${escapeHtml(m.label)}${detaillee?'':' (mêmes matchs)'}</span>`).join('')}<span><u></u>Seuil ${ST_SEUIL} %</span>
     <span class="mut">Barre fine : <i style="background:#1e9e5a"></i>positif <i style="background:#9aa5b8"></i>neutre <i style="background:#d64545"></i>négatif</span></div>`;
   ST_PHASES.forEach(([ph,col])=>{
     const v=phase(ph);
     droite+=`<div class="st-ph" style="color:${col}"><span>${ph}</span><span>${v==null?'':Math.round(v)+' %'}</span></div>`;
     rows.forEach((x,i)=>{ if(x.ph!==ph)return;
-      const r=x.r, peu=!r||r.n<ST_MIN, p=r&&!peu?r.p:null, rv=ref.vals[i];
+      const r=x.r, peu=!r||r.n<ST_MIN, p=r&&!peu?r.p:null, rv=detaillee?null:ref.vals[i];
       const ouvert=stEtat.toutDeplier?stCompte(eid,x.a,per).some(n=>n>0):stEtat.ouvert===x.a; // export : toutes les actions jouées dépliées
       const tot=r?r.c[0]+r.c[1]+r.c[2]:0;
       const fine=tot?`<div class="st-fine">${[[r.c[0],'#1e9e5a'],[r.c[1],'#9aa5b8'],[r.c[2],'#d64545']].filter(q=>q[0]).map(q=>`<i style="flex:${q[0]};background:${q[1]}"></i>`).join('')}</div>`:'';
@@ -4630,13 +4667,19 @@ function renderStatistiques(){
       const tr=x.t?`<span class="st-tr ${x.t.k}" title="3 derniers matchs : ${Math.round(x.t.ap)} % (avant : ${Math.round(x.t.av)} %)">${x.t.k==='up'?'▲':'▼'}</span>`:'<span class="st-tr"></span>';
       droite+=`<div class="st-ar${peu?' low':''}${ouvert?' on':''}" onclick="stOuvrir(${i})" title="Clic : détail de ${escapeHtml(x.a)}">
         <div class="st-al">${escapeHtml(x.a)}${ST_NN.includes(stCle(x.a))?'<small>+ et = réussis</small>':''}</div>
-        <div><div class="st-bk"><i style="width:${p==null?0:Math.min(100,p)}%;background:${p==null?'#ccc':stCouleur(p)}"></i><u style="left:${ST_SEUIL}%"></u>${rv!=null?`<s style="left:${Math.min(100,rv)}%" title="${escapeHtml(ref.label)} : ${Math.round(rv)} %"></s>`:''}</div>${fine}</div>
+        <div><div class="st-bk"><i style="width:${p==null?0:Math.min(100,p)}%;background:${p==null?'#ccc':stCouleur(p)}"></i><u style="left:${ST_SEUIL}%"></u>${marques.map(m=>{ const v=m.vals[i]; return v?`<s style="left:${Math.min(100,v.p)}%;background:${m.color}" title="${escapeHtml(m.label)} : ${Math.round(v.p)} %${detaillee?` (${escapeHtml(v.who)})`:''}"></s>`:''; }).join('')}</div>${fine}</div>
         ${val}${tr}</div>`;
       if(ouvert)droite+=stDetailHTML(eid,x,per);
     });
   });
   droite+=`<div class="st-foot">Réussite = réussies ÷ notées (sans résultat non compté). Ligne pâle = moins de ${ST_MIN} actions. ▲ ▼ = 3 derniers matchs contre les précédents (saison, au moins 4 matchs). Clic sur une action = son détail.</div></div>`;
-  z.innerHTML=`<div class="st-grid">${gauche}${droite}</div>`;
+  if(detaillee){
+    const chips=ST_PHASES.map(([ph,col])=>{ const v=phase(ph), act=rows.filter(x=>x.ph===ph), ok=act.filter(x=>x.r&&x.r.n>=ST_MIN).length;
+      return `<span class="st-rph" style="border-color:${col}">${ph} ${v==null?'–':Math.round(v)+' %'}${ok<act.length?` <small>${ok}/${act.length}</small>`:''}</span>`; }).join('');
+    const leg='Trait plein : le joueur'+marques.map(m=>` · <b style="color:${m.color}">── ${escapeHtml(m.label)}</b>`).join('')+' · point creux = peu d\'actions';
+    const radar=`<div class="st-radar"><div class="st-rphs">${chips}</div>${stRadarSVG(rows,marques)}<div class="st-rleg">${leg}</div></div>`;
+    z.innerHTML=`<div class="st-grid detail">${gauche}${radar}${droite}</div>`;
+  }else z.innerHTML=`<div class="st-grid">${gauche}${droite}</div>`;
   // Bande des joueurs
   document.getElementById('st-bande').innerHTML=L.map(x=>`<button class="${x.eid===eid?'on':''}" onclick="stChoisirJoueur('${escapeHtml(x.eid)}')"><b>${x.num<99?x.num:'–'}</b>${escapeHtml(x.j.nom||'')}</button>`).join('');
   const on=document.querySelector('#st-bande button.on'); if(on)try{ on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){}
@@ -4655,7 +4698,7 @@ async function exportFicheStatsPNG(){
     const SCALE=2.5;
     const tc=await html2canvas(grille,{backgroundColor:'#FFFFFF',scale:SCALE,useCORS:true,allowTaint:false,logging:false});
     const periode=stEtat.periode==='journee'?(per[0]?libelleMatch(per[0]):'Journée'):(stEtat.periode==='3'?'3 derniers matchs':'Saison');
-    const sousTitre=[periode,stEtat.categorie||'Toutes catégories',`Édité le ${formatCritDate(todayKey())}`].join('  ·  ');
+    const sousTitre=[periode,stEtat.categorie||'Toutes catégories',stEtat.vue==='detail'?'Vue détaillée':'',`Édité le ${formatCritDate(todayKey())}`].filter(Boolean).join('  ·  ');
     const pad=16*SCALE, bandeau=58*SCALE;
     const W=tc.width+2*pad, H=bandeau+pad+tc.height+pad;
     const c=document.createElement('canvas'); c.width=W; c.height=H;
@@ -4681,6 +4724,20 @@ function stFiltre(cle,val){
   else if(cle==='periode'){ stEtat.periode=val; }
   else stEtat[cle]=val;
   renderStatistiques();
+}
+// Recherche d'un joueur (nom ou prénom) parmi ceux qui ont des actions sur la période, tous groupes confondus :
+// choisir un joueur d'un autre groupe de lignes repasse le filtre sur « Équipe ».
+function stRechercher(inp){
+  const l=document.getElementById('st-rech-liste'); if(!l)return;
+  const q=normName(inp.value||'').trim();
+  const tous=stJoueurs(stMatchs(),true).filter(x=>!q||normName(effNomComplet(x.j)+' '+(x.j.prenom||'')+' '+(x.j.nom||'')).includes(q));
+  l.innerHTML=tous.length?tous.slice(0,40).map(x=>`<div class="ms-combo-option" onmousedown="event.preventDefault()" onclick="stChoisirDepuisRecherche('${escapeHtml(x.eid)}')">${escapeHtml(effNomComplet(x.j))}<span class="ms-combo-poste">${x.num<99?'n°'+x.num+' · ':''}${escapeHtml(labelPosteCourt(x.j.poste))}</span></div>`).join('')
+    :'<div class="ms-combo-empty">Aucun joueur trouvé</div>';
+  l.classList.add('show');
+}
+function stChoisirDepuisRecherche(eid){
+  const j=effJoueur(eid); if(j&&!stDansGroupe(j))stEtat.groupe='Équipe';
+  stChoisirJoueur(eid);
 }
 function stChoisirJoueur(eid){ stEtat.joueur=eid; stEtat.ouvert=null; renderStatistiques(); }
 function stOuvrir(i){ const a=ST_ACTIONS[i].a; stEtat.ouvert=stEtat.ouvert===a?null:a; renderStatistiques(); }
