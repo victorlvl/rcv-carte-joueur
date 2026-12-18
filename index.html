@@ -228,6 +228,7 @@ body[data-aspect="stats"] .stats-panel{display:block;background:var(--white);bor
 .st-chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
 .st-sep{width:1px;height:22px;background:var(--border);margin:0 4px;}
 .st-sel{border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:.74rem;color:var(--text-main);background:#fff;max-width:240px;}
+.st-exp{margin-left:auto;}
 .st-sel.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy);}
 .st-vide{font-size:.8rem;color:var(--text-dim);font-style:italic;padding:26px 6px;text-align:center;}
 .st-grid{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start;}
@@ -501,6 +502,7 @@ body[data-aspect="compo"] .matchsheet-panel{background:var(--white);border:1px s
 .ms-stats table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.76rem;}
 .ms-stats th{background:var(--navy);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.58rem;letter-spacing:1.2px;text-transform:uppercase;padding:6px 8px;text-align:center;}
 .ms-stats th:first-child,.ms-stats td:first-child{text-align:left;}
+.ms-st-sans{font-weight:400;color:var(--text-dim);font-size:.9em;}
 .ms-stats-export{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
 .ms-stats th.ms-st-tri{cursor:pointer;user-select:none;white-space:nowrap;}
 .ms-stats th.ms-st-tri:hover,.ms-stats th.ms-st-tri.on{background:var(--accent-light);}
@@ -4279,11 +4281,14 @@ function saveMatchsToGitHub(){
   },400);
 }
 /* Temps de jeu cumulé sur toutes les feuilles enregistrées (base des futures stats croisées) */
+// Match joué = feuille avec un score saisi (ex. 24-17). Une feuille préparée pour un match à venir
+// (sans score) n'entre pas dans les statistiques joueurs.
+function matchJoue(m){ return /\d+\s*[-–:\/]\s*\d+/.test(m.score||''); }
 function statsTempsDeJeu(){
   const st={};
   const ligne=eid=>st[eid]||(st[eid]={selections:0,titulaire:0,remplacant:0,joues:0,minutes:0,minutesSaisies:0,
     essais:0,transfos:0,transfosTentees:0,penalites:0,penalitesTentees:0,drops:0,dropsTentes:0,points:0,jaunes:0,blancs:0,rouges:0,fautes:0});
-  matchsData.matchs.forEach(m=>{
+  matchsData.matchs.filter(matchJoue).forEach(m=>{
     Object.entries(m.compo||{}).forEach(([num,eid])=>{
       const s=ligne(eid);
       s.selections++; if(parseInt(num)<=15)s.titulaire++; else s.remplacant++;
@@ -4324,9 +4329,9 @@ function trierStatsJoueurs(col){
 }
 // Rappel des réglages du tableau (sous-titre des exports)
 function sousTitreStatsJoueurs(){
-  const n=matchsData.matchs.length, def=MS_STATS_COLS.find(c=>c[0]===msStatsTri.col)||MS_STATS_COLS[11];
+  const n=matchsData.matchs.filter(matchJoue).length, def=MS_STATS_COLS.find(c=>c[0]===msStatsTri.col)||MS_STATS_COLS[11];
   const lib={jaunes:'Cartons jaunes',blancs:'Cartons blancs',rouges:'Cartons rouges'}[def[0]]||def[1];
-  return [`${n} feuille${n>1?'s':''} de match`,`Tri : ${lib} (${msStatsTri.dir==='asc'?'croissant':'décroissant'})`,`Édité le ${formatCritDate(todayKey())}`].join('  ·  ');
+  return [`${n} match${n>1?'s':''} joué${n>1?'s':''}`,`Tri : ${lib} (${msStatsTri.dir==='asc'?'croissant':'décroissant'})`,`Édité le ${formatCritDate(todayKey())}`].join('  ·  ');
 }
 const MS_STATS_AIDE='Points : essai 5 au marqueur, transformation 2 au buteur, pénalité / drop réussis 3 au buteur. Transfos / pénalités / drops : réussis / tentés. « Par match » = par match joué (temps de jeu > 0), ou par sélection si les minutes ne sont pas saisies.';
 // Export PNG : bandeau titre + tableau capturé (html2canvas, résolution ×2,5)
@@ -4395,7 +4400,7 @@ ${t.outerHTML}<div class="aide">${escapeHtml(MS_STATS_AIDE)}</div></div></body><
 }
 function renderStatsTempsDeJeu(){
   const z=document.getElementById('ms-stats'); if(!z)return;
-  const ouvert=z.open, st=statsTempsDeJeu(), n=matchsData.matchs.length;
+  const ouvert=z.open, st=statsTempsDeJeu(), n=matchsData.matchs.filter(matchJoue).length, sansScore=matchsData.matchs.length-n;
   const def=MS_STATS_COLS.find(c=>c[0]===msStatsTri.col)||MS_STATS_COLS[11], sens=msStatsTri.dir==='asc'?1:-1;
   const parDefaut=(a,b)=>b.s.points-a.s.points||b.s.minutes-a.s.minutes||b.s.selections-a.s.selections;
   const lignes=Object.entries(st).map(([eid,s])=>({eid,s,j:effJoueur(eid)}))
@@ -4409,7 +4414,7 @@ function renderStatsTempsDeJeu(){
   const entete=MS_STATS_COLS.map(([cle,lab])=>`<th class="ms-st-tri${cle===def[0]?' on':''}" onclick="trierStatsJoueurs('${cle}')" title="Trier par ${escapeHtml(lab)}">${escapeHtml(lab)}${cle===def[0]?(msStatsTri.dir==='asc'?' ▲':' ▼'):''}</th>`).join('');
   const tirs=(r,t)=>t?`${r}/${t}`:'—';
   const parMatch=(v,s)=>{ const nb=s.joues||s.selections; return nb?(v/nb).toFixed(1).replace('.',','):'—'; };
-  z.innerHTML=`<summary>Statistiques joueurs — ${n} feuille${n>1?'s':''} enregistrée${n>1?'s':''}</summary>`+(lignes.length?`<div class="ms-stats-export">
+  z.innerHTML=`<summary>Statistiques joueurs — ${n} match${n>1?'s':''} joué${n>1?'s':''}${sansScore?` <span class="ms-st-sans">(${sansScore} feuille${sansScore>1?'s':''} sans score non comptée${sansScore>1?'s':''})</span>`:''}</summary>`+(lignes.length?`<div class="ms-stats-export">
       <button class="sc-btn" onclick="exportStatsJoueursPDF()" title="Qualité maximale (texte net, à imprimer ou envoyer)">📄 Export PDF</button>
       <button class="sc-btn" onclick="exportStatsJoueursPNG()" title="Image à partager (WhatsApp, mail…)">⬇ Export PNG</button></div>
     <div class="ms-stats-scroll"><table>
@@ -4419,6 +4424,7 @@ function renderStatsTempsDeJeu(){
       <td>${s.essais||'—'}</td><td>${tirs(s.transfos,s.transfosTentees)}</td><td>${tirs(s.penalites,s.penalitesTentees)}</td><td>${tirs(s.drops,s.dropsTentes)}</td>
       <td><b>${s.points||'—'}</b></td><td>${s.points?parMatch(s.points,s):'—'}</td><td>${s.jaunes||'—'}</td><td>${s.blancs||'—'}</td><td>${s.rouges||'—'}</td><td>${s.fautes||'—'}</td></tr>`).join('')}</tbody></table></div>
     <div class="ms-stats-aide">${escapeHtml(MS_STATS_AIDE)}</div>`
+    :sansScore?'<div class="ms-stats-vide">Aucun match joué pour l\'instant : seules les feuilles avec un score sont comptées.</div>'
     :'<div class="ms-stats-vide">Aucune feuille enregistrée pour l\'instant. Remplis la feuille, indique la date et l\'adversaire, puis « Enregistrer la feuille ».</div>');
   z.open=ouvert;
   if(currentAspect==='stats')renderStatistiques(); // feuilles chargées / enregistrées → onglet Statistiques à jour
@@ -4444,9 +4450,9 @@ const ST_PHASES=[['Attaque','#2b6cd4'],['Défense','#7b3fa0'],['Transition','#17
 const ST_NN=['PB','CLEAN','PLACAGE'];                       // positif ET neutre = réussi
 const ST_SEUIL=75, ST_SEUIL2=50, ST_MIN=5;
 const ST_GROUPES=[['Équipe',null],['1re ligne',[1,2,3]],['2e ligne',[4,5]],['3e ligne',[6,7,8]],['Charnière',[9,10]],['Centres',[12,13]],['Ailiers / Arrière',[11,14,15]]];
-let stEtat={groupe:'Équipe',periode:'saison',journee:'',categorie:'',joueur:null,ouvert:null};
+let stEtat={groupe:'Équipe',periode:'saison',journee:'',categorie:'',joueur:null,ouvert:null,toutDeplier:false};
 const stDetails={};      // id de match → {idJoueur:{action:{détail:[+,=,−,∅]}}}
-const stChargement={};   // id de match → lecture du CSV en cours / faite
+const stChargement={};   // id de match → promesse de lecture du CSV (en cours ou terminée)
 
 function stCle(a){ return normName(a||'').trim(); }
 function stCouleur(v){ return v>=ST_SEUIL?'#1e9e5a':(v>=ST_SEUIL2?'#e0902b':'#d64545'); }
@@ -4531,19 +4537,24 @@ function stEssais(eid,per){
   return {n,ou};
 }
 // Détail (colonne Détail du CSV) : enregistré à l'import, sinon relu dans le CSV de matchs/indiv/
-function stDetailsMatch(m){
-  if(m.indiv.details)return m.indiv.details;
-  if(stDetails[m.id])return stDetails[m.id];
-  if(!stChargement[m.id]&&m.indiv.fichier&&githubCfg.token){
-    stChargement[m.id]=true;
-    fetch(githubApiUrl(m.indiv.fichier),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}})
+function stChargerDetails(m){
+  if(m.indiv.details||stDetails[m.id])return Promise.resolve();
+  if(!stChargement[m.id]){
+    if(!m.indiv.fichier||!githubCfg.token){ stDetails[m.id]={}; return Promise.resolve(); }
+    stChargement[m.id]=fetch(githubApiUrl(m.indiv.fichier),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}})
       .then(r=>r.ok?r.text():Promise.reject(new Error('HTTP '+r.status)))
       .then(t=>{ const memo=matchsData.correspondancesIndiv||{}, d={};
         actionsDuCsv(lireCsvTexte(t)).actions.forEach(a=>{ if(!a.detail)return; const eid=memo[normName(a.nom).trim()]; if(!eid||eid==='__ignore')return;
           const p=d[eid]||(d[eid]={}), q=p[a.action]||(p[a.action]={}); (q[a.detail]||(q[a.detail]=[0,0,0,0]))[a.res]++; });
-        stDetails[m.id]=d; if(currentAspect==='stats')renderStatistiques(); })
+        stDetails[m.id]=d; })
       .catch(e=>{ stDetails[m.id]={}; console.warn('[Statistiques] CSV '+m.indiv.fichier+' : '+e.message); });
   }
+  return stChargement[m.id];
+}
+function stDetailsMatch(m){
+  if(m.indiv.details)return m.indiv.details;
+  if(stDetails[m.id])return stDetails[m.id];
+  stChargerDetails(m).then(()=>{ if(currentAspect==='stats')renderStatistiques(); });
   return null;
 }
 function stDetailHTML(eid,x,per){
@@ -4571,7 +4582,8 @@ function renderStatistiques(){
     <button class="st-chip${stEtat.periode==='saison'?' on':''}" onclick="stFiltre('periode','saison')">Saison</button>
     <button class="st-chip${stEtat.periode==='3'?' on':''}" onclick="stFiltre('periode','3')">3 derniers matchs</button>
     <select class="st-sel${stEtat.periode==='journee'?' on':''}" onchange="stFiltre('journee',this.value)"><option value="">Journée…</option>${jr}</select>
-    <span class="st-sep"></span><select class="st-sel" onchange="stFiltre('categorie',this.value)">${optionsCategories(stEtat.categorie,'Toutes catégories')}</select>`;
+    <span class="st-sep"></span><select class="st-sel" onchange="stFiltre('categorie',this.value)">${optionsCategories(stEtat.categorie,'Toutes catégories')}</select>
+    <button class="sc-btn st-exp" onclick="exportFicheStatsPNG()" title="Fiche du joueur affiché, avec les filtres en place et le détail de chaque action">⬇ Export PNG</button>`;
   if(!ms.length){ z.innerHTML='<div class="st-vide">Aucune feuille de match avec un CSV indiv'+(stEtat.categorie?' pour cette catégorie':'')+'. Importe un CSV dans Feuille de match › 📝 Bilan du match.</div>'; document.getElementById('st-bande').innerHTML=''; return; }
   const L=stJoueurs(ms);
   if(!L.length){ z.innerHTML='<div class="st-vide">Aucun joueur avec des actions pour ce choix.</div>'; document.getElementById('st-bande').innerHTML=''; return; }
@@ -4609,7 +4621,8 @@ function renderStatistiques(){
     const v=phase(ph);
     droite+=`<div class="st-ph" style="color:${col}"><span>${ph}</span><span>${v==null?'':Math.round(v)+' %'}</span></div>`;
     rows.forEach((x,i)=>{ if(x.ph!==ph)return;
-      const r=x.r, peu=!r||r.n<ST_MIN, p=r&&!peu?r.p:null, rv=ref.vals[i], ouvert=stEtat.ouvert===x.a;
+      const r=x.r, peu=!r||r.n<ST_MIN, p=r&&!peu?r.p:null, rv=ref.vals[i];
+      const ouvert=stEtat.toutDeplier?stCompte(eid,x.a,per).some(n=>n>0):stEtat.ouvert===x.a; // export : toutes les actions jouées dépliées
       const tot=r?r.c[0]+r.c[1]+r.c[2]:0;
       const fine=tot?`<div class="st-fine">${[[r.c[0],'#1e9e5a'],[r.c[1],'#9aa5b8'],[r.c[2],'#d64545']].filter(q=>q[0]).map(q=>`<i style="flex:${q[0]};background:${q[1]}"></i>`).join('')}</div>`:'';
       const val=!r?'<div class="st-v">–</div>':peu?`<div class="st-v peu">trop peu<small>${r.n} act.</small></div>`
@@ -4627,6 +4640,41 @@ function renderStatistiques(){
   // Bande des joueurs
   document.getElementById('st-bande').innerHTML=L.map(x=>`<button class="${x.eid===eid?'on':''}" onclick="stChoisirJoueur('${escapeHtml(x.eid)}')"><b>${x.num<99?x.num:'–'}</b>${escapeHtml(x.j.nom||'')}</button>`).join('');
   const on=document.querySelector('#st-bande button.on'); if(on)try{ on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){}
+}
+// Export PNG de la fiche du joueur affiché : mêmes filtres, toutes ses actions dépliées (détail par
+// sous-action et par match), bandeau titre RC Vannes avec le rappel des réglages.
+async function exportFicheStatsPNG(){
+  const ms=stMatchs(), eid=stEtat.joueur, j=eid&&effJoueur(eid);
+  if(!j||!document.querySelector('#st-zone .st-grid')){ afficherToast('Aucune fiche à exporter.'); return; }
+  showExpOverlay('Export de la fiche…');
+  try{
+    const per=stPeriode(eid,ms);
+    await Promise.all(per.map(stChargerDetails));           // détails des anciens CSV relus avant la capture
+    stEtat.toutDeplier=true; renderStatistiques();
+    const grille=document.querySelector('#st-zone .st-grid');
+    const SCALE=2.5;
+    const tc=await html2canvas(grille,{backgroundColor:'#FFFFFF',scale:SCALE,useCORS:true,allowTaint:false,logging:false});
+    const periode=stEtat.periode==='journee'?(per[0]?libelleMatch(per[0]):'Journée'):(stEtat.periode==='3'?'3 derniers matchs':'Saison');
+    const sousTitre=[periode,stEtat.categorie||'Toutes catégories',`Édité le ${formatCritDate(todayKey())}`].join('  ·  ');
+    const pad=16*SCALE, bandeau=58*SCALE;
+    const W=tc.width+2*pad, H=bandeau+pad+tc.height+pad;
+    const c=document.createElement('canvas'); c.width=W; c.height=H;
+    const ctx=c.getContext('2d');
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0F1D45'; ctx.fillRect(0,0,W,bandeau);
+    ctx.fillStyle='#c8a840'; ctx.fillRect(0,bandeau-3*SCALE,W,3*SCALE);
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#FFFFFF'; ctx.font=`800 ${20*SCALE}px "Barlow Condensed",sans-serif`;
+    ctx.fillText(`RC VANNES — STATISTIQUES · ${effNomComplet(j).toUpperCase()}`,pad,25*SCALE);
+    ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font=`600 ${11*SCALE}px "Barlow Condensed",sans-serif`;
+    ctx.fillText(sousTitre,pad,44*SCALE);
+    ctx.drawImage(tc,pad,bandeau+pad);
+    const link=document.createElement('a');
+    link.download=`RCV_Stats_${effNomComplet(j).replace(/\s+/g,'_')}_${todayKey()}.png`;
+    link.href=c.toDataURL('image/png'); link.click();
+  }catch(e){ afficherToast('❌ Export PNG : '+e.message); }
+  finally{ stEtat.toutDeplier=false; renderStatistiques(); hideExpOverlay(); }
 }
 function stFiltre(cle,val){
   if(cle==='journee'){ if(val){ stEtat.periode='journee'; stEtat.journee=val; } else stEtat.periode='saison'; }
