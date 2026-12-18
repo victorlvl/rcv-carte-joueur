@@ -212,6 +212,66 @@ body[data-aspect="compo"] .filter-bar{
   display:none;
 }
 body[data-aspect="compo"] .cards-grid{display:none;}
+/* ONGLET STATISTIQUES */
+body[data-aspect="stats"] .toolbar,
+body[data-aspect="stats"] .export-btns,
+body[data-aspect="stats"] .kpi-row,
+body[data-aspect="stats"] #kpi-title,
+body[data-aspect="stats"] .analyse-header,
+body[data-aspect="stats"] #analyse-section,
+body[data-aspect="stats"] .filter-bar,
+body[data-aspect="stats"] .cards-grid{display:none;}
+.stats-panel{display:none;}
+body[data-aspect="stats"] .stats-panel{display:block;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:15px 18px;margin-bottom:18px;width:100%;max-width:var(--app-max);box-shadow:0 1px 4px rgba(15,29,69,.06);}
+.st-filtres{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:4px 0 14px;}
+.st-chip{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:.74rem;background:#fff;color:var(--text-sub);font-weight:600;cursor:pointer;font-family:'Barlow',sans-serif;}
+.st-chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.st-sep{width:1px;height:22px;background:var(--border);margin:0 4px;}
+.st-sel{border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:.74rem;color:var(--text-main);background:#fff;max-width:240px;}
+.st-sel.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy);}
+.st-vide{font-size:.8rem;color:var(--text-dim);font-style:italic;padding:26px 6px;text-align:center;}
+.st-grid{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start;}
+@media (max-width:900px){.st-grid{grid-template-columns:1fr;}}
+.st-carte{background:linear-gradient(160deg,#0d2347,#1b3a6e);color:#fff;border-radius:16px;padding:16px;text-align:center;}
+.st-num{font-size:3.2rem;font-weight:900;color:#c8a840;line-height:1;font-family:'Barlow Condensed',sans-serif;}
+.st-nom{font-size:1.3rem;margin-top:2px;}.st-poste{color:#b9c6df;font-size:.8rem;margin-bottom:10px;}
+.st-circs{display:flex;justify-content:center;gap:8px;margin:6px 0 10px;}
+.st-circ{width:68px;height:68px;border-radius:50%;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff10;}
+.st-circ b{font-size:1.35rem;line-height:1;}.st-circ span{font-size:.55rem;letter-spacing:.5px;text-transform:uppercase;color:#cfd8ea;margin-top:2px;}
+.st-tag{text-align:left;background:#ffffff14;border-left:4px solid;border-radius:8px;padding:5px 10px;margin:5px 0;font-weight:600;font-size:.82rem;}
+.st-meta{color:#b9c6df;font-size:.76rem;margin:8px 0;}
+.st-box{background:#ffffff12;border-radius:12px;padding:8px;margin-top:6px;}.st-box b{display:block;font-size:1.2rem;}.st-box span{display:block;font-size:.72rem;color:#cfd8ea;}
+.st-ess .l{font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:#cfd8ea;}.st-ess .v{font-size:1.9rem;font-weight:900;color:#c8a840;line-height:1.1;}.st-ess .s{font-size:.72rem;color:#cfd8ea;}
+.st-ess.zero{opacity:.6;}
+.st-stats{border:1px solid var(--border);border-radius:14px;padding:12px 18px;background:var(--off-white);}
+.st-leg{display:flex;flex-wrap:wrap;gap:16px;font-size:.72rem;color:var(--text-sub);font-weight:600;margin-bottom:4px;}
+.st-leg s{display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:#c8a840;border:2px solid #fff;box-shadow:0 0 0 1px #0003;margin-right:6px;vertical-align:-1px;}
+.st-leg u{display:inline-block;width:2px;height:12px;background:var(--navy);margin-right:6px;vertical-align:-2px;}
+.st-leg .mut i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 6px;}
+.st-ph{display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:1rem;margin:10px 0 2px;}
+.st-ar{display:grid;grid-template-columns:130px 1fr 160px 18px;gap:12px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer;}
+.st-ar:hover{background:#fff;}.st-ar.on{background:#fff;box-shadow:0 0 0 1px var(--border);}
+.st-al{font-weight:700;font-size:.9rem;}.st-al small{display:block;font-weight:500;font-size:.62rem;color:var(--text-dim);}
+.st-ar.low .st-al{opacity:.55;font-style:italic;}
+.st-bk{position:relative;height:14px;border-radius:7px;background:#e3e9f3;}
+.st-bk i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;}
+.st-bk u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);opacity:.55;}
+.st-bk s{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);background:#c8a840;border:2px solid #fff;box-shadow:0 0 0 1px #0003;}
+.st-fine{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:4px;}
+.st-v{text-align:right;font-weight:900;font-size:1.15rem;line-height:1.05;}.st-v small{display:block;font-weight:500;font-size:.66rem;color:var(--text-dim);}
+.st-v.peu{color:var(--text-dim);font-size:.85rem;font-style:italic;}
+.st-tr{font-weight:800;font-size:.8rem;}.st-tr.up{color:#1e9e5a;}.st-tr.dn{color:#d64545;}
+.st-det{margin:2px 0 8px 142px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.8rem;}
+.st-dh{font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:var(--text-sub);margin:4px 0;}
+.st-dn{color:var(--text-dim);font-style:italic;}
+.st-dr{display:grid;grid-template-columns:170px 1fr 170px;gap:10px;align-items:center;margin:3px 0;}
+.st-dr span:last-child{text-align:right;font-weight:700;}.st-dr small{font-weight:400;color:var(--text-dim);}
+.st-db{height:8px;border-radius:4px;background:#e3e9f3;overflow:hidden;}.st-db i{display:block;height:100%;}
+.st-foot{font-size:.68rem;color:var(--text-dim);margin-top:8px;}
+.st-bande{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px;}
+.st-bande button{flex:0 0 auto;border:1px solid var(--border);background:#fff;border-radius:10px;padding:5px 10px;font-size:.72rem;color:var(--text-sub);min-width:76px;cursor:pointer;}
+.st-bande button b{display:block;font-size:1rem;color:#c8a840;}
+.st-bande button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
 /* ONGLET PLAN DE SUCCESSION */
 body[data-aspect="succession"] .toolbar,
 body[data-aspect="succession"] .export-btns,
@@ -1119,6 +1179,7 @@ body.lecture-seule .sc-ecr{display:none !important;}
   <button class="main-tab" data-aspect="comparaison" onclick="setMainTab('comparaison')">COMPARAISON</button>
   <button class="main-tab" data-aspect="classement" onclick="setMainTab('classement')">CLASSEMENT</button>
   <button class="main-tab" data-aspect="compo" onclick="setMainTab('compo')">FEUILLE DE MATCH</button>
+  <button class="main-tab" data-aspect="stats" onclick="setMainTab('stats')">STATISTIQUES</button>
   <button class="main-tab" data-aspect="succession" onclick="setMainTab('succession')">PLAN DE SUCCESSION</button>
   <button class="main-tab" data-aspect="scouting" onclick="setMainTab('scouting')">SCOUTING</button>
 </div>
@@ -1282,6 +1343,14 @@ body.lecture-seule .sc-ecr{display:none !important;}
       <tbody id="classement-body"></tbody>
     </table>
   </div>
+</div>
+
+<!-- ONGLET STATISTIQUES (CSV indiv des feuilles de match) -->
+<div class="stats-panel" id="stats-panel">
+  <div class="editor-title" style="margin:0;">Statistiques individuelles — d'après les CSV indiv des feuilles de match</div>
+  <div class="st-filtres" id="st-filtres"></div>
+  <div id="st-zone"></div>
+  <div class="st-bande" id="st-bande"></div>
 </div>
 
 <!-- ONGLET PLAN DE SUCCESSION -->
@@ -3611,7 +3680,7 @@ const BILAN_CRITERES=[{cle:'poste',label:'Jeu au poste'}].concat(TECHNIQUE_COMMO
 const BILAN_COULEURS={poste:'#c8a840',ruck:'#7a5af0',attaque:'#2f7de1',defense:'#d1495b',transition:'#1e9050',communication:'#e08a1e',qirugby:'#0f8b8d'};
 function nouveauBilan(){ return {video:'',commentaire:'',cibles:[],joueurs:{}}; }
 let msBilan=nouveauBilan();
-let msIndiv=null;            // {fichier, nomOrigine, importe, timeline, lignes, joueurs:{effId:{action:[+,=,−,∅]}}, nonRelies:{nom:nb}}
+let msIndiv=null;            // {fichier, nomOrigine, importe, timeline, lignes, joueurs:{effId:{action:[+,=,−,∅]}}, details:{effId:{action:{détail:[+,=,−,∅]}}}, nonRelies:{nom:nb}}
 let indivEnAttente=null;     // CSV lu, en attente de validation de la correspondance des noms
 
 /* ── Fenêtre Bilan ── */
@@ -3708,14 +3777,16 @@ function classerResultatIndiv(r){
 function actionsDuCsv(lignes){
   const ent=lignes[0].map(h=>normName(h).replace(/[^A-Z]/g,''));
   const col=(...noms)=>ent.findIndex(h=>noms.includes(h));
-  const iJ=col('ROW','JOUEUR','NOM','PLAYER'), iA=col('ACTION','ACTIONS'), iR=col('RESULTAT','RESULTATS','RESULT'), iT=col('TIMELINE');
+  const iJ=col('ROW','JOUEUR','NOM','PLAYER'), iA=col('ACTION','ACTIONS'), iR=col('RESULTAT','RESULTATS','RESULT'), iT=col('TIMELINE'), iD=col('DETAIL','DETAILS');
   if(iJ<0||iA<0)throw new Error('colonnes « Row » (joueur) et « Action » introuvables');
   const out=[];
   lignes.slice(1).forEach(l=>{
     const nom=(l[iJ]||'').trim(); if(!nom)return;
     const acts=(l[iA]||'').split(',').map(x=>x.trim()).filter(Boolean);
     const res=iR>=0?(l[iR]||'').split(',').map(x=>x.trim()):[];
-    acts.forEach((a,k)=>out.push({nom,action:a,res:classerResultatIndiv(res[k]!=null?res[k]:(res.length===1?res[0]:''))}));
+    const det=iD>=0?(l[iD]||'').split(',').map(x=>x.trim()):[];
+    acts.forEach((a,k)=>out.push({nom,action:a,res:classerResultatIndiv(res[k]!=null?res[k]:(res.length===1?res[0]:'')),
+      detail:det[k]!=null?det[k]:(det.length===1?det[0]:'')}));
   });
   return {actions:out,timeline:iT>=0&&lignes[1]?(lignes[1][iT]||'').trim():''};
 }
@@ -3783,11 +3854,12 @@ async function validerImportIndiv(){
   if(manquants.length){ afficherToast('Choisis un joueur (ou « Ignorer ») pour : '+manquants.join(', ')); return; }
   const corr={}; matchsData.correspondancesIndiv=matchsData.correspondancesIndiv||{};
   lignes.forEach(tr=>{ const v=tr.querySelector('select').value; corr[tr.dataset.nom]=v; matchsData.correspondancesIndiv[normName(tr.dataset.nom).trim()]=v; });
-  const joueurs={}, nonRelies={};
+  const joueurs={}, nonRelies={}, details={};
   indivEnAttente.actions.forEach(a=>{
     const eid=corr[a.nom];
     if(!eid||eid==='__ignore'){ nonRelies[a.nom]=(nonRelies[a.nom]||0)+1; return; }
     const p=joueurs[eid]||(joueurs[eid]={}); (p[a.action]||(p[a.action]=[0,0,0,0]))[a.res]++;
+    if(a.detail){ const d=details[eid]||(details[eid]={}), q=d[a.action]||(d[a.action]={}); (q[a.detail]||(q[a.detail]=[0,0,0,0]))[a.res]++; } // pour l'onglet Statistiques
   });
   const fichier=`${INDIV_DOSSIER}/${nomFichierIndiv()}`;
   const texte=indivEnAttente.texte, nomOrigine=indivEnAttente.nomFichier;
@@ -3801,7 +3873,7 @@ async function validerImportIndiv(){
     afficherToast('❌ CSV non enregistré sur GitHub : '+err.message); return;
   }
   btn.disabled=false; btn.textContent='✓ Valider l\'import';
-  msIndiv={fichier,nomOrigine,importe:todayKey(),timeline:indivEnAttente.timeline,lignes:indivEnAttente.actions.length,joueurs,nonRelies};
+  msIndiv={fichier,nomOrigine,importe:todayKey(),timeline:indivEnAttente.timeline,lignes:indivEnAttente.actions.length,joueurs,details,nonRelies};
   const m=matchsData.matchs.find(x=>x.id===msMatchCourant); if(m)m.indiv=msIndiv;
   saveMatchsToGitHub();
   fermerCorrespondanceIndiv(); renderBilanMatch();
@@ -4237,7 +4309,222 @@ function renderStatsTempsDeJeu(){
     <div class="ms-stats-aide">Points : essai 5 au marqueur, transformation 2 au buteur, pénalité / drop réussis 3 au buteur. Transfos / pénalités / drops : réussis / tentés. « Par match » = par match joué (temps de jeu &gt; 0), ou par sélection si les minutes ne sont pas saisies.</div>`
     :'<div class="ms-stats-vide">Aucune feuille enregistrée pour l\'instant. Remplis la feuille, indique la date et l\'adversaire, puis « Enregistrer la feuille ».</div>');
   z.open=ouvert;
+  if(currentAspect==='stats')renderStatistiques(); // feuilles chargées / enregistrées → onglet Statistiques à jour
 }
+/* ══════════════════════════════════════════════════════════════════════
+   ONGLET STATISTIQUES — statistiques individuelles d'après les CSV indiv des feuilles de match
+   • Source : les feuilles de match enregistrées qui ont un CSV indiv (m.indiv.joueurs[idJoueur][action]
+     = [+, =, −, sans résultat]) ; temps de jeu = colonne « Temps » de la feuille (m.temps) ; essais =
+     faits de jeu de la feuille (marqueur), sinon l'action « Essai » du CSV.
+   • Réussite d'une action = réussies ÷ notées (positif + neutre + négatif ; « sans résultat » non compté).
+     PB, Clean, Placage : positif ET neutre = réussi ; autres actions : positif seulement.
+     Moins de 5 actions notées : « trop peu » (ligne pâle, pas de pourcentage).
+   • Période : saison (toutes ses feuilles), 3 derniers matchs du joueur, ou une journée.
+   • Losange doré : moyenne des autres joueurs de la même famille de poste sur les mêmes matchs
+     (à défaut : même groupe de lignes, puis toute l'équipe).
+   • ▲ ▼ (saison) : 3 derniers matchs du joueur contre les précédents (au moins 4 matchs, écart ≥ 10 points).
+   • Détail d'une action (clic) : par sous-action (colonne Détail du CSV) et par match. Le détail est
+     enregistré à l'import du CSV ; pour les CSV importés avant, il est relu dans matchs/indiv/.
+   ══════════════════════════════════════════════════════════════════════ */
+const ST_ACTIONS=[{a:'PB',ph:'Attaque'},{a:'Clean',ph:'Attaque'},{a:'Passe',ph:'Attaque'},{a:'Kick',ph:'Attaque'},
+  {a:'Placage',ph:'Défense'},{a:'Contest',ph:'Défense'},{a:'Cavall',ph:'Défense'},{a:'HBC',ph:'Transition'},{a:'50/50',ph:'Transition'}];
+const ST_PHASES=[['Attaque','#2b6cd4'],['Défense','#7b3fa0'],['Transition','#17808a']];
+const ST_NN=['PB','CLEAN','PLACAGE'];                       // positif ET neutre = réussi
+const ST_SEUIL=75, ST_SEUIL2=50, ST_MIN=5;
+const ST_GROUPES=[['Équipe',null],['1re ligne',[1,2,3]],['2e ligne',[4,5]],['3e ligne',[6,7,8]],['Charnière',[9,10]],['Centres',[12,13]],['Ailiers / Arrière',[11,14,15]]];
+let stEtat={groupe:'Équipe',periode:'saison',journee:'',categorie:'',joueur:null,ouvert:null};
+const stDetails={};      // id de match → {idJoueur:{action:{détail:[+,=,−,∅]}}}
+const stChargement={};   // id de match → lecture du CSV en cours / faite
+
+function stCle(a){ return normName(a||'').trim(); }
+function stCouleur(v){ return v>=ST_SEUIL?'#1e9e5a':(v>=ST_SEUIL2?'#e0902b':'#d64545'); }
+function stLabelMatch(m){ const d=(m.date||'').split('-'); return `${d[2]||'?'}/${d[1]||'?'} · ${m.adversaire||'?'}`; }
+// Feuilles avec un CSV indiv (catégorie choisie), de la plus ancienne à la plus récente
+function stMatchs(){
+  return matchsData.matchs.filter(m=>m.indiv&&m.indiv.joueurs&&Object.keys(m.indiv.joueurs).length)
+    .filter(m=>!stEtat.categorie||!m.categorie||normName(m.categorie)===normName(stEtat.categorie))
+    .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+}
+// Compte [+,=,−,∅] d'une action (ou d'une liste d'actions) pour un joueur sur des matchs
+function stCompte(eid,actions,ms){
+  const cles=new Set([].concat(actions).map(stCle)), c=[0,0,0,0];
+  ms.forEach(m=>{ const a=(m.indiv.joueurs||{})[eid]; if(!a)return;
+    Object.entries(a).forEach(([k,v])=>{ if(cles.has(stCle(k)))v.forEach((n,i)=>c[i]+=n); }); });
+  return c;
+}
+function stResultat(c,action){
+  const n=c[0]+c[1]+c[2]; if(!n)return null;
+  const s=ST_NN.includes(stCle(action))?c[0]+c[1]:c[0];
+  return {s,n,c,p:s/n*100};
+}
+function stTotalActions(eid,ms){ let t=0; ms.forEach(m=>{ const a=(m.indiv.joueurs||{})[eid]; if(a)Object.values(a).forEach(v=>v.forEach(n=>t+=n)); }); return t; }
+function stMatchsDuJoueur(eid,ms){ return ms.filter(m=>(m.indiv.joueurs||{})[eid]); }
+// Matchs de la période pour un joueur
+function stPeriode(eid,ms){
+  const siens=stMatchsDuJoueur(eid,ms);
+  if(stEtat.periode==='journee')return siens.filter(m=>m.id===stEtat.journee);
+  if(stEtat.periode==='3')return siens.slice(-3);
+  return siens;
+}
+// Matchs de référence (losange) : les mêmes pour tous les joueurs comparés
+function stPeriodeRef(ms){
+  if(stEtat.periode==='journee')return ms.filter(m=>m.id===stEtat.journee);
+  if(stEtat.periode==='3')return ms.slice(-3);
+  return ms;
+}
+function stNumerosJoueur(j){ return j?numerosDuPoste(j.poste):[]; }
+function stDansGroupe(j){
+  const g=ST_GROUPES.find(x=>x[0]===stEtat.groupe); if(!g||!g[1])return true;
+  return stNumerosJoueur(j).some(n=>g[1].includes(n));
+}
+// Numéro porté sur la dernière feuille de la période (sinon celui du poste)
+function stNumero(eid,per,j){
+  for(let i=per.length-1;i>=0;i--){ const e=Object.entries(per[i].compo||{}).find(([,id])=>id===eid); if(e)return parseInt(e[0],10); }
+  return stNumerosJoueur(j)[0]||null;
+}
+// Joueurs affichés (bande du bas) : ont au moins une action dans la période, dans le groupe choisi
+function stJoueurs(ms){
+  const ids=new Set(); stPeriodeRef(ms).forEach(m=>Object.keys(m.indiv.joueurs||{}).forEach(id=>ids.add(id)));
+  return [...ids].map(eid=>({eid,j:effJoueur(eid)})).filter(x=>x.j&&stDansGroupe(x.j)&&stTotalActions(x.eid,stPeriode(x.eid,ms))>0)
+    .map(x=>({...x,num:stNumerosJoueur(x.j)[0]||99}))
+    .sort((a,b)=>a.num-b.num||(a.j.nom||'').localeCompare(b.j.nom||'','fr',{sensitivity:'base'}));
+}
+// Moyenne de comparaison (losange) pour chaque action
+function stReference(eid,j,ms){
+  const msRef=stPeriodeRef(ms), avec=new Set(); msRef.forEach(m=>Object.keys(m.indiv.joueurs||{}).forEach(id=>{ if(id!==eid)avec.add(id); }));
+  const autres=[...avec].map(id=>({id,j:effJoueur(id)})).filter(x=>x.j);
+  const fam=familleDe(j.poste), nums=stNumerosJoueur(j), g=ST_GROUPES.find(x=>x[1]&&nums.some(n=>x[1].includes(n)));
+  let cand=fam?autres.filter(x=>familleDe(x.j.poste)===fam):[], label='Moyenne du poste';
+  if(!cand.length&&g){ cand=autres.filter(x=>stNumerosJoueur(x.j).some(n=>g[1].includes(n))); label='Moyenne du groupe'; }
+  if(!cand.length){ cand=autres; label='Moyenne de l\'équipe'; }
+  const vals=ST_ACTIONS.map(x=>{ const c=[0,0,0,0]; cand.forEach(o=>stCompte(o.id,x.a,msRef).forEach((n,i)=>c[i]+=n)); const r=stResultat(c,x.a); return r&&r.n>=ST_MIN?r.p:null; });
+  return {label,vals,nb:cand.length};
+}
+// Tendance : 3 derniers matchs du joueur (avec l'action) contre les précédents
+function stTendance(eid,action,ms){
+  if(stEtat.periode!=='saison')return null;
+  const avec=stMatchsDuJoueur(eid,ms).filter(m=>{ const c=stCompte(eid,action,[m]); return c[0]+c[1]+c[2]>0; });
+  if(avec.length<4)return null;
+  const av=stResultat(stCompte(eid,action,avec.slice(0,-3)),action), ap=stResultat(stCompte(eid,action,avec.slice(-3)),action);
+  if(!av||!ap||av.n<ST_MIN||ap.n<ST_MIN)return null;
+  const d=ap.p-av.p; return Math.abs(d)>=10?{k:d>0?'up':'dn',av:av.p,ap:ap.p}:null;
+}
+function stEssais(eid,per){
+  let n=0; const ou=[];
+  per.forEach(m=>{
+    const fj=(m.evenements||[]).filter(e=>e.type==='essai');
+    const k=fj.length?fj.filter(e=>e.joueur===eid).length:(()=>{ const c=stCompte(eid,'Essai',[m]); return c[0]+c[1]+c[2]+c[3]; })();
+    if(k){ n+=k; ou.push(stLabelMatch(m)+(k>1?' ×'+k:'')); }
+  });
+  return {n,ou};
+}
+// Détail (colonne Détail du CSV) : enregistré à l'import, sinon relu dans le CSV de matchs/indiv/
+function stDetailsMatch(m){
+  if(m.indiv.details)return m.indiv.details;
+  if(stDetails[m.id])return stDetails[m.id];
+  if(!stChargement[m.id]&&m.indiv.fichier&&githubCfg.token){
+    stChargement[m.id]=true;
+    fetch(githubApiUrl(m.indiv.fichier),{cache:'no-store',headers:{'Authorization':`Bearer ${githubCfg.token}`,'Accept':'application/vnd.github.raw'}})
+      .then(r=>r.ok?r.text():Promise.reject(new Error('HTTP '+r.status)))
+      .then(t=>{ const memo=matchsData.correspondancesIndiv||{}, d={};
+        actionsDuCsv(lireCsvTexte(t)).actions.forEach(a=>{ if(!a.detail)return; const eid=memo[normName(a.nom).trim()]; if(!eid||eid==='__ignore')return;
+          const p=d[eid]||(d[eid]={}), q=p[a.action]||(p[a.action]={}); (q[a.detail]||(q[a.detail]=[0,0,0,0]))[a.res]++; });
+        stDetails[m.id]=d; if(currentAspect==='stats')renderStatistiques(); })
+      .catch(e=>{ stDetails[m.id]={}; console.warn('[Statistiques] CSV '+m.indiv.fichier+' : '+e.message); });
+  }
+  return null;
+}
+function stDetailHTML(eid,x,per){
+  const parDetail={}; let attente=false;
+  per.forEach(m=>{ const d=stDetailsMatch(m); if(!d){ attente=true; return; }
+    Object.entries((d[eid]||{})).forEach(([a,dd])=>{ if(stCle(a)!==stCle(x.a))return; Object.entries(dd).forEach(([k,v])=>{ const t=parDetail[k]||(parDetail[k]=[0,0,0,0]); v.forEach((n,i)=>t[i]+=n); }); }); });
+  const ligne=(lab,c)=>{ const r=stResultat(c,x.a), t=c[0]+c[1]+c[2]+c[3];
+    return `<div class="st-dr"><span>${escapeHtml(lab)}</span><div class="st-db"><i style="width:${r?Math.min(100,r.p):0}%;background:${r?stCouleur(r.p):'#ccc'}"></i></div>
+      <span>${r?`${Math.round(r.p)} % · ${r.s}/${r.n}`:''}${t>(r?r.n:0)?` <small>(+${t-(r?r.n:0)} sans résultat)</small>`:''}</span></div>`; };
+  let h=`<div class="st-det"><div class="st-dh">Détail ${escapeHtml(x.a)}</div>`;
+  const subs=Object.entries(parDetail).sort((a,b)=>(b[1][0]+b[1][1]+b[1][2])-(a[1][0]+a[1][1]+a[1][2]));
+  h+=subs.length?subs.map(([k,c])=>ligne(k,c)).join(''):`<div class="st-dn">${attente?'Lecture du CSV…':'Pas de détail codé pour cette action sur la période.'}</div>`;
+  const pm=per.filter(m=>{ const c=stCompte(eid,x.a,[m]); return c[0]+c[1]+c[2]+c[3]>0; });
+  if(pm.length){ h+='<div class="st-dh">Par match</div>'+pm.map(m=>{ const mn=(m.temps||{})[eid]; return ligne(stLabelMatch(m)+(mn?` · ${mn}′`:''),stCompte(eid,x.a,[m])); }).join(''); }
+  return h+'</div>';
+}
+function renderStatistiques(){
+  const z=document.getElementById('st-zone'); if(!z)return;
+  const ms=stMatchs();
+  // Barre de filtres
+  const g=ST_GROUPES.map(([n])=>`<button class="st-chip${stEtat.groupe===n?' on':''}" onclick="stFiltre('groupe','${n.replace(/'/g,"\\'")}')">${escapeHtml(n)}</button>`).join('');
+  if(stEtat.periode==='journee'&&!ms.some(m=>m.id===stEtat.journee))stEtat.periode='saison';
+  const jr=[...ms].reverse().map(m=>`<option value="${m.id}"${stEtat.periode==='journee'&&stEtat.journee===m.id?' selected':''}>${escapeHtml(libelleMatch(m))}</option>`).join('');
+  document.getElementById('st-filtres').innerHTML=`${g}<span class="st-sep"></span>
+    <button class="st-chip${stEtat.periode==='saison'?' on':''}" onclick="stFiltre('periode','saison')">Saison</button>
+    <button class="st-chip${stEtat.periode==='3'?' on':''}" onclick="stFiltre('periode','3')">3 derniers matchs</button>
+    <select class="st-sel${stEtat.periode==='journee'?' on':''}" onchange="stFiltre('journee',this.value)"><option value="">Journée…</option>${jr}</select>
+    <span class="st-sep"></span><select class="st-sel" onchange="stFiltre('categorie',this.value)">${optionsCategories(stEtat.categorie,'Toutes catégories')}</select>`;
+  if(!ms.length){ z.innerHTML='<div class="st-vide">Aucune feuille de match avec un CSV indiv'+(stEtat.categorie?' pour cette catégorie':'')+'. Importe un CSV dans Feuille de match › 📝 Bilan du match.</div>'; document.getElementById('st-bande').innerHTML=''; return; }
+  const L=stJoueurs(ms);
+  if(!L.length){ z.innerHTML='<div class="st-vide">Aucun joueur avec des actions pour ce choix.</div>'; document.getElementById('st-bande').innerHTML=''; return; }
+  if(!L.some(x=>x.eid===stEtat.joueur))stEtat.joueur=L[0].eid;
+  const eid=stEtat.joueur, j=effJoueur(eid), per=stPeriode(eid,ms);
+  const rows=ST_ACTIONS.map(x=>({...x,r:stResultat(stCompte(eid,x.a,per),x.a),t:stTendance(eid,x.a,ms)}));
+  const ref=stReference(eid,j,ms);
+  const phase=ph=>{ const v=rows.filter(x=>x.ph===ph&&x.r); const n=v.reduce((s,x)=>s+x.r.n,0); return n>=ST_MIN?v.reduce((s,x)=>s+x.r.s,0)/n*100:null; };
+  // Carte du joueur (gauche)
+  const num=stNumero(eid,per,j), essais=stEssais(eid,per);
+  const ok=rows.filter(x=>x.r&&x.r.n>=ST_MIN).sort((a,b)=>b.r.p-a.r.p);
+  let tags='';
+  if(ok.length>1){ const w=ok[ok.length-1];
+    tags+=`<div class="st-tag" style="border-color:#1e9e5a">Point fort : ${escapeHtml(ok[0].a)} ${Math.round(ok[0].r.p)} %</div>`
+      +`<div class="st-tag" style="border-color:${w.r.p<ST_SEUIL?'#d64545':'#e0902b'}">À travailler : ${escapeHtml(w.a)} ${Math.round(w.r.p)} %</div>`; }
+  const up=rows.filter(x=>x.t&&x.t.k==='up').sort((a,b)=>(b.t.ap-b.t.av)-(a.t.ap-a.t.av))[0];
+  if(up)tags+=`<div class="st-tag" style="border-color:#1e9e5a">En progrès : ${escapeHtml(up.a)} ▲ ${Math.round(up.t.av)} → ${Math.round(up.t.ap)} %</div>`;
+  let tA=0,tM=0,tN=0; per.forEach(m=>{ const mn=parseInt((m.temps||{})[eid],10); if(!(mn>0))return; tA+=stTotalActions(eid,[m]); tM+=mn; tN++; });
+  const total=stTotalActions(eid,per);
+  const autres=[]; const pen=stCompte(eid,'Pénalité',per), np=pen[0]+pen[1]+pen[2]+pen[3]; if(np)autres.push(`${np} pénalité${np>1?'s':''}`);
+  ['Touche','Lancer'].forEach(a=>{ const r=stResultat(stCompte(eid,a,per),'p'); if(r)autres.push(`${a} ${r.s}/${r.n}`); });
+  const periodeTxt=stEtat.periode==='journee'?(per[0]?libelleMatch(per[0]):''):`${per.length} match${per.length>1?'s':''} · ${stEtat.periode==='3'?'3 derniers matchs':'saison'}`;
+  const circ=(n,v)=>`<div class="st-circ" style="border-color:${v==null?'#c9d3e3':stCouleur(v)}"><b>${v==null?'–':Math.round(v)}</b><span>${n}</span></div>`;
+  const gauche=`<div class="st-carte"><div class="st-num">${num||'–'}</div><div class="st-nom">${escapeHtml(j.prenom||'')} <b>${escapeHtml(j.nom||'')}</b></div>
+    <div class="st-poste">${escapeHtml([labelPosteCourt(j.poste),libelleCategorie(j.categorie)].filter(Boolean).join(' · '))}</div>
+    <div class="st-circs">${ST_PHASES.map(([n])=>circ(n,phase(n))).join('')}</div>${tags}
+    <div class="st-meta">${escapeHtml(periodeTxt)}${tM?` · ${tM} min`:''}</div>
+    <div class="st-box"><b>${total} actions</b>${tM?`<span>${tN} match${tN>1?'s':''} · ${tM} min jouées = ${(tA/tM).toFixed(2).replace('.',',')} action / minute</span>`:'<span>temps de jeu non saisi sur la feuille</span>'}</div>
+    <div class="st-box st-ess${essais.n?'':' zero'}"><div class="l">Essais</div><div class="v">${essais.n}</div><div class="s">${essais.n?escapeHtml(essais.ou.join(' · ')):'aucun sur la période'}</div></div>
+    ${autres.length?`<div class="st-meta">${escapeHtml(autres.join(' · '))}</div>`:''}</div>`;
+  // Actions (droite)
+  let droite=`<div class="st-stats"><div class="st-leg"><span><s></s>${escapeHtml(ref.label)} (mêmes matchs)</span><span><u></u>Seuil ${ST_SEUIL} %</span>
+    <span class="mut">Barre fine : <i style="background:#1e9e5a"></i>positif <i style="background:#9aa5b8"></i>neutre <i style="background:#d64545"></i>négatif</span></div>`;
+  ST_PHASES.forEach(([ph,col])=>{
+    const v=phase(ph);
+    droite+=`<div class="st-ph" style="color:${col}"><span>${ph}</span><span>${v==null?'':Math.round(v)+' %'}</span></div>`;
+    rows.forEach((x,i)=>{ if(x.ph!==ph)return;
+      const r=x.r, peu=!r||r.n<ST_MIN, p=r&&!peu?r.p:null, rv=ref.vals[i], ouvert=stEtat.ouvert===x.a;
+      const tot=r?r.c[0]+r.c[1]+r.c[2]:0;
+      const fine=tot?`<div class="st-fine">${[[r.c[0],'#1e9e5a'],[r.c[1],'#9aa5b8'],[r.c[2],'#d64545']].filter(q=>q[0]).map(q=>`<i style="flex:${q[0]};background:${q[1]}"></i>`).join('')}</div>`:'';
+      const val=!r?'<div class="st-v">–</div>':peu?`<div class="st-v peu">trop peu<small>${r.n} act.</small></div>`
+        :`<div class="st-v" style="color:${stCouleur(p)}">${Math.round(p)} %<small>${r.s}/${r.n}${rv!=null?` · ${ref.label.replace('Moyenne ','').replace(/^(du|de l'|de la) /,'')} ${Math.round(rv)} %`:''}</small></div>`;
+      const tr=x.t?`<span class="st-tr ${x.t.k}" title="3 derniers matchs : ${Math.round(x.t.ap)} % (avant : ${Math.round(x.t.av)} %)">${x.t.k==='up'?'▲':'▼'}</span>`:'<span class="st-tr"></span>';
+      droite+=`<div class="st-ar${peu?' low':''}${ouvert?' on':''}" onclick="stOuvrir(${i})" title="Clic : détail de ${escapeHtml(x.a)}">
+        <div class="st-al">${escapeHtml(x.a)}${ST_NN.includes(stCle(x.a))?'<small>+ et = réussis</small>':''}</div>
+        <div><div class="st-bk"><i style="width:${p==null?0:Math.min(100,p)}%;background:${p==null?'#ccc':stCouleur(p)}"></i><u style="left:${ST_SEUIL}%"></u>${rv!=null?`<s style="left:${Math.min(100,rv)}%" title="${escapeHtml(ref.label)} : ${Math.round(rv)} %"></s>`:''}</div>${fine}</div>
+        ${val}${tr}</div>`;
+      if(ouvert)droite+=stDetailHTML(eid,x,per);
+    });
+  });
+  droite+=`<div class="st-foot">Réussite = réussies ÷ notées (sans résultat non compté). Ligne pâle = moins de ${ST_MIN} actions. ▲ ▼ = 3 derniers matchs contre les précédents (saison, au moins 4 matchs). Clic sur une action = son détail.</div></div>`;
+  z.innerHTML=`<div class="st-grid">${gauche}${droite}</div>`;
+  // Bande des joueurs
+  document.getElementById('st-bande').innerHTML=L.map(x=>`<button class="${x.eid===eid?'on':''}" onclick="stChoisirJoueur('${escapeHtml(x.eid)}')"><b>${x.num<99?x.num:'–'}</b>${escapeHtml(x.j.nom||'')}</button>`).join('');
+  const on=document.querySelector('#st-bande button.on'); if(on)try{ on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){}
+}
+function stFiltre(cle,val){
+  if(cle==='journee'){ if(val){ stEtat.periode='journee'; stEtat.journee=val; } else stEtat.periode='saison'; }
+  else if(cle==='periode'){ stEtat.periode=val; }
+  else stEtat[cle]=val;
+  renderStatistiques();
+}
+function stChoisirJoueur(eid){ stEtat.joueur=eid; stEtat.ouvert=null; renderStatistiques(); }
+function stOuvrir(i){ const a=ST_ACTIONS[i].a; stEtat.ouvert=stEtat.ouvert===a?null:a; renderStatistiques(); }
+
 window.addEventListener('beforeunload',e=>{ if(msModifs&&!ghLectureSeule){ e.preventDefault(); e.returnValue=''; } });
 
 /* ══ JOUEURS DU POSTE (Feuille de match : clic sur le poste d'un titulaire) ══
@@ -5352,6 +5639,7 @@ function setMainTab(tab){
   if(tab==='comparaison'){ populateComparePlayerSelects(); onCompareSourceChange(); }  
   if(tab==='compo'){ renderMatchSheetResults(); }
   if(tab==='classement'){ renderClassement(); }
+  if(tab==='stats'){ renderStatistiques(); }
   if(tab==='succession'){ renderSuccession(); }
   if(tab==='scouting'){ renderScouting(); }
   renderAspectPlayerRow();
